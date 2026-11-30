@@ -1,5 +1,6 @@
 import type { FormKitTypeDefinition } from '@formkit/core'
 import { createInput } from '@formkit/vue'
+import { createValueKeyFeature } from './valueKey'
 
 import FUCalendar from '../../../runtime/components/inputs/FUCalendar.vue'
 import FUCheckbox from '../../../runtime/components/inputs/FUCheckbox.vue'
@@ -69,6 +70,7 @@ export const nuxtUIInputDateDefinition: FormKitTypeDefinition = createInput(FUIn
 export const nuxtUIInputMenuDefinition: FormKitTypeDefinition = createInput(FUInputMenu, {
   props: ['options', 'inputType', 'placeholder', 'color', 'variant', 'size', 'autofocus', 'autofocusDelay', 'trailingIcon', 'selectedIcon', 'deleteIcon', 'clear', 'clearIcon', 'arrow', 'portal', 'virtualize', 'content', 'mode', 'by', 'open', 'valueKey', 'labelKey', 'descriptionKey', 'multiple', 'highlight', 'fixed', 'createItem', 'filterFields', 'ignoreFilter', 'defaultOpen', 'resetSearchTermOnBlur', 'resetSearchTermOnSelect', 'resetModelValueOnClear', 'highlightOnHover', 'openOnClick', 'openOnFocus', 'icon', 'leading', 'leadingIcon', 'trailing', 'loading', 'loadingIcon', 'list', 'autocomplete', 'searchTerm', 'name', 'ui'],
   family: 'NuxtUIInput',
+  features: [createValueKeyFeature()],
 })
 
 export const nuxtUIInputNumberDefinition: FormKitTypeDefinition = createInput(FUInputNumber, {
@@ -109,11 +111,13 @@ export const nuxtUIRadioGroupDefinition: FormKitTypeDefinition = createInput(FUR
 export const nuxtUISelectDefinition: FormKitTypeDefinition = createInput(FUSelect, {
   props: ['options', 'placeholder', 'color', 'variant', 'size', 'selectedIcon', 'arrow', 'portal', 'content', 'valueKey', 'labelKey', 'descriptionKey', 'defaultValue', 'multiple', 'highlight', 'fixed', 'autofocus', 'autofocusDelay', 'open', 'defaultOpen', 'autocomplete', 'icon', 'avatar', 'leading', 'leadingIcon', 'trailing', 'trailingIcon', 'loading', 'loadingIcon', 'name', 'ui'],
   family: 'NuxtUIInput',
+  features: [createValueKeyFeature('value')],
 })
 
 export const nuxtUISelectMenuDefinition: FormKitTypeDefinition = createInput(FUSelectMenu, {
   props: ['options', 'placeholder', 'searchInput', 'color', 'variant', 'size', 'icon', 'avatar', 'leading', 'leadingIcon', 'trailing', 'trailingIcon', 'loading', 'loadingIcon', 'selectedIcon', 'clear', 'clearIcon', 'arrow', 'portal', 'virtualize', 'content', 'by', 'valueKey', 'labelKey', 'descriptionKey', 'defaultValue', 'multiple', 'highlight', 'fixed', 'createItem', 'filterFields', 'ignoreFilter', 'autofocus', 'autofocusDelay', 'open', 'defaultOpen', 'resetSearchTermOnBlur', 'resetSearchTermOnSelect', 'resetModelValueOnClear', 'highlightOnHover', 'searchTerm', 'name', 'ui'],
   family: 'NuxtUIInput',
+  features: [createValueKeyFeature()],
 })
 
 export const nuxtUISliderDefinition: FormKitTypeDefinition = createInput(FUSlider, {
