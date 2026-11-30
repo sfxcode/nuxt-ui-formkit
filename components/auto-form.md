@@ -43,7 +43,7 @@ function handleSave(data: any) {
 | array of primitives (or empty array) | `nuxtUIInputTags` |
 | array of objects | `nuxtUIRepeater` (item fields inferred from the first element; `newItem` derived by blanking it) |
 | nested plain object | FormKit `group` with inferred children |
-| `null` / `undefined` / functions / other object types | skipped (use an override to add the field explicitly) |
+| `null` / `undefined` / functions / other object types | skipped (use an override to add the field explicitly; with samples, see [Irregular Samples](#irregular-samples)) |
 
 Labels are humanized from key names: `firstName` becomes `First Name`, `email_address` becomes `Email Address`.
 
@@ -54,6 +54,26 @@ overrides: {
   contacts: { displayCloneButton: false, buttonGroupClass: 'flex gap-1' },
 }
 ```
+
+## Irregular Samples
+
+Records from a document store rarely share one shape: a sub-document is `null` in one record and filled in the next, a field only some records have. Pass a page of them as `data` (an array) and edit one through `v-model`:
+
+```vue
+<FUAutoForm v-model="cart" :data="carts" />
+```
+
+```ts
+const carts = [
+  { customer: 'Ann', shippingAddress: null },
+  { customer: 'Bob', shippingAddress: { line1: 'Main St 1', city: 'Berlin' } },
+]
+const cart = ref(carts[0])
+```
+
+- **A field is required only if every sample fills it.** A group that is `null` or missing in some samples makes everything inside it optional, however deep - the whole group may be absent. (Repeater rows keep their rules: a `null` array has no rows to validate.) Valibot `nullable`/`optional` objects and Zod `.optional()`/`.nullable()` objects behave the same.
+- **`null` where the schema has a group works.** FormKit cannot hold `null` for a group, so [`FUDataEdit`](/components/data-edit#null-groups) maps it to `{}` going in and back to `null` coming out while the group stays empty. Ann's cart opens, saves with `shippingAddress: null`, and saves an object once a field of it is filled in.
+- **The edited value is a sample too.** Every field the `v-model` value has gets an input, even when all other samples have it `null` or missing. A field that is `null` everywhere, the edited value included, has no known type and gets no input - add it with an override.
 
 ## Overrides
 
@@ -74,8 +94,9 @@ The `overrides` prop adjusts, replaces, adds, or removes inferred fields. Keys a
 
 - **Merge semantics are a per-node shallow merge**: `{ ...inferredNode, ...overrideNode }`. Override keys win wholesale — keep the inferred `$formkit`/`label` and add `validation`, or supply `$formkit` to swap the input type entirely. Supplying `children` replaces the inferred children completely (no deep merge).
 - **`false` removes** an inferred field.
+- **`'readonly'` disables** an inferred field but keeps its type - `{ readonly: true, help: 'Set by the server' }` adds a help text. Unlike a plain object override, a read-only override never adds a field: it applies only when the data has the path ("read-only if present"), so one map can cover records with and without `createdAt`.
 - **Dot-paths reach nested fields**: `address.city` targets a group child; `contacts.email` targets a repeater's item template (no index segment — overrides apply to every row).
-- **Unknown paths append new fields** at that level, defaulting to `$formkit: 'nuxtUIInput'` with a humanized label. This also un-skips fields whose value was `null`.
+- **Unknown paths append new fields** at that level, defaulting to `$formkit: 'nuxtUIInput'` with a humanized label. This also un-skips fields whose value was `null`. Only plain object overrides do this - `'readonly'` and `false` never add a field.
 
 ## Valibot Schemas
 
@@ -146,12 +167,14 @@ const user = ref({ name: '', email: '', age: 18, newsletter: false, contacts: []
 
 The schema is re-inferred only when the `data`, `overrides`, `valibot-schema`, or `zod-schema` prop **references** change — never while typing. Mutating the bound object does not rebuild the form (rebuilding would re-render the schema and drop input focus); replace the object to re-infer.
 
+With samples (`data` is an array), assigning another value to the `v-model` - the next record to edit - re-infers too, since that value is a sample. The form's own updates while typing never do.
+
 ## Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `data` | `Object` | `null` | Data object to infer from; also seeds the form value (v-model supported) |
-| `overrides` | `AutoFormOverrides` | `undefined` | Dot-path keyed map of partial schema nodes or `false` |
+| `overrides` | `AutoFormOverrides` | `undefined` | Dot-path keyed map of partial schema nodes, `false`, or `'readonly'` |
 | `valibotSchema` | `Object` | `undefined` | Valibot object schema to derive inputs/validation from |
 | `zodSchema` | `Object` | `undefined` | Zod object schema to derive inputs/validation from |
 

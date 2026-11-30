@@ -215,7 +215,56 @@ const schema = [
 - `content` - Positioning/behavior config for the dropdown content
 - `by` - Key or comparator used to match the selected value
 
+- `valueKey` - Store the item's key instead of the whole item (see below)
+
 **Blur/validation behavior:** `validationVisibility: 'blur'` (FormKit's default) reveals validation messages both when the dropdown is opened and closed, and when the trigger is simply focused and blurred without ever opening it — a real DOM blur listener is wired on the underlying trigger either way.
+
+**Value shape:** without `valueKey` the field holds the whole selected item (`{ label: 'Berlin', value: 'ber' }`); with `valueKey: 'value'` it holds the key (`'ber'`). With `valueKey` set, a starting value saved as the whole item is turned into its key as well, so the field is never "a string or an object depending on where the value came from" (the same holds for `nuxtUIInputMenu`, and for `nuxtUISelect`, whose key defaults to `value`). The form does not count as changed by that.
+
+**Remote search:** an `onUpdate:searchTerm` callback on the node receives what the user types. Load the options for it and set them on the node (give it an `id`), with `ignoreFilter: true` so the results are not filtered again:
+
+```typescript
+import { getNode } from '@formkit/core'
+
+let controller: AbortController | undefined
+let timer: ReturnType<typeof setTimeout> | undefined
+
+function searchCities(term: string) {
+  clearTimeout(timer)
+  timer = setTimeout(async () => {
+    controller?.abort()
+    const current = controller = new AbortController()
+    const node = getNode('city')!
+    node.props.loading = true
+    try {
+      node.props.options = await $fetch('/api/cities', { query: { q: term }, signal: current.signal })
+    }
+    catch (error) {
+      if (!current.signal.aborted) // a newer search replaced this one
+        throw error
+    }
+    finally {
+      if (current === controller)
+        node.props.loading = false
+    }
+  }, 250)
+}
+
+const schema = [
+  {
+    $formkit: 'nuxtUISelectMenu',
+    id: 'city',
+    name: 'city',
+    label: 'City',
+    options: [],
+    valueKey: 'value',
+    ignoreFilter: true,
+    'onUpdate:searchTerm': searchCities,
+  },
+]
+```
+
+In a template it is `@update:search-term="searchCities"` on `<FormKit>`. To show the current value's label before any search, start `options` with that item.
 
 ### nuxtUIListbox
 

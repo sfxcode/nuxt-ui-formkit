@@ -282,7 +282,13 @@ The component uses `v-model` to bind to the form data:
 <FUDataEdit v-model="formData" :schema="schema" />
 ```
 
-The model value is of type `object` and represents the current state of the form data.
+The model value is of type `object` and represents the current state of the form data. It carries only your data - FormKit's internal schema state (`slots`) never ends up in it, and a real `slots` field of your own round-trips.
+
+### Null Groups
+
+FormKit cannot hold `null` for a `group` (it throws `Cannot set … to non object value`), but stored records often have `null` for an absent sub-document. `FUDataEdit` maps it at the model boundary: a `null` where the schema has a group opens as an empty group, and while the user leaves it empty it is emitted as `null` again (in `update:modelValue` and `@dataSaved`). Once a field of it is filled in, it is an object. The form is not dirty until the user changes something.
+
+Building a form without `FUDataEdit`? The same mapping is available as `nullGroupsToObjects` / `emptyGroupsToNull` from [`@sfxcode/nuxt-ui-formkit/utils`](/api/utilities#form-values).
 
 ## Complete Example
 
