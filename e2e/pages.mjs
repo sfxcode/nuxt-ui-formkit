@@ -281,6 +281,56 @@ const explicitPages = [
     },
   },
   {
+    path: '/form/auto-form-irregular',
+    async checks(page) {
+      const stored = async () => JSON.parse(await page.getByTestId('stored').textContent())
+      const changes = async () => JSON.parse(await page.getByTestId('changes').textContent())
+
+      // Ann's cart has `shippingAddress: null`: the form opens, the address fields are optional.
+      assert.ok(await fieldByLabel(page, 'City').count(), 'the null address renders as a group')
+      assert.equal((await nodeState(fieldByLabel(page, 'City'))).valid, true, 'fields of a sometimes-null group are not required')
+      const createdAt = fieldByLabel(page, 'Created At')
+      assert.ok(await createdAt.locator('[disabled], [data-disabled]').count(), 'readonly override disables createdAt')
+      assert.equal((await changes()).hasChanges, false)
+
+      // Saving untouched keeps the address null.
+      await page.getByRole('button', { name: 'Save' }).click()
+      await poll(stored, value => assert.equal(value.shippingAddress, null))
+
+      // Filling a field of it saves an object; it was null before, so the change sets the object whole.
+      await fieldByLabel(page, 'City').locator('input').fill('Leipzig')
+      await poll(changes, value => assert.deepEqual(value.set, { shippingAddress: { city: 'Leipzig' } }))
+      await page.getByRole('button', { name: 'Save' }).click()
+      await poll(stored, value => assert.equal(value.shippingAddress.city, 'Leipzig'))
+
+      // A readonly override for a path no cart has adds nothing.
+      assert.equal(await fieldByLabel(page, 'Deleted At').count(), 0)
+
+      // Bob's cart: his note (only he has one) gets an input.
+      await page.getByRole('tab', { name: 'Bob' }).click()
+      await poll(() => fieldByLabel(page, 'Note').locator('input').inputValue(), value => assert.equal(value, 'Ring twice'))
+    },
+  },
+  {
+    path: '/form/select-remote',
+    async checks(page) {
+      const field = fieldByLabel(page, 'City')
+      assert.match(await field.textContent(), /Hamburg/, 'the stored key shows its label')
+      await field.locator('[data-slot="base"]').click()
+      // Type only once the search input is there, or the first keys go to the trigger.
+      const search = page.locator('[data-slot="content"] input')
+      await search.waitFor()
+      await search.fill('ber')
+      const options = () => page.locator('[role="option"]').allInnerTexts()
+      await poll(options, texts => assert.deepEqual(texts.map(t => t.trim()), ['Berlin', 'Bern', 'Bergen']))
+      await page.locator('[role="option"]', { hasText: 'Bern' }).first().click()
+      // The stored value is the key, not the item.
+      await page.getByRole('button', { name: 'Debug Data' }).click()
+      await poll(() => page.locator('.formkit-data-edit').textContent(), text => assert.match(text, /"city":\s*"bern"/))
+      assert.match(await page.getByTestId('requests').textContent(), /ber/)
+    },
+  },
+  {
     path: '/components/input/toggle',
     async checks(page) {
       const bold = fieldByLabel(page, 'Bold').locator('button')

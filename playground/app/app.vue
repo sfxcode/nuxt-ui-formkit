@@ -278,6 +278,18 @@ const items = ref<NavigationMenuItem[]>([
         to: '/form/auto-form',
       },
       {
+        label: 'AutoForm: Irregular Data',
+        icon: 'i-lucide-database',
+        description: 'Samples with null sub-documents and optional fields, read-only overrides, merge and diff on save.',
+        to: '/form/auto-form-irregular',
+      },
+      {
+        label: 'Select Menu: Remote Search',
+        icon: 'i-lucide-search',
+        description: 'Load nuxtUISelectMenu options for what the user types.',
+        to: '/form/select-remote',
+      },
+      {
         label: 'Standard Schema Validation',
         icon: 'i-lucide-shield-check',
         description: 'Validate a form against a Zod/Valibot/ArkType schema via FUDataEdit\'s standard-schema prop.',

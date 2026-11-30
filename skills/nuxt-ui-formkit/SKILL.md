@@ -27,8 +27,14 @@ A field is `{ $formkit: 'nuxtUIInput', name, label, validation, ...props }`; hea
 - **`required` passes for `false`.** Use `accepted` on `nuxtUICheckbox`, `nuxtUISwitch` and `nuxtUIToggle`.
 - **Toggles:** `nuxtUIToggle`'s button text is `toggleLabel` (`label` is the field label). `nuxtUIToggleGroup` holds one value, or an array with `multiple: true`.
 - **Dates:** `nuxtUIInputDate` and `nuxtUICalendar` emit `CalendarDate` objects (not JSON). Set `valueType: 'iso'` or `'date'`.
-- **Options** are strings or `{ label, value }`. A `nuxtUISelectMenu` bound to a string needs `valueKey: 'value'`.
+- **Options** are strings or `{ label, value }`. A `nuxtUISelectMenu` bound to a string needs `valueKey: 'value'` (with it, a starting value saved as the whole item becomes its key). Remote search: `'onUpdate:searchTerm': fn` on the node plus `ignoreFilter: true`; set the results with `getNode(id).props.options`.
 - **Validation messages** appear on blur. `nuxtUISelect` only reveals after its dropdown closes; use `'live'` or `nuxtUISelectMenu`.
+
+## Real-world data
+
+- `FUAutoForm` with `data` as an **array of records** infers from all of them plus the edited `v-model` value: a field is required only if every record fills it, nothing inside a sometimes-`null` sub-object is required, and a `null` sub-object opens as an empty group and saves as `null` while left empty.
+- Override `'readonly'` (or `{ readonly: true, help }`) disables a field only where the data has it; a plain object override for a missing path *adds* a field.
+- Saving a form that covers part of a record: `mergeFormValue(record, value)` (full replace) or `diffFormValue(record, value)` → `{ set, unset }` dotted paths, from `@sfxcode/nuxt-ui-formkit/utils`; `useFormKitForm(id).changes` gives the same live.
 
 ## Repeaters
 

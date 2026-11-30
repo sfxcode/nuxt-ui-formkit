@@ -43,7 +43,7 @@ Helper composable for driving a `<FormKit type="form">` from outside code - subm
 ```typescript
 import { useFormKitForm } from '@sfxcode/nuxt-ui-formkit'
 
-const { submit, reset, isValid, isSubmitted, isDirty, hasErrors, isLoading, error } = useFormKitForm('my-form', {
+const { submit, reset, isValid, isSubmitted, isDirty, changes, hasErrors, isLoading, error } = useFormKitForm('my-form', {
   standardSchema: registrationSchema, // optional - see /components/standard-schema
 })
 ```
@@ -52,11 +52,13 @@ const { submit, reset, isValid, isSubmitted, isDirty, hasErrors, isLoading, erro
 - `id` - the FormKit form node's registry id (its `id` prop)
 - `options.standardSchema` *(optional)* - a Standard Schema instance to validate the form against
 
-**Returns:** `submit`, `reset`, `setErrors`, `clearErrors`, `isValid`, `isSubmitted`, `isDirty`, `hasErrors`, `isLoading`, `error`
+**Returns:** `submit`, `reset`, `setErrors`, `clearErrors`, `isValid`, `isSubmitted`, `isDirty`, `changes`, `hasErrors`, `isLoading`, `error`
 
 `submit(handler?)` triggers the form's own submission. A `handler` is your own async work (an API call, say): it runs once, and only if the form passed validation, with `isLoading` set while it runs. If it throws or rejects, `isLoading` is reset, the failure is stored in `error`, and the returned promise rejects - `await` it (or `.catch`) to handle it. `error` clears when the next handler starts. `submit()` with a handler rejects if no form with that `id` is mounted. Calling `submit` again before the first has been validated supersedes it, so only the latest call's handler runs.
 
 `isDirty` is `true` once the form's value differs from its initial value, and `reset()` clears it. By default FormKit's dirty state is *sticky*: it stays `true` after a field is edited back to its original value. Set `dirty-behavior="compare"` on the form (`FUDataEdit` has a `dirtyBehavior` prop) to make it track the live difference instead.
+
+`changes` is what changed against the initial value, ready for a partial update: `{ set, unset, unaddressable, hasChanges }` with dotted paths (see [`diffFormValue`](#form-values)). It always tracks the live value, whatever `dirtyBehavior` is.
 
 ### createAutosavePlugin
 
@@ -287,6 +289,38 @@ const seconds = parseDuration('1h 30m') // 5400
 const formatted = formatDuration(5400) // '1h 30m'
 ```
 
+### Form Values
+
+Pure helpers for saving forms that cover only part of a record, from `@sfxcode/nuxt-ui-formkit/utils`:
+
+```typescript
+import { diffFormValue, mergeFormValue } from '@sfxcode/nuxt-ui-formkit/utils'
+
+// Full replace: the form's value over the stored record, so fields the form
+// did not render survive.
+await save(mergeFormValue(record, formValue))
+
+// Partial update: only what changed, as dotted paths.
+const { set, unset, unaddressable, hasChanges } = diffFormValue(record, formValue)
+if (unaddressable.length)
+  await save(mergeFormValue(record, formValue)) // a key like 'a.b' cannot be addressed
+else if (hasChanges)
+  await patch({ $set: set, $unset: Object.fromEntries(unset.map(path => [path, ''])) })
+```
+
+- A key the edited value lacks was not in the form and is left alone; a key with `undefined` is a cleared field (`unset`); `null` is a value.
+- Nested objects are compared leaf by leaf (`address.city`), arrays are replaced whole, and dates compare by value (`Date`, ISO timestamps of the same instant, `CalendarDate`). `isSameFormValue` is that comparison on its own.
+
+`nullGroupsToObjects(value, schema)` / `emptyGroupsToNull(value, paths)` are the [null-group mapping](/components/data-edit#null-groups) `FUDataEdit` applies, for forms you build yourself:
+
+```typescript
+import { emptyGroupsToNull, nullGroupsToObjects } from '@sfxcode/nuxt-ui-formkit/utils'
+
+const { value, paths } = nullGroupsToObjects(record, schema) // null groups become {}
+// ...bind `value` to <FormKit type="form">, then on save:
+const saved = emptyGroupsToNull(formValue, paths) // still-empty groups become null again
+```
+
 ## External Module Usage
 
 ### Import Definitions
@@ -332,6 +366,10 @@ export default defineFormKitConfig({
 
 **From `@sfxcode/nuxt-ui-formkit/definitions`:**
 - Individual component definitions (e.g., `nuxtUIInputDefinition`, `nuxtUISelectDefinition`)
+
+**From `@sfxcode/nuxt-ui-formkit/utils`:**
+- `mergeFormValue`, `diffFormValue`, `isSameFormValue` - see [Form Values](#form-values)
+- `nullGroupsToObjects`, `emptyGroupsToNull`, `schemaGroupPaths` - the null-group mapping
 
 **From `@sfxcode/nuxt-ui-formkit/plugins`:**
 - FormKit plugins (e.g., `addNuxtAsteriskPlugin`, `createAutosavePlugin`)
