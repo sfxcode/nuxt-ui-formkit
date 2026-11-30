@@ -95,6 +95,20 @@ describe('useFormKitForm', () => {
     await vi.waitFor(() => expect(form.isDirty.value).toBe(true))
   })
 
+  it('reports changes as dotted paths against the initial value, and none once edited back', async () => {
+    const wrapper = await mountHost({ initial: { email: 'start@example.com' } })
+    await formReady()
+
+    const form = useExposedForm(wrapper)
+    expect(form.changes.value.hasChanges).toBe(false)
+
+    await wrapper.find('input').setValue('ada@example.com')
+    await vi.waitFor(() => expect(form.changes.value.set).toEqual({ email: 'ada@example.com' }))
+
+    await wrapper.find('input').setValue('start@example.com')
+    await vi.waitFor(() => expect(form.changes.value.hasChanges).toBe(false))
+  })
+
   it('with dirtyBehavior="compare", isDirty clears when the value is edited back', async () => {
     const wrapper = await mountHost({ dirtyBehavior: 'compare', initial: { email: 'start@example.com' } })
     await formReady()

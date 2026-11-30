@@ -3,6 +3,7 @@ import type { StandardSchemaV1 } from '@standard-schema/spec'
 import { clearErrors, getNode, reset, setErrors, submitForm } from '@formkit/core'
 import { useFormKitContextById } from '@formkit/vue'
 import { computed, onScopeDispose, ref } from 'vue'
+import { diffFormValue } from '../utils/formValue'
 import { attachStandardSchema } from './useFormKitStandardSchema'
 
 export interface UseFormKitFormOptions {
@@ -34,6 +35,17 @@ export function useFormKitForm(id: string, options?: UseFormKitFormOptions) {
   // for a value that tracks the live difference.
   const isDirty = computed(() => context.value?.state.dirty ?? false)
   const hasErrors = computed(() => context.value?.state.errors ?? false)
+  // What changed against the form's initial value, as dotted paths for a
+  // partial update (see `diffFormValue`). Tracks the live value, independent
+  // of `dirtyBehavior`.
+  const changes = computed(() => {
+    const value = context.value?.value
+    const initial = context.value?.node.props._init
+    return diffFormValue(
+      (initial && typeof initial === 'object' ? initial : {}) as Record<string, unknown>,
+      (value && typeof value === 'object' ? value : {}) as Record<string, unknown>,
+    )
+  })
 
   // The last `handler` failure, cleared when the next handler starts.
   const error = ref<unknown>(undefined)
@@ -113,6 +125,7 @@ export function useFormKitForm(id: string, options?: UseFormKitFormOptions) {
     isValid,
     isSubmitted,
     isDirty,
+    changes,
     hasErrors,
     isLoading,
     error,
