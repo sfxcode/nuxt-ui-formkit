@@ -14,6 +14,14 @@ export default defineBuildConfig({
       declaration: true,
       ext: 'mjs',
     },
+    // Runtime exports - public helpers (`@sfxcode/nuxt-ui-formkit/utils`)
+    {
+      input: 'src/runtime/utils/',
+      outDir: 'dist/runtime/utils',
+      builder: 'mkdist',
+      declaration: true,
+      ext: 'mjs',
+    },
   ],
   externals: [
     '@nuxt/kit',

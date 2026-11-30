@@ -51,6 +51,10 @@
     "./formkit": {
       "types": "./dist/runtime/formkit/index.d.ts",
       "import": "./dist/runtime/formkit/index.mjs"
+    },
+    "./utils": {
+      "types": "./dist/runtime/utils/index.d.ts",
+      "import": "./dist/runtime/utils/index.mjs"
     }
   },
   "main": "./dist/module.mjs",
@@ -67,6 +71,9 @@
       ],
       "formkit": [
         "./dist/runtime/formkit/index.d.ts"
+      ],
+      "utils": [
+        "./dist/runtime/utils/index.d.ts"
       ]
     }
   },

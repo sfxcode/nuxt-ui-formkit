@@ -5,10 +5,12 @@ import type { PropType } from 'vue'
 import type { AutosaveOptions } from '../formkit/plugins/autosave'
 import { reset } from '@formkit/core'
 import { FormKit, FormKitMessages, FormKitSchema, useFormKitContextById } from '@formkit/vue'
-import { computed, onScopeDispose, ref, watch } from 'vue'
+import { computed, onScopeDispose, ref, toRaw, watch } from 'vue'
 
 import { createAutosavePlugin } from '../formkit/plugins/autosave'
 import { attachStandardSchema } from '../composables/useFormKitStandardSchema'
+import type { NullGroupPaths } from '../utils/nullGroups'
+import { emptyGroupsToNull, nullGroupsToObjects } from '../utils/nullGroups'
 import { withNodeKeys } from '../utils/withNodeKeys'
 import FUDataDebug from './FUDataDebug.vue'
 
@@ -115,10 +117,50 @@ const keyedSchema = computed(() => withNodeKeys(formSchema.value))
 
 const formData = defineModel<Record<string, unknown>>()
 
+// What FormKit edits. Equal to the model (same object) unless the model holds
+// `null` where the schema has a group: FormKit refuses that (E107), so those
+// groups are `{}` in here and go back to `null` on the way out while still
+// empty (see `utils/nullGroups`).
+const formValue = ref<Record<string, unknown>>()
+let nullGroupPaths: NullGroupPaths = []
+// The last value this component emitted, so its echo through `v-model` is
+// not loaded into the form again. Compared raw: a parent holding the model
+// in a `ref` hands back a reactive proxy of it, never the same object.
+let lastEmitted: unknown
+
+function load(value: Record<string, unknown> | undefined) {
+  const mapped = value ? nullGroupsToObjects(value, formSchema.value) : { value, paths: [] }
+  nullGroupPaths = mapped.paths
+  formValue.value = mapped.value
+}
+
+function toModel(value: Record<string, unknown> | undefined) {
+  return value ? emptyGroupsToNull(value, nullGroupPaths) : value
+}
+
+function onFormInput(value: Record<string, unknown> | undefined) {
+  formValue.value = value
+  const next = toModel(value)
+  lastEmitted = toRaw(next)
+  formData.value = next
+}
+
 // Watch for changes to props and update internal refs
 watch(() => props.schema, (newSchema: FormKitSchemaDefinition) => {
   formSchema.value = newSchema
 }, { deep: true })
+
+// A schema that gains a group (e.g. FUAutoForm re-inferring) needs the same
+// mapping for the value already in the form.
+watch(formSchema, (schema) => {
+  if (!formValue.value)
+    return
+  const mapped = nullGroupsToObjects(formValue.value, schema)
+  if (mapped.paths.length) {
+    nullGroupPaths = [...nullGroupPaths, ...mapped.paths]
+    formValue.value = mapped.value
+  }
+})
 
 watch(() => props.data, (newData: Record<string, unknown>) => {
   if (newData && newData !== formData.value) {
@@ -129,15 +171,24 @@ watch(() => props.data, (newData: Record<string, unknown>) => {
 if (props.data) {
   formData.value = props.data
 }
+load(formData.value)
+
+watch(formData, (value) => {
+  if (toRaw(value) !== lastEmitted)
+    load(value)
+})
+
+// `FormKitSchema` assigns its own `slots` into whatever object it gets as
+// `:data` (`Object.assign(reactive(data), { slots })` in `@formkit/vue`).
+// Given the form value, that put `slots` into the `v-model` and overwrote a
+// real `slots` field. It gets its own object instead, which reads every other
+// key through to the form value, so `$field` expressions keep working.
+const schemaData = new Proxy<Record<string, unknown>>({}, {
+  get: (target, key) => key in target ? Reflect.get(target, key) : formValue.value?.[key as string],
+})
 
 function handleSave() {
-  // `FormKitSchema` mutates whatever object it's given as `:data` in place,
-  // adding its own internal `slots` key (see `node_modules/@formkit/vue`'s
-  // `FormKitSchema` setup) - since that's the same `formData` object bound
-  // via `v-model` above, strip it back out before handing the value to
-  // consumers via `dataSaved`.
-  const { slots: _slots, ...data } = (formData.value ?? {}) as Record<string, unknown>
-  emit('dataSaved', data)
+  emit('dataSaved', toModel(formValue.value) ?? {})
 }
 
 function handleReset() {
@@ -150,20 +201,21 @@ function handleReset() {
   <div class="formkit-data-edit">
     <FormKit
       :id="id"
-      v-model="formData"
+      :model-value="formValue"
       :dirty-behavior="dirtyBehavior"
       :name="autosave ? id : undefined"
       :plugins="autosavePlugins"
       :form-class="formClass"
       :actions-class="actionsClass"
       type="form"
+      @update:model-value="onFormInput"
       @submit="handleSave"
     >
       <template #default>
         <FormKitSchema
           v-if="formSchema"
           :schema="keyedSchema"
-          :data="formData"
+          :data="schemaData"
         />
         <slot />
       </template>
