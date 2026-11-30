@@ -5,6 +5,28 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.6.0
+
+[compare changes](https://github.com/sfxcode/nuxt-ui-formkit/compare/v1.5.0...v1.6.0)
+
+### 🚀 Enhancements
+
+- **autoform:** Infer irregular samples - nullable groups, edited value as sample, readonly overrides ([f555fef](https://github.com/sfxcode/nuxt-ui-formkit/commit/f555fef))
+- **utils:** MergeFormValue, diffFormValue and useFormKitForm changes ([59f886f](https://github.com/sfxcode/nuxt-ui-formkit/commit/59f886f))
+
+### 🩹 Fixes
+
+- **data-edit:** Accept null for groups, keep the model clean ([f70c097](https://github.com/sfxcode/nuxt-ui-formkit/commit/f70c097))
+- **select:** Keep the valueKey value for an object starting value ([e2ea510](https://github.com/sfxcode/nuxt-ui-formkit/commit/e2ea510))
+
+### 📖 Documentation
+
+- Irregular AutoForm data, select remote search, form value helpers ([a468ab3](https://github.com/sfxcode/nuxt-ui-formkit/commit/a468ab3))
+
+### ❤️ Contributors
+
+- Sfxcode ([@sfxcode](https://github.com/sfxcode))
+
 ## v1.5.0
 
 [compare changes](https://github.com/sfxcode/nuxt-ui-formkit/compare/v1.4.2...v1.5.0)
