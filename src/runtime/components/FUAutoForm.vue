@@ -2,7 +2,7 @@
 import type { FormKitSchemaNode } from '@formkit/core'
 import type { PropType } from 'vue'
 import type { AutoFormOverrides, ValibotLikeSchema, ZodLikeSchema } from '../composables/useFormKitAutoForm'
-import { ref, watch } from 'vue'
+import { ref, toRaw, watch } from 'vue'
 import { inferFormSchema, inferFormSchemaFromSamples, inferFormSchemaFromValibot, inferFormSchemaFromZod } from '../composables/useFormKitAutoForm'
 import FUDataEdit from './FUDataEdit.vue'
 
@@ -44,7 +44,10 @@ function buildSchema(data: object | null): FormKitSchemaNode[] {
     return inferFormSchemaFromZod(props.zodSchema, props.overrides)
   }
   if (Array.isArray(data)) {
-    return inferFormSchemaFromSamples(data as Record<string, unknown>[], props.overrides)
+    // The edited value is a sample too: a field it has must get an input even
+    // when every other sample has it `null` or missing.
+    const samples = formData.value ? [formData.value, ...data] : data
+    return inferFormSchemaFromSamples(samples as Record<string, unknown>[], props.overrides)
   }
   return inferFormSchema((data ?? formData.value ?? {}) as Record<string, unknown>, props.overrides)
 }
@@ -58,13 +61,27 @@ const formSchema = ref<FormKitSchemaNode[]>(buildSchema(props.data))
 watch([() => props.data, () => props.overrides, () => props.valibotSchema, () => props.zodSchema], ([data]) => {
   formSchema.value = buildSchema(data)
 })
+
+// The form emits a new object on every keystroke; only a value assigned from
+// outside (another document to edit) is a new sample and re-infers. Compared
+// raw: a parent `ref` hands the echo back as a reactive proxy.
+let lastFromForm: unknown
+function onFormUpdate(value: Record<string, unknown> | undefined) {
+  lastFromForm = toRaw(value)
+  formData.value = value
+}
+watch(formData, (value) => {
+  if (toRaw(value) !== lastFromForm && Array.isArray(props.data))
+    formSchema.value = buildSchema(props.data)
+})
 </script>
 
 <template>
   <FUDataEdit
     v-bind="$attrs"
-    v-model="formData"
+    :model-value="formData"
     :schema="formSchema"
+    @update:model-value="onFormUpdate"
   >
     <template
       v-for="(_, name) in $slots"

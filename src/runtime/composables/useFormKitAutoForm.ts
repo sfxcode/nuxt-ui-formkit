@@ -7,7 +7,11 @@ import { zodToIR } from '../utils/zodAdapter'
 
 // `false` removes an inferred field; `true` keeps it as inferred (a no-op,
 // so computed visibility maps can toggle without rebuilding the object).
-export type AutoFormOverrides = Record<string, Record<string, unknown> | boolean>
+// `'readonly'` (or an object with `readonly: true`) disables the inferred
+// input - and, unlike a plain object, never adds one for a path the data does
+// not have ("read-only if present").
+export type AutoFormOverride = boolean | 'readonly' | (Record<string, unknown> & { readonly?: boolean })
+export type AutoFormOverrides = Record<string, AutoFormOverride>
 
 type AutoFormSchemaNode = Record<string, unknown>
 
@@ -114,6 +118,16 @@ function isDirectChildPath(path: string, prefix: string): boolean {
   return path.startsWith(`${prefix}.`) && !path.slice(prefix.length + 1).includes('.')
 }
 
+// The node fields an override applies, or `undefined` for `true`/`false`.
+function overrideFields(override: AutoFormOverride | undefined): { fields: Record<string, unknown>, readonly: boolean } | undefined {
+  if (override === 'readonly')
+    return { fields: { disabled: true }, readonly: true }
+  if (!override || override === true)
+    return undefined
+  const { readonly, ...fields } = override
+  return readonly ? { fields: { ...fields, disabled: true }, readonly: true } : { fields, readonly: false }
+}
+
 function buildNodes<T>(
   source: Record<string, T>,
   inferEntry: (name: string, value: T, path: string) => AutoFormSchemaNode | undefined,
@@ -132,8 +146,9 @@ function buildNodes<T>(
       continue
     }
     const node = inferEntry(key, value, path)
-    if (override && override !== true) {
-      nodes.push({ $formkit: 'nuxtUIInput', name: key, label: humanizeKey(key), ...node, ...override })
+    const applied = overrideFields(override)
+    if (applied && (node || !applied.readonly)) {
+      nodes.push({ $formkit: 'nuxtUIInput', name: key, label: humanizeKey(key), ...node, ...applied.fields })
     }
     else if (node) {
       nodes.push(node)
@@ -141,11 +156,14 @@ function buildNodes<T>(
   }
   if (overrides) {
     for (const [path, override] of Object.entries(overrides)) {
-      if (typeof override === 'boolean' || consumedPaths.has(path) || !isDirectChildPath(path, pathPrefix)) {
+      const applied = overrideFields(override)
+      // Only a plain object override adds a field; read-only ones apply to
+      // fields that exist.
+      if (!applied || applied.readonly || consumedPaths.has(path) || !isDirectChildPath(path, pathPrefix)) {
         continue
       }
       const key = pathPrefix ? path.slice(pathPrefix.length + 1) : path
-      nodes.push({ $formkit: 'nuxtUIInput', name: key, label: humanizeKey(key), ...override })
+      nodes.push({ $formkit: 'nuxtUIInput', name: key, label: humanizeKey(key), ...applied.fields })
     }
   }
   return nodes
@@ -185,13 +203,15 @@ function transposeSamples(samples: Record<string, unknown>[]): Record<string, un
   return columns
 }
 
-function inferSampleNode(name: string, values: unknown[], overrides: AutoFormOverrides | undefined, path: string): AutoFormSchemaNode | undefined {
+// `optional` is set below a group that is `null` or missing in some samples:
+// the whole group may be absent, so none of its fields can be required.
+function inferSampleNode(name: string, values: unknown[], overrides: AutoFormOverrides | undefined, path: string, optional: boolean): AutoFormSchemaNode | undefined {
   const presentValues = values.filter(value => value !== undefined && value !== null)
   if (presentValues.length === 0) {
     return undefined
   }
   const filledValues = presentValues.filter(isFilled)
-  const required = filledValues.length === values.length
+  const required = !optional && filledValues.length === values.length
   // Falling back to the first present value keeps e.g. an all-empty-string
   // column inferrable as a text input - it just won't be required.
   const representative = filledValues[0] ?? presentValues[0]
@@ -228,18 +248,21 @@ function inferSampleNode(name: string, values: unknown[], overrides: AutoFormOve
       // a key that only appears in another sample's rows would otherwise
       // be missed.
       const rows = presentValues.filter(Array.isArray).flat().filter(isPlainObject)
+      // Rows only exist where the array does, so a `null` array (no rows)
+      // never makes a row's own fields optional.
       return buildRepeaterNode(base, blankItem(rows[0] ?? first), inferSampleNodes(rows, overrides, path))
     }
     return { $formkit: 'nuxtUIInputTags', ...base }
   }
   if (isPlainObject(representative)) {
-    return buildGroupNode(name, inferSampleNodes(presentValues.filter(isPlainObject), overrides, path))
+    const objects = presentValues.filter(isPlainObject)
+    return buildGroupNode(name, inferSampleNodes(objects, overrides, path, optional || objects.length < values.length))
   }
   return undefined
 }
 
-function inferSampleNodes(samples: Record<string, unknown>[], overrides?: AutoFormOverrides, pathPrefix = ''): AutoFormSchemaNode[] {
-  return buildNodes(transposeSamples(samples), (key, values, path) => inferSampleNode(key, values, overrides, path), overrides, pathPrefix)
+function inferSampleNodes(samples: Record<string, unknown>[], overrides?: AutoFormOverrides, pathPrefix = '', optional = false): AutoFormSchemaNode[] {
+  return buildNodes(transposeSamples(samples), (key, values, path) => inferSampleNode(key, values, overrides, path, optional), overrides, pathPrefix)
 }
 
 export function inferFormSchemaFromSamples(samples: Record<string, unknown>[], overrides?: AutoFormOverrides): FormKitSchemaNode[] {
@@ -274,10 +297,18 @@ export interface ValibotLikeSchema {
 
 // Both libraries are read by their adapter into the same `SchemaIR`, so
 // the inference below is written once and can't drift between them.
-function inferIRNodes(shape: Record<string, SchemaIR>, overrides?: AutoFormOverrides, pathPrefix = ''): AutoFormSchemaNode[] {
+// `optional` is set below an optional/nullable object, like the sample
+// engine's nullable groups: the object may be absent, so nothing in it is
+// required. Repeater rows keep their own rules (no array, no rows).
+function inferIRNodes(shape: Record<string, SchemaIR>, overrides?: AutoFormOverrides, pathPrefix = '', optional = false): AutoFormSchemaNode[] {
   return buildNodes(
     shape,
-    (key, entry, path) => nodeFromIR(key, humanizeKey(key), entry, childShape => inferIRNodes(childShape, overrides, path)),
+    (key, entry, path) => nodeFromIR(
+      key,
+      humanizeKey(key),
+      optional ? { ...entry, required: false } : entry,
+      childShape => inferIRNodes(childShape, overrides, path, entry.kind === 'object' && (optional || !entry.required)),
+    ),
     overrides,
     pathPrefix,
   )
