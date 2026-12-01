@@ -1,6 +1,7 @@
 <script setup lang='ts'>
 import type { FormKitFrameworkContext } from '@formkit/core'
 import type { PropType } from 'vue'
+import { ref, watch } from 'vue'
 import { useFormKitInput } from '../../utils/useFormKitInput'
 import type { AvatarProps } from '#ui/components/Avatar.vue'
 
@@ -75,6 +76,19 @@ const props = defineProps({
 })
 
 const { handleBlur, isInvalid, styleClass, modelValue, items, validSlotNames, commonProps } = useFormKitInput(props.context)
+
+// The search text is held here. Binding `context.searchTerm` straight through
+// made the search box a controlled input whose prop never followed the typing
+// (`undefined` unless the node sets one), so it was reset after every key and a
+// remote search only ever saw the last character. It starts from the node's
+// `searchTerm`, follows the user's typing, and follows the node if a consumer
+// changes `searchTerm` later; `onUpdate:searchTerm` on the node still arrives
+// through the attrs.
+const searchTerm = ref<string>(props.context.searchTerm ?? '')
+watch(() => props.context.searchTerm, (term) => {
+  if (term !== undefined)
+    searchTerm.value = term
+})
 </script>
 
 <template>
@@ -127,7 +141,7 @@ const { handleBlur, isInvalid, styleClass, modelValue, items, validSlotNames, co
     :reset-search-term-on-select="context.resetSearchTermOnSelect"
     :reset-model-value-on-clear="context.resetModelValueOnClear"
     :highlight-on-hover="context.highlightOnHover"
-    :search-term="context.searchTerm"
+    v-model:search-term="searchTerm"
     @blur="handleBlur"
   >
     <template

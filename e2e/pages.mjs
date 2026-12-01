@@ -446,7 +446,9 @@ const explicitPages = [
       // Type only once the search input is there, or the first keys go to the trigger.
       const search = page.locator('[data-slot="content"] input')
       await search.waitFor()
-      await search.fill('ber')
+      // Key by key: `fill()` sets the whole value at once and hid the reset-after-every-key bug.
+      await search.pressSequentially('ber')
+      assert.equal(await search.inputValue(), 'ber', 'the search box keeps what was typed')
       const options = () => page.locator('[role="option"]').allInnerTexts()
       await poll(options, texts => assert.deepEqual(texts.map(t => t.trim()), ['Berlin', 'Bern', 'Bergen']))
       await page.locator('[role="option"]', { hasText: 'Bern' }).first().click()

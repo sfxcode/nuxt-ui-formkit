@@ -26,12 +26,49 @@ async function typeInSearch(wrapper: Awaited<ReturnType<typeof mountSuspended>>,
   await settle()
   const search = document.body.querySelector<HTMLInputElement>('input[data-slot="input"], [role="combobox"] input, input[aria-autocomplete]')
   expect(search, 'search input rendered').toBeTruthy()
-  search!.value = term
-  search!.dispatchEvent(new Event('input', { bubbles: true }))
-  await settle()
+  // One key at a time, on top of whatever the box shows by then - as a user types.
+  // Setting the whole term in one event hid the bug where the box was reset after
+  // every key (found by nuxt-ui-mongocamp's reference picker).
+  for (const char of term) {
+    search!.value = `${search!.value}${char}`
+    search!.dispatchEvent(new Event('input', { bubbles: true }))
+    await settle()
+  }
+  return search!
 }
 
 describe('FUSelectMenu remote search', () => {
+  it('keeps what the user types in the search box (no searchTerm on the node)', async () => {
+    const onSearch = vi.fn()
+    const wrapper = await mountSuspended(FormKit, {
+      props: { 'type': 'nuxtUISelectMenu', 'options': ['a', 'b'], 'ignoreFilter': true, 'onUpdate:searchTerm': onSearch },
+      attachTo: document.body,
+      global,
+    })
+    active = wrapper
+    await settle()
+    const search = await typeInSearch(wrapper, 'gra')
+    expect(search.value).toBe('gra')
+    expect(onSearch.mock.calls.map(([term]) => term)).toEqual(['g', 'gr', 'gra'])
+  })
+
+  it('starts from the node\'s searchTerm and follows it when the node changes it', async () => {
+    const { getNode } = await import('@formkit/core')
+    const wrapper = await mountSuspended(FormKit, {
+      props: { type: 'nuxtUISelectMenu', id: 'term-from-node', options: ['a', 'b'], searchTerm: 'be' },
+      attachTo: document.body,
+      global,
+    })
+    active = wrapper
+    await settle()
+    // Typing continues from the node's term; a consumer writing the term back keeps it.
+    const search = await typeInSearch(wrapper, 'r')
+    expect(search.value).toBe('ber')
+    getNode('term-from-node')!.props.searchTerm = 'ham'
+    await settle()
+    expect(search.value).toBe('ham')
+  })
+
   it('template: an update:searchTerm listener on <FormKit> receives the typed term', async () => {
     const onSearch = vi.fn()
     const wrapper = await mountSuspended(FormKit, {
