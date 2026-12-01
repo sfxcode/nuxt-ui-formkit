@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.7.0
+
+[compare changes](https://github.com/sfxcode/nuxt-ui-formkit/compare/v1.6.0...v1.7.0)
+
+### 🩹 Fixes
+
+- **listbox:** Render plain-string options ([455ddb1](https://github.com/sfxcode/nuxt-ui-formkit/commit/455ddb1))
+
+### ❤️ Contributors
+
+- Sfxcode ([@sfxcode](https://github.com/sfxcode))
+
 ## v1.6.0
 
 [compare changes](https://github.com/sfxcode/nuxt-ui-formkit/compare/v1.5.0...v1.6.0)
