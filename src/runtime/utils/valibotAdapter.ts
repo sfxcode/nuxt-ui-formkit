@@ -20,13 +20,13 @@ function rulesFromPipe(schema: ValibotLikeSchema): SchemaIRRules {
     }
     else if (typeof requirement === 'number') {
       // Repeated bounds all have to hold, so the tightest one is equivalent.
-      if (entry.type === 'min_length') {
-        rules.minLength = requirement
+      if (entry.type === 'min_length' || entry.type === 'length') {
+        rules.minLength = rules.minLength === undefined ? requirement : Math.max(rules.minLength, requirement)
       }
-      else if (entry.type === 'max_length') {
-        rules.maxLength = requirement
+      if (entry.type === 'max_length' || entry.type === 'length') {
+        rules.maxLength = rules.maxLength === undefined ? requirement : Math.min(rules.maxLength, requirement)
       }
-      else if (entry.type === 'min_value') {
+      if (entry.type === 'min_value') {
         rules.min = rules.min === undefined ? requirement : Math.max(rules.min, requirement)
       }
       else if (entry.type === 'max_value') {

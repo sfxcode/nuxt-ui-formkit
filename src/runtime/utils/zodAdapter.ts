@@ -48,6 +48,11 @@ function rulesFromArrayChecks(schema: ZodLikeSchema, rules: SchemaIRRules): void
     else if (def?.check === 'max_length' && typeof def.maximum === 'number') {
       rules.maxLength = rules.maxLength === undefined ? def.maximum : Math.min(rules.maxLength, def.maximum)
     }
+    // `.length(n)` - strings report it through the getters already.
+    else if (def?.check === 'length_equals' && typeof def.length === 'number') {
+      rules.minLength = rules.minLength === undefined ? def.length : Math.max(rules.minLength, def.length)
+      rules.maxLength = rules.maxLength === undefined ? def.length : Math.min(rules.maxLength, def.length)
+    }
   }
 }
 

@@ -121,3 +121,15 @@ describe('cyclic and shared schemas', () => {
     expect(ir.kind).toBe('unsupported')
   })
 })
+
+describe('exact length (plan 22)', () => {
+  it('reads v.length for strings and arrays', () => {
+    expect(toIR(v.pipe(v.string(), v.length(3))).rules).toEqual({ minLength: 3, maxLength: 3 })
+    expect(toIR(v.pipe(v.array(v.string()), v.length(2))).rules).toEqual({ minLength: 2, maxLength: 2 })
+  })
+
+  it('keeps the tightest bound when combined with min/max length', () => {
+    expect(toIR(v.pipe(v.string(), v.minLength(5), v.minLength(2), v.maxLength(8), v.maxLength(9))).rules).toEqual({ minLength: 5, maxLength: 8 })
+    expect(toIR(v.pipe(v.string(), v.minLength(1), v.length(4))).rules).toEqual({ minLength: 4, maxLength: 4 })
+  })
+})

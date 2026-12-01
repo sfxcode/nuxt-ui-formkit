@@ -161,6 +161,21 @@ describe('fUAutoForm', () => {
     wrapper.unmount()
   })
 
+  it('enforces an exact length from a schema (plan 22)', async () => {
+    const wrapper = await mountAutoForm({
+      zodSchema: z.object({ code: z.string().length(3) }),
+      overrides: { code: { validationVisibility: 'live' } },
+    })
+    await settle()
+
+    await wrapper.find('input').setValue('ab')
+    await vi.waitFor(() => expect(wrapper.find('.formkit-message').text()).toMatch(/\b3\b/))
+
+    await wrapper.find('input').setValue('abc')
+    await vi.waitFor(() => expect(wrapper.find('.formkit-message').exists()).toBe(false))
+    wrapper.unmount()
+  })
+
   it('derives live FormKit validation from a zod schema', async () => {
     const wrapper = await mountAutoForm({
       zodSchema: z.object({ email: z.string().email() }),

@@ -349,7 +349,7 @@ export interface ZodLikeSchema {
 }
 
 export interface ZodLikeCheck {
-  _zod?: { def?: { check?: string, minimum?: number, maximum?: number } }
+  _zod?: { def?: { check?: string, minimum?: number, maximum?: number, length?: number } }
 }
 
 export function inferFormSchemaFromZod(schema: object, overrides?: AutoFormOverrides): FormKitSchemaNode[] {
