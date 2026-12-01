@@ -166,6 +166,9 @@ type NuxtUIInputProps = {
   nuxtUIOutputUser: {
     type: 'nuxtUIOutputUser'
   }
+  nuxtUIOutputAvatar: {
+    type: 'nuxtUIOutputAvatar'
+  }
   nuxtUIOutputBadge: {
     type: 'nuxtUIOutputBadge'
   }

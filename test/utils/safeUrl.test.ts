@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { toSafeHref } from '../../src/runtime/utils/safeUrl'
+import { toSafeHref, toSafeImageSrc } from '../../src/runtime/utils/safeUrl'
 
 describe('toSafeHref', () => {
   it.each([
@@ -39,5 +39,19 @@ describe('toSafeHref', () => {
     expect(toSafeHref('')).toBeUndefined()
     expect(toSafeHref('   ')).toBeUndefined()
     expect(toSafeHref(12345)).toBe('12345')
+  })
+})
+
+describe('toSafeImageSrc (plan 22)', () => {
+  it('allows http(s), blob, data:image and relative URLs', () => {
+    for (const src of ['https://example.com/a.png', 'http://x/a.png', 'blob:https://x/1', 'data:image/png;base64,AAAA', '/img/a.png', 'a.png', '//cdn.example.com/a.png'])
+      expect(toSafeImageSrc(src), src).toBe(src)
+  })
+
+  it('drops other schemes, also when disguised', () => {
+    for (const src of ['javascript:alert(1)', 'java\tscript:alert(1)', 'data:text/html,x', 'file:///etc/passwd', 'vbscript:x'])
+      expect(toSafeImageSrc(src), src).toBeUndefined()
+    expect(toSafeImageSrc('')).toBeUndefined()
+    expect(toSafeImageSrc(null)).toBeUndefined()
   })
 })

@@ -200,6 +200,12 @@ const items = ref<NavigationMenuItem[]>([
         to: '/components/output/progress',
       },
       {
+        label: 'OutputAvatar',
+        icon: 'i-lucide-circle-user',
+        description: 'Avatar image with text or icon fallback.',
+        to: '/components/output/avatar',
+      },
+      {
         label: 'OutputProgressGroup',
         icon: 'i-lucide-chart-bar-stacked',
         description: 'Several values as one segmented progress bar.',

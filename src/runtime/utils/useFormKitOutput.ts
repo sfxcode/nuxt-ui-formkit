@@ -19,6 +19,8 @@ export interface FormKitOutputUi {
   progressGroup?: Record<string, unknown>
   /** Forwarded unmodified to `UInputRating`'s own `:ui` prop (`FUOutputRating` only). */
   rating?: Record<string, unknown>
+  /** Forwarded unmodified to `UAvatar`'s own `:ui` prop (`FUOutputAvatar` only). */
+  avatar?: Record<string, unknown>
   /** Forwarded unmodified to `UUser`'s own `:ui` prop (`FUOutputUser` only). */
   user?: Record<string, unknown>
 }

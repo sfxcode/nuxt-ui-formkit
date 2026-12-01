@@ -7,6 +7,7 @@ import FUOutputText from '../../../runtime/components/output/FUOutputText.vue'
 import FUOutputLink from '../../../runtime/components/output/FUOutputLink.vue'
 import FUOutputNumber from '../../../runtime/components/output/FUOutputNumber.vue'
 import FUOutputList from '../../../runtime/components/output/FUOutputList.vue'
+import FUOutputAvatar from '../../../runtime/components/output/FUOutputAvatar.vue'
 import FUOutputProgress from '../../../runtime/components/output/FUOutputProgress.vue'
 import FUOutputProgressGroup from '../../../runtime/components/output/FUOutputProgressGroup.vue'
 import FUOutputRating from '../../../runtime/components/output/FUOutputRating.vue'
@@ -45,6 +46,11 @@ export const nuxtUIOutputListDefinition: FormKitTypeDefinition = createInput(FUO
 
 export const nuxtUIOutputProgressDefinition: FormKitTypeDefinition = createInput(FUOutputProgress, {
   props: ['size', 'color', 'variant', 'icon', 'iconTooltip', 'leadingIcon', 'leadingIconTooltip', 'trailingIcon', 'trailingIconTooltip', 'leading', 'trailing', 'onIconClicked', 'onLeadingIconClicked', 'onTrailingIconClicked', 'max', 'status', 'orientation', 'animation', 'ui'],
+  family: 'NuxtUIOutput',
+})
+
+export const nuxtUIOutputAvatarDefinition: FormKitTypeDefinition = createInput(FUOutputAvatar, {
+  props: ['icon', 'alt', 'size', 'chip', 'ui'],
   family: 'NuxtUIOutput',
 })
 
