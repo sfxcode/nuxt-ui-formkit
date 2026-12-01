@@ -30,3 +30,31 @@ jobs:
 
       - name: Test
         run: pnpm test
+
+  # Browser smoke suite (plan 22): drives the playground in the runner's
+  # preinstalled Chrome, client-only and with server rendering.
+  e2e:
+    runs-on: ubuntu-latest
+    needs: test
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: pnpm/action-setup@v6.1.0
+
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Playground prepare
+        run: pnpm dev:prepare
+
+      - name: Browser smoke tests
+        run: pnpm test:e2e
+
+      - name: Browser smoke tests (server rendering)
+        run: pnpm test:e2e:ssr
