@@ -1,5 +1,5 @@
 import type { DateValue } from '@internationalized/date'
-import { CalendarDate, CalendarDateTime, ZonedDateTime, fromDate, getLocalTimeZone, parseAbsolute, parseDate, parseDateTime, toCalendarDate, toCalendarDateTime, toZoned } from '@internationalized/date'
+import { CalendarDate, CalendarDateTime, Time, ZonedDateTime, createCalendar, fromDate, getLocalTimeZone, parseAbsolute, parseDate, parseDateTime, toCalendarDate, toCalendarDateTime, toZoned } from '@internationalized/date'
 
 export type DateValueType = 'calendar' | 'date' | 'iso'
 
@@ -14,6 +14,61 @@ const ISO_HAS_ZONE = /(?:Z|[+-]\d{2}:\d{2})(?:\[[^\]]+\])?$/
 
 export function isDateValue(value: unknown): value is DateValue {
   return value instanceof CalendarDate || value instanceof CalendarDateTime || value instanceof ZonedDateTime
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== 'object' || value === null)
+    return false
+  const prototype = Object.getPrototypeOf(value)
+  return prototype === Object.prototype || prototype === null
+}
+
+const num = (value: unknown) => typeof value === 'number' ? value : 0
+
+/**
+ * Rebuilds a `CalendarDate`/`CalendarDateTime`/`ZonedDateTime`/`Time` that
+ * lost its prototype. FormKit copies initial values with `@formkit/utils`'
+ * `cloneAny` (`<FormKit :value>`, a repeater's rows, `reset()`), which keeps
+ * every field but turns the instance into a plain object - the date inputs
+ * then show nothing. Anything that is not such a flattened value is returned
+ * as it is; date ranges (`{ start, end }`) and arrays are walked.
+ */
+export function rehydrateDateValue(value: unknown): unknown {
+  if (Array.isArray(value))
+    return value.some(isPlainRecord) ? value.map(rehydrateDateValue) : value
+  if (!isPlainRecord(value))
+    return value
+  if ('start' in value || 'end' in value) {
+    const start = rehydrateDateValue(value.start)
+    const end = rehydrateDateValue(value.end)
+    return start === value.start && end === value.end ? value : { ...value, start, end }
+  }
+  const calendar = isPlainRecord(value.calendar) && typeof value.calendar.identifier === 'string'
+    ? value.calendar.identifier
+    : undefined
+  const hasDate = typeof value.year === 'number' && typeof value.month === 'number' && typeof value.day === 'number'
+  const hasTime = typeof value.hour === 'number' && typeof value.minute === 'number'
+  try {
+    // `createCalendar` falls back to Gregorian for an unknown identifier - never guess one.
+    const calendarObject = calendar ? createCalendar(calendar as Parameters<typeof createCalendar>[0]) : undefined
+    if (calendar && calendarObject?.identifier === calendar && hasDate) {
+      const era = typeof value.era === 'string' ? value.era : 'AD'
+      const date = [calendarObject!, era, value.year as number, value.month as number, value.day as number] as const
+      if (typeof value.timeZone === 'string' && typeof value.offset === 'number')
+        return new ZonedDateTime(...date, value.timeZone, value.offset, num(value.hour), num(value.minute), num(value.second), num(value.millisecond))
+      if (hasTime)
+        return new CalendarDateTime(...date, num(value.hour), num(value.minute), num(value.second), num(value.millisecond))
+      return new CalendarDate(...date)
+    }
+    // A `Time` has exactly these four fields.
+    const keys = Object.keys(value).sort().join()
+    if (hasTime && keys === 'hour,millisecond,minute,second')
+      return new Time(num(value.hour), num(value.minute), num(value.second), num(value.millisecond))
+  }
+  catch {
+    // Out-of-range fields: not ours to guess.
+  }
+  return value
 }
 
 function isRangeLike(value: unknown): value is { start: unknown, end: unknown } {

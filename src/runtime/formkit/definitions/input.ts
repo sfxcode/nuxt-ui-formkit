@@ -1,5 +1,6 @@
 import type { FormKitTypeDefinition } from '@formkit/core'
 import { createInput } from '@formkit/vue'
+import { dateValueFeature } from './dateValue'
 import { createValueKeyFeature } from './valueKey'
 
 import FUCalendar from '../../../runtime/components/inputs/FUCalendar.vue'
@@ -30,6 +31,7 @@ import FUTree from '../../../runtime/components/inputs/FUTree.vue'
 export const nuxtUICalendarDefinition: FormKitTypeDefinition = createInput(FUCalendar, {
   props: ['calendarType', 'range', 'multiple', 'color', 'variant', 'size', 'weekNumbers', 'monthControls', 'yearControls', 'viewControl', 'defaultValue', 'minValue', 'maxValue', 'isDateDisabled', 'isDateUnavailable', 'ui', 'valueType', 'timeZone'],
   family: 'NuxtUIInput',
+  features: [dateValueFeature],
 })
 
 export const nuxtUICheckboxDefinition: FormKitTypeDefinition = createInput(FUCheckbox, {
@@ -65,6 +67,7 @@ export const nuxtUIInputDefinition: FormKitTypeDefinition = createInput(FUInput,
 export const nuxtUIInputDateDefinition: FormKitTypeDefinition = createInput(FUInputDate, {
   props: ['defaultValue', 'color', 'variant', 'size', 'highlight', 'fixed', 'autofocus', 'autofocusDelay', 'range', 'separatorIcon', 'icon', 'avatar', 'leading', 'leadingIcon', 'trailing', 'trailingIcon', 'loading', 'loadingIcon', 'placeholder', 'defaultPlaceholder', 'hourCycle', 'step', 'granularity', 'hideTimeZone', 'maxValue', 'minValue', 'isDateUnavailable', 'ui', 'valueType', 'timeZone'],
   family: 'NuxtUIInput',
+  features: [dateValueFeature],
 })
 
 export const nuxtUIInputMenuDefinition: FormKitTypeDefinition = createInput(FUInputMenu, {
@@ -91,6 +94,7 @@ export const nuxtUIInputTagsDefinition: FormKitTypeDefinition = createInput(FUIn
 export const nuxtUIInputTimeDefinition: FormKitTypeDefinition = createInput(FUInputTime, {
   props: ['color', 'variant', 'size', 'highlight', 'fixed', 'autofocus', 'autofocusDelay', 'defaultValue', 'placeholder', 'defaultPlaceholder', 'hourCycle', 'step', 'stepSnapping', 'granularity', 'hideTimeZone', 'maxValue', 'minValue', 'icon', 'avatar', 'leading', 'leadingIcon', 'trailing', 'trailingIcon', 'loading', 'loadingIcon', 'ui'],
   family: 'NuxtUIInput',
+  features: [dateValueFeature],
 })
 
 export const nuxtUIListboxDefinition: FormKitTypeDefinition = createInput(FUListbox, {

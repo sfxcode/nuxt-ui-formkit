@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { CalendarDate, CalendarDateTime, ZonedDateTime, parseAbsolute } from '@internationalized/date'
-import { fromDateValue, fromDateValueOrRange, fromDateValueOrRangeOrArray, toDateValue, toDateValueOrRange, toDateValueOrRangeOrArray } from '../../src/runtime/utils/dateValueConversion'
+import { cloneAny } from '@formkit/utils'
+import { CalendarDate, CalendarDateTime, Time, ZonedDateTime, parseAbsolute, parseZonedDateTime } from '@internationalized/date'
+import { fromDateValue, fromDateValueOrRange, fromDateValueOrRangeOrArray, rehydrateDateValue, toDateValue, toDateValueOrRange, toDateValueOrRangeOrArray } from '../../src/runtime/utils/dateValueConversion'
 
 describe('toDateValue', () => {
   it('returns undefined for null, undefined, and empty string', () => {
@@ -188,5 +189,46 @@ describe('round-trip conversions', () => {
     const original = '2026-07-05'
     const back = fromDateValue(toDateValue(original), 'iso')
     expect(back).toBe(original)
+  })
+})
+
+describe('rehydrateDateValue (plan 22)', () => {
+  // `cloneAny` is what FormKit uses for `:value`, repeater rows and `reset()`.
+  const flatten = (value: unknown) => cloneAny(value)
+
+  it('rebuilds every flattened date class with its fields', () => {
+    const values = [
+      new CalendarDate(2026, 12, 1),
+      new CalendarDateTime(2026, 12, 1, 9, 30, 15, 5),
+      parseZonedDateTime('2026-12-01T09:30[Europe/Berlin]'),
+      new Time(9, 30, 15, 5),
+    ]
+    for (const value of values) {
+      const rebuilt = rehydrateDateValue(flatten(value)) as typeof value
+      expect(rebuilt).toBeInstanceOf(value.constructor)
+      expect(rebuilt.toString()).toBe(value.toString())
+    }
+  })
+
+  it('walks ranges and arrays, keeping identity when nothing was flattened', () => {
+    const range = { start: new CalendarDate(2026, 1, 1), end: new CalendarDate(2026, 1, 9) }
+    const rebuilt = rehydrateDateValue(flatten(range)) as typeof range
+    expect(rebuilt.start).toBeInstanceOf(CalendarDate)
+    expect(rebuilt.end.toString()).toBe('2026-01-09')
+    expect(rehydrateDateValue(range)).toBe(range)
+    const list = [new CalendarDate(2026, 1, 1)]
+    expect((rehydrateDateValue(flatten(list)) as CalendarDate[])[0]).toBeInstanceOf(CalendarDate)
+    expect(rehydrateDateValue(list)).toBe(list)
+  })
+
+  it('leaves everything else alone', () => {
+    const iso = { start: '2026-01-01', end: '2026-01-09' }
+    expect(rehydrateDateValue(iso)).toBe(iso)
+    const other = { year: 2026, month: 1, day: 1 } // no calendar: not a flattened CalendarDate
+    expect(rehydrateDateValue(other)).toBe(other)
+    const unknownCalendar = { calendar: { identifier: 'nope' }, era: 'AD', year: 2026, month: 1, day: 1 }
+    expect(rehydrateDateValue(unknownCalendar)).toBe(unknownCalendar)
+    for (const value of ['2026-01-01', null, undefined, 5, new Date(0)])
+      expect(rehydrateDateValue(value)).toBe(value)
   })
 })
