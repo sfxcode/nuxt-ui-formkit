@@ -67,6 +67,17 @@ const props = defineProps({
 
 const { isInvalid, styleClass, modelValue, items, validSlotNames, ui, commonProps } = useFormKitInput(props.context)
 
+// `UListbox` reads every label as `item[labelKey]`, so plain-string options
+// (`['Apple', 'Banana']`) rendered as empty rows (`UInputMenu` handles them
+// itself). Turn them into `{ label, value }` items.
+const hasPrimitiveOptions = computed(() => items.value.some(item => item === null || typeof item !== 'object'))
+const listItems = computed(() => items.value.map(item =>
+  item !== null && typeof item === 'object' ? item : { label: String(item), value: item },
+) as typeof items.value)
+// Single mode keeps storing the plain string. Transfer mode stores whole items
+// (and matches them by key), so its `valueKey` is left as given.
+const singleValueKey = computed(() => props.context.valueKey ?? (hasPrimitiveOptions.value ? 'value' : undefined))
+
 // `UListbox` declares no `blur` emit at all - `@focusout` (which bubbles,
 // unlike `blur`) plus a relatedTarget-outside-container check is what
 // detects "focus left this listbox." In single mode that's bound directly
@@ -102,7 +113,7 @@ const sourceItems = computed(() => {
   if (props.context.displayMode !== 'transfer' || !Array.isArray(targetItems.value))
     return []
   const valueKey = props.context?.valueKey || 'value'
-  return items.value.filter(item => !targetItems.value.some(t => t[valueKey] === item[valueKey]))
+  return listItems.value.filter(item => !targetItems.value.some(t => t[valueKey] === item[valueKey]))
 })
 
 // Slot forwarding for transfer-mode listboxes excludes 'item-trailing' since it's
@@ -380,13 +391,13 @@ watch(targetItems, (newVal) => {
     v-bind="{ ...context?.attrs, ...commonProps }"
     :class="styleClass"
     :as="context.as"
-    :items="items"
+    :items="listItems"
     :by="context.by"
     :orientation="context.orientation"
     :selection-behavior="context.selectionBehavior"
     :default-value="context.defaultValue"
     :multiple="context.multiple"
-    :value-key="context.valueKey"
+    :value-key="singleValueKey"
     :label-key="context.labelKey"
     :description-key="context.descriptionKey"
     :loading="context.loading"
