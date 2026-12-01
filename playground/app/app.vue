@@ -200,6 +200,12 @@ const items = ref<NavigationMenuItem[]>([
         to: '/components/output/progress',
       },
       {
+        label: 'OutputProgressGroup',
+        icon: 'i-lucide-chart-bar-stacked',
+        description: 'Several values as one segmented progress bar.',
+        to: '/components/output/progress-group',
+      },
+      {
         label: 'OutputRating',
         icon: 'i-lucide-star',
         description: 'Read-only star rating display with custom length, icons, sizes, and colors.',

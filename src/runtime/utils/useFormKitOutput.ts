@@ -15,6 +15,8 @@ export interface FormKitOutputUi {
   badge?: Record<string, unknown>
   /** Forwarded unmodified to `UProgress`'s own `:ui` prop (`FUOutputProgress` only). */
   progress?: Record<string, unknown>
+  /** Forwarded unmodified to `UProgressGroup`'s own `:ui` prop (`FUOutputProgressGroup` only). */
+  progressGroup?: Record<string, unknown>
   /** Forwarded unmodified to `UInputRating`'s own `:ui` prop (`FUOutputRating` only). */
   rating?: Record<string, unknown>
   /** Forwarded unmodified to `UUser`'s own `:ui` prop (`FUOutputUser` only). */

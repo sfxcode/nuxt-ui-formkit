@@ -157,6 +157,9 @@ type NuxtUIInputProps = {
   nuxtUIOutputProgress: {
     type: 'nuxtUIOutputProgress'
   }
+  nuxtUIOutputProgressGroup: {
+    type: 'nuxtUIOutputProgressGroup'
+  }
   nuxtUIOutputRating: {
     type: 'nuxtUIOutputRating'
   }

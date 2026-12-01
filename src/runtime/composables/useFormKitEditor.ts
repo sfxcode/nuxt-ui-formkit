@@ -32,7 +32,7 @@ export function useFormKitEditor() {
 
   const inputNames = ['nuxtUICalendar', 'nuxtUICheckbox', 'nuxtUICheckboxGroup', 'nuxtUIColorPicker', 'nuxtUIEditor', 'nuxtUIFileUpload', 'nuxtUIInput', 'nuxtUIInputDate', 'nuxtUIInputMenu', 'nuxtUIInputNumber', 'nuxtUIInputRating', 'nuxtUIInputTags', 'nuxtUIInputTime', 'nuxtUIListbox', 'nuxtUIPinInput', 'nuxtUIRadioGroup', 'nuxtUISelect', 'nuxtUISelectMenu', 'nuxtUISlider', 'nuxtUISwitch', 'nuxtUITextarea', 'nuxtUIToggle', 'nuxtUIToggleGroup', 'nuxtUITree'].sort()
 
-  const outputNames = ['nuxtUIOutputBadge', 'nuxtUIOutputBoolean', 'nuxtUIOutputDate', 'nuxtUIOutputLink', 'nuxtUIOutputList', 'nuxtUIOutputNumber', 'nuxtUIOutputProgress', 'nuxtUIOutputRating', 'nuxtUIOutputText', 'nuxtUIOutputUser'].sort()
+  const outputNames = ['nuxtUIOutputBadge', 'nuxtUIOutputBoolean', 'nuxtUIOutputDate', 'nuxtUIOutputLink', 'nuxtUIOutputList', 'nuxtUIOutputNumber', 'nuxtUIOutputProgress', 'nuxtUIOutputProgressGroup', 'nuxtUIOutputRating', 'nuxtUIOutputText', 'nuxtUIOutputUser'].sort()
 
   // Best-effort typed value for a freeform "Extra Properties" entry - lets
   // `min: 5` or `multiple: true` reach the component as a number/boolean
