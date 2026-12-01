@@ -173,6 +173,14 @@ const explicitPages = [
   {
     path: '/form/multi-step',
     async checks(page) {
+      // Stepper mode (plan 22): numbered steps, same gating - checked first, the tab wizard below changes no shared state.
+      const stepper = section(page, 'Stepper Mode')
+      const stepItems = stepper.locator('[data-slot="item"]')
+      await poll(() => stepItems.count(), count => assert.equal(count, 3))
+      assert.deepEqual((await stepper.locator('[data-slot="title"]').allInnerTexts()).map(text => text.trim()), ['Account', 'Profile', 'Confirm'])
+      assert.equal(await stepper.locator('[role="tablist"]').count(), 0, 'no tabs in stepper mode')
+      assert.ok(await stepItems.nth(1).locator('[data-slot="trigger"]').isDisabled(), 'the next step is blocked while the first is invalid')
+
       const wizard = section(page, 'Account Registration Wizard')
       const tabs = wizard.locator('[data-slot="trigger"]')
       const panels = wizard.locator('[role="tabpanel"]')

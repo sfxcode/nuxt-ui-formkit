@@ -47,6 +47,8 @@ describe('nuxtUIMultiStepDefinition', () => {
       'hideProgressLabels',
       'validStepIcon',
       'beforeStepChange',
+      'stepper',
+      'stepperOrientation',
       'ui',
     ])
   })

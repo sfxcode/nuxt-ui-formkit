@@ -65,6 +65,17 @@ export function useFormKitMultiStep() {
     })
   }
 
+  // `UStepper` (the `stepper` render mode) takes `title` instead of `label`
+  // and has no badge: a step's state goes into its indicator `icon` instead
+  // (no icon keeps the step number).
+  function toStepperItems(tabItems: Array<Record<string, unknown>>, errorIcon: string): Array<Record<string, unknown>> {
+    return tabItems.map(({ label, badge, ...item }) => {
+      const state = badge as { icon?: string, color?: string } | undefined
+      const icon = state?.color === 'error' ? errorIcon : state?.icon
+      return icon ? { ...item, title: label, icon } : { ...item, title: label }
+    })
+  }
+
   function addMultiStepHandler(node: FormKitNode): void {
     // `node.props` is FormKit's own Proxy, not a Vue `reactive()` object, so
     // a `watchEffect` reading `node.props.steps` directly would never notice
@@ -114,11 +125,14 @@ export function useFormKitMultiStep() {
       // snapshot a still-unnamed step.
       watchEffect(() => {
         void structuralVersion.value
-        if (node.context)
-          node.context.tabItems = buildTabItems(node)
+        if (!node.context)
+          return
+        const tabItems = buildTabItems(node)
+        node.context.tabItems = tabItems
+        node.context.stepperItems = toStepperItems(tabItems, 'i-lucide-circle-alert')
       })
 
-      // `UTabs` emits the clicked item's `value` (a step name) on
+      // `UTabs` (and `UStepper`) emit the clicked item's `value` (a step name) on
       // `update:modelValue` - bridge it into the multi-step node's own
       // `goTo()` navigation method rather than reassigning `activeStep`
       // directly, so the addon's own validation-gating logic still runs.

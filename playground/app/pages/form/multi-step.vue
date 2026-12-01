@@ -70,6 +70,10 @@ const schema = [
     ],
   },
 ]
+
+// The same wizard with `stepper: true`: numbered steps (`UStepper`) instead of tabs.
+const stepperData = ref({ wizard: {} })
+const stepperSchema = [{ ...schema[0]!, stepper: true }]
 </script>
 
 <template>
@@ -98,6 +102,23 @@ const schema = [
           :data="data"
           :schema="schema"
           debug-data
+          @data-saved="submitHandler"
+        />
+      </section>
+
+      <USeparator />
+
+      <section>
+        <h2 class="text-2xl font-semibold mb-4">
+          Stepper Mode
+        </h2>
+        <p class="text-muted mb-6">
+          <code>stepper: true</code> renders numbered steps instead of tabs (<code>stepperOrientation: 'vertical'</code> stacks them). Navigation and validation gating are the same.
+        </p>
+        <FUDataEdit
+          id="stepper-wizard-form"
+          :data="stepperData"
+          :schema="stepperSchema"
           @data-saved="submitHandler"
         />
       </section>

@@ -89,7 +89,17 @@ export const nuxtUIMultiStepDefinition: FormKitTypeDefinition = createInput(
         'content': false,
         'onUpdate:modelValue': '$handleTabChange',
         'ui': '$ui',
-      }),
+      }, '$stepper !== true'),
+      // `stepper: true`: numbered steps instead of tabs. `linear: false` so a
+      // click reaches `goTo()`, which keeps the addon's own validation gating.
+      addComponent('UStepper', {
+        'items': '$stepperItems',
+        'modelValue': '$activeStep',
+        'linear': false,
+        'orientation': '$stepperOrientation',
+        'onUpdate:modelValue': '$handleTabChange',
+        'ui': '$ui',
+      }, '$stepper === true'),
     ], { class: 'formkit-multi-step-tabs' }),
     addElement('div', '$slots.default', { class: 'formkit-multi-step-steps' }),
   ], { id: '$id' }, true),
@@ -97,7 +107,7 @@ export const nuxtUIMultiStepDefinition: FormKitTypeDefinition = createInput(
     type: 'group',
     forceTypeProp: 'multi-step',
     family: 'NuxtUIInput',
-    props: ['allowIncomplete', 'tabStyle', 'hideProgressLabels', 'validStepIcon', 'beforeStepChange', 'ui'],
+    props: ['allowIncomplete', 'tabStyle', 'hideProgressLabels', 'validStepIcon', 'beforeStepChange', 'stepper', 'stepperOrientation', 'ui'],
     features: [disablesChildren, addMultiStepHandler],
   },
 )
