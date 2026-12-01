@@ -58,6 +58,11 @@ export function nodeState(outer) {
   })
 }
 
+/** The form value a page shows as JSON in `[data-testid="form-value"]` (the value-fidelity page). */
+export async function formValue(page) {
+  return JSON.parse(await page.getByTestId('form-value').textContent())
+}
+
 /** The FormKit field (`[data-type]` outer element) whose label is exactly `label`. */
 export function fieldByLabel(scope, label) {
   return scope.locator('[data-type]').filter({ has: scope.locator('label, legend').filter({ hasText: new RegExp(`^${label}\\s*\\*?$`) }) }).first()

@@ -71,8 +71,28 @@ async function runPage(browser, baseUrl, entry, server) {
         throw new Error(`${serverProblems.length} problem(s) in the server log:\n  ${serverProblems.slice(0, 5).map(line => line.trim().slice(0, 200)).join('\n  ')}`)
     }
   }
+  catch (error) {
+    // The first visit to a page with not-yet-optimised imports makes Vite
+    // re-optimise and reload it mid-check - not the page's fault (see main).
+    error.depOptimizationReload = problems.some(problem => /Outdated Optimize Dep/.test(problem.text))
+    throw error
+  }
   finally {
     await page.close()
+  }
+}
+
+// One retry, and only for Vite's dependency re-optimisation reload; any other
+// failure (or the same one twice) fails the page.
+async function runPageWithRetry(browser, baseUrl, entry, server) {
+  try {
+    await runPage(browser, baseUrl, entry, server)
+  }
+  catch (error) {
+    if (!error.depOptimizationReload)
+      throw error
+    console.log(`  RETRY ${entry.path} (Vite re-optimised dependencies during the first load)`)
+    await runPage(browser, baseUrl, entry, server)
   }
 }
 
@@ -101,7 +121,7 @@ async function main() {
     for (const entry of selected) {
       const started = Date.now()
       try {
-        await runPage(browser, server.url, entry, server)
+        await runPageWithRetry(browser, server.url, entry, server)
         results.push({ path: entry.path, ok: true, ms: Date.now() - started })
         console.log(`  PASS ${entry.path} (${Date.now() - started}ms)`)
       }

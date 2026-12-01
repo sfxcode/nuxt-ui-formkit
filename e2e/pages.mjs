@@ -1,7 +1,7 @@
 import { readdirSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { assert, dragAndDrop, fieldByLabel, labelsOf, messagesOf, nodeState, poll, section } from './helpers.mjs'
+import { assert, dragAndDrop, fieldByLabel, formValue, labelsOf, messagesOf, nodeState, poll, section } from './helpers.mjs'
 
 // Known SSR gaps, as `[type, ..., why]`. Each is held to the rule that a gap which stops
 // being one fails the run, so it is removed on purpose; later steps of plan 19 empty both lists.
@@ -278,6 +278,124 @@ const explicitPages = [
         assert.equal(await field.evaluate(element => element.contains(document.activeElement)), true, `Tab ${step} stays inside the field`)
         assert.equal((await nodeState(field)).blurred, false, `focus moving within the field (Tab ${step}) must not count as a blur`)
       }
+    },
+  },
+  {
+    // Plan 22: every input driven in the browser, the committed value compared per field.
+    path: '/e2e/value-fidelity',
+    async checks(page) {
+      const field = label => fieldByLabel(page, label)
+      const committed = (key, expected) => poll(() => formValue(page), value => assert.deepEqual(value[key], expected, key))
+      // Options of the open dropdown: it is teleported to the end of <body>, after the page's own listbox options.
+      const option = text => page.locator('[role="option"]', { hasText: text }).last()
+
+      // Starting values arrive as instances, including the date inside a repeater row (plan 22, phase 2).
+      const start = await formValue(page)
+      assert.equal(start.date, 'DateValue:2026-12-01')
+      assert.equal(start.time, 'Time:09:30:00')
+      assert.equal(start.rows[0].when, 'DateValue:2026-10-03')
+
+      await field('Text').locator('input').fill('hello')
+      await committed('text', 'hello')
+
+      await field('Textarea').locator('textarea').fill('line one')
+      await committed('textarea', 'line one')
+
+      await field('Number').locator('input').fill('42')
+      await field('Number').locator('input').press('Tab')
+      await committed('number', 42)
+
+      await field('Select').locator('button').first().click()
+      await option('Beta').click()
+      await committed('select', 'Beta')
+
+      await field('Select Menu').locator('button').first().click()
+      await option('Gamma').click()
+      await committed('selectMenu', 'g')
+
+      // Opens on typing, not on a click (`openOnClick` is off).
+      await field('Input Menu').locator('input[role="combobox"]').fill('Al')
+      await option('Alpha').click()
+      await committed('inputMenu', 'Alpha')
+
+      await field('Tags').locator('input').fill('vue')
+      await field('Tags').locator('input').press('Enter')
+      await committed('tags', ['vue'])
+
+      await field('Checkbox').locator('[role="checkbox"]').click()
+      await committed('checkbox', true)
+
+      await field('Checkbox Group').getByText('Beta').click()
+      await committed('checkboxGroup', ['Beta'])
+
+      await field('Radio Group').getByText('Gamma').click()
+      await committed('radioGroup', 'Gamma')
+
+      await field('Switch').locator('[role="switch"]').click()
+      await committed('switch', true)
+
+      // Its accessible name is the field label (FormKit's <label for>), not the button text.
+      await field('Toggle').locator('button[aria-pressed]', { hasText: 'Bold' }).click()
+      await committed('toggle', true)
+
+      await field('Toggle Group').getByRole('button', { name: 'Beta' }).click()
+      await committed('toggleGroup', 'Beta')
+
+      await field('Slider').locator('[role="slider"]').focus()
+      await page.keyboard.press('ArrowRight')
+      await committed('slider', 6)
+
+      // Date and time segments step with the arrow keys; the value stays an instance.
+      await field('Date').locator('[data-segment="day"]').focus()
+      await page.keyboard.press('ArrowUp')
+      await committed('date', 'DateValue:2026-12-02')
+
+      await field('Time').locator('[data-segment="hour"]').focus()
+      await page.keyboard.press('ArrowUp')
+      await committed('time', 'Time:10:30:00')
+
+      await field('Pin').locator('input').first().click()
+      await page.keyboard.type('1234')
+      await committed('pin', ['1', '2', '3', '4'])
+
+      await field('Listbox').locator('[role="option"]', { hasText: 'Gamma' }).click()
+      await committed('listbox', 'Gamma')
+
+      await field('Rating').locator('button, [role="radio"]').nth(3).click()
+      await committed('rating', 4)
+
+      // Repeater: edit the first row, add a second one. (`field()` would match the repeater itself.)
+      const rowTitle = index => page.locator('[data-type="nuxtUIInput"]').filter({ has: page.locator('label', { hasText: /^Row Title$/ }) }).nth(index).locator('input')
+      await rowTitle(0).fill('Renamed')
+      await poll(() => formValue(page), value => assert.equal(value.rows[0].title, 'Renamed'))
+      await page.getByRole('button', { name: 'Add Row' }).click()
+      await poll(() => formValue(page), value => assert.equal(value.rows.length, 2))
+      // The insert button adds the new row first.
+      const fresh = (await formValue(page)).rows.findIndex(row => row.title === '')
+      await rowTitle(fresh).fill('Second')
+      await poll(() => formValue(page), value => assert.deepEqual(value.rows.map(row => row.title).sort(), ['Renamed', 'Second']))
+      const renamed = (await formValue(page)).rows.find(row => row.title === 'Renamed')
+      assert.equal(renamed.when, 'DateValue:2026-10-03', 'the edited row keeps its date instance')
+
+      // The five pointer-driven inputs plan 18 never drove in a browser.
+      await field('Calendar').locator('[data-reka-calendar-cell-trigger]:not([data-outside-view])', { hasText: /^15$/ }).click()
+      await committed('calendar', 'DateValue:2026-12-15')
+
+      // A click on a parent expands it (and selects it); the last click decides the value.
+      await field('Tree').getByText('Fruits', { exact: true }).click()
+      await field('Tree').getByText('Pear', { exact: true }).click()
+      await poll(() => formValue(page), value => assert.equal(value.tree?.value, 'pear', 'tree'))
+
+      await field('Editor').locator('[contenteditable="true"]').click()
+      await page.keyboard.type('Hello editor')
+      await poll(() => formValue(page), value => assert.match(value.editor ?? '', /<p>Hello editor<\/p>/, 'editor'))
+
+      const colorArea = field('Color').locator('[data-slot="selector"], [data-color-picker-background]').first()
+      await colorArea.click({ position: { x: 10, y: 10 } })
+      await poll(() => formValue(page), value => assert.ok(/^#[0-9a-f]{6}$/i.test(value.color) && value.color.toUpperCase() !== '#00C16A', `color ${value.color}`))
+
+      await field('File').locator('input[type="file"]').setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hi') })
+      await committed('file', 'File:notes.txt')
     },
   },
   {
