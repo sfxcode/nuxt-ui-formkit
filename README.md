@@ -51,7 +51,8 @@ FormKit Nuxt UI bridges the gap between [FormKit](https://formkit.com/)'s powerf
 - `nuxtUIMultiStep` - Tab-strip wizard container built on `@formkit/addons`' `createMultiStepPlugin`
 - `nuxtUIStep` - A single step's content, with Nuxt UI-styled previous/next actions
 
-📊 **10 Output Components** - Display-only components for read-only data
+📊 **12 Output Components** - Display-only components for read-only data
+- `nuxtUIOutputAvatar` - Image with text or icon fallback
 - `nuxtUIOutputBadge` - Value shown as a colored badge
 - `nuxtUIOutputBoolean` - Boolean display with custom icons
 - `nuxtUIOutputDate` - Formatted date/time display
@@ -59,6 +60,7 @@ FormKit Nuxt UI bridges the gap between [FormKit](https://formkit.com/)'s powerf
 - `nuxtUIOutputList` - List display with separators and badge styles
 - `nuxtUIOutputNumber` - Formatted number display (currency, percentage)
 - `nuxtUIOutputProgress` - Progress bar for numeric values
+- `nuxtUIOutputProgressGroup` - Several values as one segmented bar
 - `nuxtUIOutputRating` - Read-only star rating
 - `nuxtUIOutputText` - Styled text display with icons
 - `nuxtUIOutputUser` - User display with avatar, name and description
@@ -337,11 +339,13 @@ The playground includes comprehensive examples for all components:
 - [ToggleGroup](./playground/app/pages/components/input/toggle-group.vue)
 
 ### Output Components
+- [OutputAvatar](./playground/app/pages/components/output/avatar.vue)
 - [OutputBoolean](./playground/app/pages/components/output/boolean.vue)
 - [OutputDate](./playground/app/pages/components/output/date.vue)
 - [OutputLink](./playground/app/pages/components/output/link.vue)
 - [OutputList](./playground/app/pages/components/output/list.vue)
 - [OutputNumber](./playground/app/pages/components/output/number.vue)
+- [OutputProgressGroup](./playground/app/pages/components/output/progress-group.vue)
 - [OutputText](./playground/app/pages/components/output/text.vue)
 
 ### Repeater
@@ -385,6 +389,10 @@ The playground includes comprehensive examples for all components:
   # Run tests
   pnpm test
   pnpm test:watch
+
+  # Browser smoke tests against the playground (installed Chrome; also run in CI)
+  pnpm test:e2e
+  pnpm test:e2e:ssr
   
   # Build the module
   pnpm build
