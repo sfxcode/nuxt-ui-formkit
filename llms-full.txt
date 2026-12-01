@@ -1759,6 +1759,7 @@ const schema = [
 
 **Key Props:**
 - `options` - Array of strings or `{ label, value, description, icon, avatar, chip, disabled }` objects (or nested arrays of these for grouped/labeled sections)
+  With strings the field stores the picked string; with objects it stores the whole item unless `valueKey` is set (transfer mode always stores the moved items)
 - `multiple` - Allow selecting more than one item
 - `filter` - Show a search input to filter items (`true`, or an object of `UInput` props)
 - `by` / `valueKey` - Key or comparator used to match the selected value against `options`
