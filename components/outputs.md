@@ -280,6 +280,36 @@ const schema = [
 - `status: true` overlays the computed percentage as text; omit it for a bare bar.
 - `orientation: 'vertical'` renders a vertical bar instead of the default horizontal one.
 
+### nuxtUIOutputProgressGroup
+
+Display several values as one segmented bar (Nuxt UI's `ProgressGroup`), e.g. a storage or budget breakdown.
+
+**Schema Example:**
+
+```typescript
+const schema = [
+  {
+    $formkit: 'nuxtUIOutputProgressGroup',
+    name: 'storage',
+    label: 'Storage',
+    status: true
+  }
+]
+
+// value: an array of items ...
+const data = {
+  storage: [
+    { label: 'Documents', value: 30, color: 'primary', icon: 'i-lucide-file-text' },
+    { label: 'Images', value: 25, color: 'success' }
+  ]
+}
+// ... or a label-to-value record: { Rent: 40, Food: 25 } (the segments get theme colours in turn)
+```
+
+**Notes:**
+- Item values are read against `max` (defaults to `100`); `status: true` shows the total and a legend.
+- `orientation: 'vertical'` stacks the bar; `ui.progressGroup` is forwarded to `UProgressGroup`.
+
 ### nuxtUIOutputRating
 
 Display a numeric rating as a read-only row of stars.
@@ -552,6 +582,26 @@ const data = {
 - `avatar.src` shows an image; omit it and `avatar.text`/`avatar.icon` render initials or an icon instead.
 - `chip: true` overlays a status indicator (e.g. online/offline) on the avatar, using Nuxt UI's default chip styling; pass a `Chip` props object instead of `true` to customize it.
 - `orientation: 'vertical'` stacks the avatar above the name/description instead of side-by-side.
+
+### nuxtUIOutputAvatar
+
+Display an image with a text or icon fallback (Nuxt UI's `Avatar`).
+
+**Schema Example:**
+
+```typescript
+const schema = [
+  { $formkit: 'nuxtUIOutputAvatar', name: 'photo', label: 'Photo', icon: 'i-lucide-user', size: 'lg' }
+]
+
+// value: the image URL ...
+const data = { photo: 'https://example.com/ada.png' }
+// ... or an object: { src?, alt?, text?, icon? } - `text` (e.g. initials) shows when there is no image
+```
+
+**Notes:**
+- Only image-safe URLs are rendered (`http(s)`, `blob:`, `data:image/...`, relative); anything else is dropped and the fallback shows.
+- Props: `icon` (fallback), `alt`, `size` (`3xs` ... `3xl`), `chip`; `ui.avatar` is forwarded to `UAvatar`.
 
 ## Complete User Profile Example
 

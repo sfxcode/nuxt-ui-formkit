@@ -99,7 +99,9 @@ const schema = [
 - **hideProgressLabels** - Forwarded to the addon; has no visible effect on the `UTabs` tab strip this wrapper renders.
 - **validStepIcon** - Icon name shown as a tab badge once a visited step becomes valid (default: `i-lucide-check`).
 - **beforeStepChange** - Async guard called before navigating; return `false` to cancel the transition. See `@formkit/addons`' docs for the callback signature.
-- **ui** - Forwarded to the underlying `UTabs` component for style overrides.
+- **stepper** - `true` renders numbered steps (Nuxt UI's `UStepper`) instead of the tab strip; navigation and validation gating are the same. A visited valid step shows `validStepIcon`, a step with errors an alert icon.
+- **stepperOrientation** - `'horizontal'` (default) or `'vertical'`, for `stepper: true`.
+- **ui** - Forwarded to the underlying `UTabs` (or `UStepper`) component for style overrides.
 
 ### nuxtUIStep
 

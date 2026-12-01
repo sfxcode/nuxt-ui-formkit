@@ -31,6 +31,7 @@ FormKit reveals validation messages on `blur` by default, and Nuxt UI components
 
 - **`node.at('items.0.email')` can't reach into `nuxtUIRepeater`.** The repeater's outer and inner nodes share a name, so FormKit's address lookup fails silently. The Standard Schema bridge works around this; your own code addressing repeater rows has to as well.
 - **Inside repeater rows, read sibling values with `$node.value.<field>`.** `$get(name)` resolves by `id`, not by `name`.
+- **`reset()` empties a repeater's rows.** After a form reset (the Reset button of `FUDataEdit`, `useFormKitForm().reset()`) the rows are there but their fields are empty; other fields reset correctly.
 - **The schema expression language has no unary `!`.** `if: '!$value'` is silently ignored; compare explicitly instead.
 
 ## Inputs

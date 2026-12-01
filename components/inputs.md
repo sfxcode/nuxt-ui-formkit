@@ -631,6 +631,8 @@ const schema = [
 
 By default the form value is a native `@internationalized/date` `CalendarDate` / `CalendarDateTime` / `ZonedDateTime` — the type `UInputDate` itself uses. If your form data instead holds a JS `Date` or an ISO 8601 string, set `valueType` to convert at the boundary in both directions. `defaultValue`, `placeholder`, `defaultPlaceholder`, `minValue` and `maxValue` accept the same types and are converted the same way.
 
+FormKit copies some values in a way that drops the class (`<FormKit :value>`, the rows of a repeater, `reset()`); the date and time inputs turn such a copy back into the `CalendarDate`/`CalendarDateTime`/`ZonedDateTime`/`Time` it was, so a date in a repeater row's starting value shows up and stays a date.
+
 ```typescript
 const schema = [
   {

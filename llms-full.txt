@@ -1443,6 +1443,7 @@ FormKit reveals validation messages on `blur` by default, and Nuxt UI components
 
 - **`node.at('items.0.email')` can't reach into `nuxtUIRepeater`.** The repeater's outer and inner nodes share a name, so FormKit's address lookup fails silently. The Standard Schema bridge works around this; your own code addressing repeater rows has to as well.
 - **Inside repeater rows, read sibling values with `$node.value.<field>`.** `$get(name)` resolves by `id`, not by `name`.
+- **`reset()` empties a repeater's rows.** After a form reset (the Reset button of `FUDataEdit`, `useFormKitForm().reset()`) the rows are there but their fields are empty; other fields reset correctly.
 - **The schema expression language has no unary `!`.** `if: '!$value'` is silently ignored; compare explicitly instead.
 
 ## Inputs
@@ -2101,6 +2102,8 @@ const schema = [
 **Working with JS `Date` or ISO strings:**
 
 By default the form value is a native `@internationalized/date` `CalendarDate` / `CalendarDateTime` / `ZonedDateTime` — the type `UInputDate` itself uses. If your form data instead holds a JS `Date` or an ISO 8601 string, set `valueType` to convert at the boundary in both directions. `defaultValue`, `placeholder`, `defaultPlaceholder`, `minValue` and `maxValue` accept the same types and are converted the same way.
+
+FormKit copies some values in a way that drops the class (`<FormKit :value>`, the rows of a repeater, `reset()`); the date and time inputs turn such a copy back into the `CalendarDate`/`CalendarDateTime`/`ZonedDateTime`/`Time` it was, so a date in a repeater row's starting value shows up and stays a date.
 
 ```typescript
 const schema = [
@@ -2881,6 +2884,36 @@ const schema = [
 - `status: true` overlays the computed percentage as text; omit it for a bare bar.
 - `orientation: 'vertical'` renders a vertical bar instead of the default horizontal one.
 
+### nuxtUIOutputProgressGroup
+
+Display several values as one segmented bar (Nuxt UI's `ProgressGroup`), e.g. a storage or budget breakdown.
+
+**Schema Example:**
+
+```typescript
+const schema = [
+  {
+    $formkit: 'nuxtUIOutputProgressGroup',
+    name: 'storage',
+    label: 'Storage',
+    status: true
+  }
+]
+
+// value: an array of items ...
+const data = {
+  storage: [
+    { label: 'Documents', value: 30, color: 'primary', icon: 'i-lucide-file-text' },
+    { label: 'Images', value: 25, color: 'success' }
+  ]
+}
+// ... or a label-to-value record: { Rent: 40, Food: 25 } (the segments get theme colours in turn)
+```
+
+**Notes:**
+- Item values are read against `max` (defaults to `100`); `status: true` shows the total and a legend.
+- `orientation: 'vertical'` stacks the bar; `ui.progressGroup` is forwarded to `UProgressGroup`.
+
 ### nuxtUIOutputRating
 
 Display a numeric rating as a read-only row of stars.
@@ -3153,6 +3186,26 @@ const data = {
 - `avatar.src` shows an image; omit it and `avatar.text`/`avatar.icon` render initials or an icon instead.
 - `chip: true` overlays a status indicator (e.g. online/offline) on the avatar, using Nuxt UI's default chip styling; pass a `Chip` props object instead of `true` to customize it.
 - `orientation: 'vertical'` stacks the avatar above the name/description instead of side-by-side.
+
+### nuxtUIOutputAvatar
+
+Display an image with a text or icon fallback (Nuxt UI's `Avatar`).
+
+**Schema Example:**
+
+```typescript
+const schema = [
+  { $formkit: 'nuxtUIOutputAvatar', name: 'photo', label: 'Photo', icon: 'i-lucide-user', size: 'lg' }
+]
+
+// value: the image URL ...
+const data = { photo: 'https://example.com/ada.png' }
+// ... or an object: { src?, alt?, text?, icon? } - `text` (e.g. initials) shows when there is no image
+```
+
+**Notes:**
+- Only image-safe URLs are rendered (`http(s)`, `blob:`, `data:image/...`, relative); anything else is dropped and the fallback shows.
+- Props: `icon` (fallback), `alt`, `size` (`3xs` ... `3xl`), `chip`; `ui.avatar` is forwarded to `UAvatar`.
 
 ## Complete User Profile Example
 
@@ -4033,7 +4086,9 @@ const schema = [
 - **hideProgressLabels** - Forwarded to the addon; has no visible effect on the `UTabs` tab strip this wrapper renders.
 - **validStepIcon** - Icon name shown as a tab badge once a visited step becomes valid (default: `i-lucide-check`).
 - **beforeStepChange** - Async guard called before navigating; return `false` to cancel the transition. See `@formkit/addons`' docs for the callback signature.
-- **ui** - Forwarded to the underlying `UTabs` component for style overrides.
+- **stepper** - `true` renders numbered steps (Nuxt UI's `UStepper`) instead of the tab strip; navigation and validation gating are the same. A visited valid step shows `validStepIcon`, a step with errors an alert icon.
+- **stepperOrientation** - `'horizontal'` (default) or `'vertical'`, for `stepper: true`.
+- **ui** - Forwarded to the underlying `UTabs` (or `UStepper`) component for style overrides.
 
 ### nuxtUIStep
 
@@ -5148,7 +5203,7 @@ const user = ref({ name: '', email: '', age: 18, newsletter: false, contacts: []
 
 ## Zod Schemas
 
-If you already describe your data with [Zod](https://zod.dev), pass the schema instead — same rules apply as Valibot above (required/email/url/length/min/max, nesting, skipped constructs). Zod is introspected via its own public schema getters (`.type`, `.shape`, `.unwrap()`, `.minLength`, `.format`, ...); the one exception is array `.min()`/`.max()`/`.nonempty()`, which zod only records in its `checks` and which are read from there. This module does not depend on zod.
+If you already describe your data with [Zod](https://zod.dev), pass the schema instead — same rules apply as Valibot above (required/email/url/length/min/max, nesting, skipped constructs). Zod is introspected via its own public schema getters (`.type`, `.shape`, `.unwrap()`, `.minLength`, `.format`, ...); the one exception is array `.min()`/`.max()`/`.nonempty()`, which zod only records in its `checks` and which are read from there. An exact length - zod `.length(n)`, valibot `v.length(n)` - becomes `length:n,n`, for strings and arrays. This module does not depend on zod.
 
 ```vue
 <template>
