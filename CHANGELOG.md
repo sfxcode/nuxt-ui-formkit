@@ -5,6 +5,38 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.8.0
+
+[compare changes](https://github.com/sfxcode/nuxt-ui-formkit/compare/v1.7.0...v1.8.0)
+
+### 🚀 Enhancements
+
+- **multi-step:** Stepper render mode ([3fd44eb](https://github.com/sfxcode/nuxt-ui-formkit/commit/3fd44eb))
+- **output:** NuxtUIOutputProgressGroup ([0cc72df](https://github.com/sfxcode/nuxt-ui-formkit/commit/0cc72df))
+- **output:** NuxtUIOutputAvatar ([551435b](https://github.com/sfxcode/nuxt-ui-formkit/commit/551435b))
+
+### 🩹 Fixes
+
+- **dates:** Rebuild date values FormKit copied without their class ([436508a](https://github.com/sfxcode/nuxt-ui-formkit/commit/436508a))
+- **inference:** Read exact-length rules in both schema engines ([bea8933](https://github.com/sfxcode/nuxt-ui-formkit/commit/bea8933))
+- **select-menu:** Keep the typed search term ([b7c98a7](https://github.com/sfxcode/nuxt-ui-formkit/commit/b7c98a7))
+
+### 📖 Documentation
+
+- Stepper mode, new outputs, exact length, date values, repeater reset ([eb779b9](https://github.com/sfxcode/nuxt-ui-formkit/commit/eb779b9))
+
+### ✅ Tests
+
+- **e2e:** Value-fidelity page driving every input in a browser ([fff1b56](https://github.com/sfxcode/nuxt-ui-formkit/commit/fff1b56))
+
+### 🤖 CI
+
+- Run the browser smoke suite, client-only and with server rendering ([4ce77ef](https://github.com/sfxcode/nuxt-ui-formkit/commit/4ce77ef))
+
+### ❤️ Contributors
+
+- Sfxcode ([@sfxcode](https://github.com/sfxcode))
+
 ## v1.7.0
 
 [compare changes](https://github.com/sfxcode/nuxt-ui-formkit/compare/v1.6.0...v1.7.0)
