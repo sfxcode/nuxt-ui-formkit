@@ -5,6 +5,43 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.8.1
+
+[compare changes](https://github.com/sfxcode/nuxt-ui-formkit/compare/v1.8.0...v1.8.1)
+
+### 🩹 Fixes
+
+- **form:** Restore repeater row values on reset ([5e46d2b](https://github.com/sfxcode/nuxt-ui-formkit/commit/5e46d2b))
+- **auto-form:** Keep the time of day for ISO date-time values ([6f2ff77](https://github.com/sfxcode/nuxt-ui-formkit/commit/6f2ff77))
+- **styles:** Register runtime sources with Tailwind so layout classes are generated ([ae43f5c](https://github.com/sfxcode/nuxt-ui-formkit/commit/ae43f5c))
+- **auto-form:** Warn when inferred schema depth is truncated ([a6c391c](https://github.com/sfxcode/nuxt-ui-formkit/commit/a6c391c))
+- **package:** Change release versioning from minor to patch ([fee42df](https://github.com/sfxcode/nuxt-ui-formkit/commit/fee42df))
+
+### 💅 Refactors
+
+- **repeater:** Name the move helper moveElement ([45b854d](https://github.com/sfxcode/nuxt-ui-formkit/commit/45b854d))
+
+### 📖 Documentation
+
+- Add CLAUDE.md with project memory and commit conventions ([6aef854](https://github.com/sfxcode/nuxt-ui-formkit/commit/6aef854))
+
+### 🏡 Chore
+
+- Ignore .claude and .mcp.json ([0b1189f](https://github.com/sfxcode/nuxt-ui-formkit/commit/0b1189f))
+
+### ✅ Tests
+
+- **tree:** Pin defaultExpanded key matching (label by default, getKey for values) ([152d70b](https://github.com/sfxcode/nuxt-ui-formkit/commit/152d70b))
+- **multi-step:** Pin that created-hook effects stop on unmount ([56ce855](https://github.com/sfxcode/nuxt-ui-formkit/commit/56ce855))
+
+### 🎨 Styles
+
+- **select-menu:** Order attributes per lint ([d01cf3a](https://github.com/sfxcode/nuxt-ui-formkit/commit/d01cf3a))
+
+### ❤️ Contributors
+
+- Sfxcode ([@sfxcode](https://github.com/sfxcode))
+
 ## v1.8.0
 
 [compare changes](https://github.com/sfxcode/nuxt-ui-formkit/compare/v1.7.0...v1.8.0)
