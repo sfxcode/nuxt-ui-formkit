@@ -3,7 +3,7 @@ import { clonePlain } from '../utils/clonePlain'
 
 export function useFormKitRepeater() {
   function addRepeaterHandler(node: FormKitNode): void {
-    const swapElements = <T>(array: T[], index1: number, index2: number): T[] => {
+    const moveElement = <T>(array: T[], index1: number, index2: number): T[] => {
       const [element] = array.splice(index1, 1)
       if (element !== undefined) {
         array.splice(index2, 0, element)
@@ -106,7 +106,7 @@ export function useFormKitRepeater() {
         node.context.moveNodeUp = (parentNode: FormKitNode, index: number) => (): void => {
           if (parentNode && Array.isArray(parentNode._value)) {
             if (index > 0) {
-              const newArray = swapElements(parentNode.value as object[], index - 1, index)
+              const newArray = moveElement(parentNode.value as object[], index - 1, index)
               parentNode.input(newArray, false)
               syncOuterValue(newArray)
             }
@@ -115,7 +115,7 @@ export function useFormKitRepeater() {
         node.context.moveNodeDown = (parentNode: FormKitNode, index: number) => (): void => {
           if (parentNode && Array.isArray(parentNode.value)) {
             if (index < parentNode.value.length - 1) {
-              const newArray = swapElements(parentNode.value as object[], index, index + 1)
+              const newArray = moveElement(parentNode.value as object[], index, index + 1)
               parentNode.input(newArray, false)
               syncOuterValue(newArray)
             }
@@ -157,7 +157,7 @@ export function useFormKitRepeater() {
             return
           }
 
-          const newArray = swapElements(parentNode.value as object[], sourceIndex, targetIndex)
+          const newArray = moveElement(parentNode.value as object[], sourceIndex, targetIndex)
           parentNode.input(newArray, false)
           syncOuterValue(newArray)
           dragStartIndex = null
