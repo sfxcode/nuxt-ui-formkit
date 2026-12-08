@@ -146,7 +146,7 @@ const schema = [
 ### submitSeverity
 - **Type:** `String`
 - **Default:** `''`
-- **Description:** Severity/color variant for the submit button. Common values: `primary`, `success`, `info`, etc.
+- **Description:** Color of the submit button, passed to Nuxt UI's `color` (`primary`, `secondary`, `success`, `info`, `warning`, `error`, `neutral`). PrimeVue-style `danger`, `help` and `contrast` map to `error`, `secondary` and `neutral`. Empty uses the button default.
 
 ```vue
 <FUDataEdit submit-severity="success" />
@@ -190,8 +190,8 @@ const schema = [
 
 ### resetSeverity
 - **Type:** `String`
-- **Default:** `'danger'`
-- **Description:** Severity/color variant for the reset button.
+- **Default:** `'neutral'`
+- **Description:** Color of the reset button, same values as `submitSeverity`. The reset button is always an outline button, so it stays visually secondary to Save.
 
 ```vue
 <FUDataEdit show-reset reset-severity="secondary" />
