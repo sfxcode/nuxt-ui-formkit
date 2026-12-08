@@ -7,6 +7,13 @@
 // backstop for cyclic schemas whose identity doesn't repeat on the way down.
 export const MAX_SCHEMA_DEPTH = 32
 
+/** Dev-only: once per inference, name the first path cut off by MAX_SCHEMA_DEPTH. */
+export function warnSchemaTruncated(paths: string[]): void {
+  if (import.meta.dev && paths.length) {
+    console.warn(`[nuxt-ui-formkit] Inferred schema is deeper than ${MAX_SCHEMA_DEPTH} levels, so fields below "${paths[0]}" are ignored${paths.length > 1 ? ` (${paths.length} paths cut)` : ''}.`)
+  }
+}
+
 export type SchemaIRKind = 'string' | 'number' | 'boolean' | 'date' | 'array' | 'object' | 'unsupported'
 
 export interface SchemaIRRules {

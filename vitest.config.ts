@@ -27,6 +27,8 @@ export default defineConfig({
     projects: [
       {
         plugins: [vue()],
+        // Nuxt defines `import.meta.dev`; plain Vitest does not.
+        define: { 'import.meta.dev': 'true' },
         test: {
           name: 'unit',
           exclude: ['**/node_modules/**', 'test/**/*.nuxt.test.ts'],

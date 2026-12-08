@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import * as v from 'valibot'
 import { z } from 'zod'
 import type { ValibotLikeSchema, ZodLikeSchema } from '../../src/runtime/composables/useFormKitAutoForm'
@@ -174,5 +174,19 @@ describe('cyclic and shared schemas', () => {
 
     expect(depth).toBeLessThan(60)
     expect(ir.kind).toBe('unsupported')
+  })
+
+  it('warns once, naming the cut path, when depth is truncated', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    let schema: z.ZodType = z.string()
+    for (let i = 0; i < 60; i++) schema = z.object({ child: schema })
+    toIR(schema)
+
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn.mock.calls[0]![0]).toContain(`"${Array(32).fill('child').join('.')}"`)
+    warn.mockClear()
+    toIR(z.string())
+    expect(warn).not.toHaveBeenCalled()
+    warn.mockRestore()
   })
 })

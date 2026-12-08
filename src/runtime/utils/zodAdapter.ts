@@ -1,6 +1,6 @@
 import type { ZodLikeSchema } from '../composables/useFormKitAutoForm'
 import type { SchemaIR, SchemaIRKind, SchemaIRRules } from './schemaIR'
-import { MAX_SCHEMA_DEPTH } from './schemaIR'
+import { MAX_SCHEMA_DEPTH, warnSchemaTruncated } from './schemaIR'
 
 // Reads a Zod 4.x schema through its public instance getters (no zod import)
 // into the library-neutral `SchemaIR`. Every zod-specific access path lives here.
@@ -57,13 +57,16 @@ function rulesFromArrayChecks(schema: ZodLikeSchema, rules: SchemaIRRules): void
 }
 
 export function zodToIR(entry: ZodLikeSchema): SchemaIR {
-  return convert(entry, new Set(), 0)
+  const cut: string[] = []
+  const ir = convert(entry, new Set(), 0, '', cut)
+  warnSchemaTruncated(cut)
+  return ir
 }
 
 // `seen` holds the schemas on the *current path* (added before descending,
 // removed after), so a cycle becomes an unsupported leaf while a schema merely
 // reused by sibling fields still converts in full.
-function convert(entry: ZodLikeSchema, seen: Set<object>, depth: number): SchemaIR {
+function convert(entry: ZodLikeSchema, seen: Set<object>, depth: number, path: string, cut: string[]): SchemaIR {
   // `.default()` can sit anywhere in an `.optional()`/`.nullable()` chain
   // depending on call order, so walk the whole chain for it.
   let schema = entry
@@ -79,6 +82,9 @@ function convert(entry: ZodLikeSchema, seen: Set<object>, depth: number): Schema
     required = false
     schema = schema.unwrap()
   }
+  if (depth >= MAX_SCHEMA_DEPTH && !seen.has(schema)) {
+    cut.push(path)
+  }
   if (seen.has(schema) || depth >= MAX_SCHEMA_DEPTH) {
     return { kind: 'unsupported', required, rules: {} }
   }
@@ -93,10 +99,10 @@ function convert(entry: ZodLikeSchema, seen: Set<object>, depth: number): Schema
   seen.add(schema)
   try {
     if (kind === 'object' && schema.shape) {
-      ir.shape = Object.fromEntries(Object.entries(schema.shape).map(([key, value]) => [key, convert(value, seen, depth + 1)]))
+      ir.shape = Object.fromEntries(Object.entries(schema.shape).map(([key, value]) => [key, convert(value, seen, depth + 1, path ? `${path}.${key}` : key, cut)]))
     }
     if (kind === 'array' && schema.element) {
-      ir.element = convert(schema.element, seen, depth + 1)
+      ir.element = convert(schema.element, seen, depth + 1, `${path}[]`, cut)
     }
   }
   finally {
