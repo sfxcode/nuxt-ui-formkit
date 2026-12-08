@@ -100,6 +100,7 @@ watch(() => props.context.searchTerm, (term) => {
   <USelectMenu
     :id="context.id"
     v-model="modelValue"
+    v-model:search-term="searchTerm"
     :name="context.node.name"
     v-bind="{ ...context?.attrs, ...commonProps }"
     :class="[styleClass, !context?.attrs?.class && 'w-fit min-w-48']"
@@ -141,7 +142,6 @@ watch(() => props.context.searchTerm, (term) => {
     :reset-search-term-on-select="context.resetSearchTermOnSelect"
     :reset-model-value-on-clear="context.resetModelValueOnClear"
     :highlight-on-hover="context.highlightOnHover"
-    v-model:search-term="searchTerm"
     @blur="handleBlur"
   >
     <template
