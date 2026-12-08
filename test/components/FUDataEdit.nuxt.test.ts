@@ -87,3 +87,23 @@ describe('FUDataEdit standardSchema prop', () => {
     await vi.waitFor(() => expect(wrapper.emitted('dataSaved')).toBeTruthy())
   })
 })
+
+describe('FUDataEdit button colors', () => {
+  it('renders Reset as a quiet outline button, distinct from Save', async () => {
+    activeWrapper = await mountDataEdit({ showReset: true })
+    const save = activeWrapper.find('button[type="submit"]')
+    const reset = activeWrapper.find('button[type="reset"]')
+    expect(reset.classes().join(' ')).not.toBe(save.classes().join(' '))
+    expect(reset.html()).not.toContain('severity=')
+  })
+
+  it('maps submit-severity and reset-severity onto the button color', async () => {
+    const plain = await mountDataEdit({ showReset: true })
+    const plainSave = plain.find('button[type="submit"]').classes().join(' ')
+    const plainReset = plain.find('button[type="reset"]').classes().join(' ')
+    plain.unmount()
+    activeWrapper = await mountDataEdit({ showReset: true, submitSeverity: 'success', resetSeverity: 'danger' })
+    expect(activeWrapper.find('button[type="submit"]').classes().join(' ')).not.toBe(plainSave)
+    expect(activeWrapper.find('button[type="reset"]').classes().join(' ')).not.toBe(plainReset)
+  })
+})

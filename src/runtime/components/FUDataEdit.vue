@@ -2,6 +2,7 @@
 import type { FormKitSchemaDefinition } from '@formkit/core'
 import type { StandardSchemaV1 } from '@standard-schema/spec'
 import type { PropType } from 'vue'
+import type { ButtonProps } from '@nuxt/ui'
 import type { AutosaveOptions } from '../formkit/plugins/autosave'
 import { resetForm } from '../utils/resetForm'
 import { FormKit, FormKitMessages, FormKitSchema, useFormKitContextById } from '@formkit/vue'
@@ -73,7 +74,7 @@ const props = defineProps({
   },
   resetSeverity: {
     type: String,
-    default: 'danger',
+    default: 'neutral',
   },
   resetLabel: {
     type: String,
@@ -187,6 +188,13 @@ const schemaData = new Proxy<Record<string, unknown>>({}, {
   get: (target, key) => key in target ? Reflect.get(target, key) : formValue.value?.[key as string],
 })
 
+// The `*Severity` props keep their PrimeVue-era names; Nuxt UI buttons take a
+// `color`, so the old names map onto it. Empty means the button's default.
+const severityColors: Record<string, string> = { danger: 'error', help: 'secondary', contrast: 'neutral' }
+function buttonColor(severity: string) {
+  return (severity ? (severityColors[severity] ?? severity) : undefined) as ButtonProps['color']
+}
+
 function handleSave() {
   emit('dataSaved', toModel(formValue.value) ?? {})
 }
@@ -231,7 +239,7 @@ function handleReset() {
             type="submit"
             :label="submitLabel"
             :class="submitClass"
-            :severity="submitSeverity"
+            :color="buttonColor(submitSeverity)"
             @submit="handleSave"
           />
           <UButton
@@ -240,7 +248,8 @@ function handleReset() {
             :icon="resetIcon"
             :label="resetLabel"
             :class="resetClass"
-            :severity="resetSeverity"
+            :color="buttonColor(resetSeverity)"
+            variant="outline"
             @click="handleReset"
           />
         </slot>
