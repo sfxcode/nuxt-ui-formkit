@@ -1,9 +1,10 @@
 import type { ErrorMessages, FormKitNode } from '@formkit/core'
 import type { StandardSchemaV1 } from '@standard-schema/spec'
-import { clearErrors, getNode, reset, setErrors, submitForm } from '@formkit/core'
+import { clearErrors, getNode, setErrors, submitForm } from '@formkit/core'
 import { useFormKitContextById } from '@formkit/vue'
 import { computed, onScopeDispose, ref } from 'vue'
 import { diffFormValue } from '../utils/formValue'
+import { resetForm } from '../utils/resetForm'
 import { attachStandardSchema } from './useFormKitStandardSchema'
 
 export interface UseFormKitFormOptions {
@@ -105,8 +106,8 @@ export function useFormKitForm(id: string, options?: UseFormKitFormOptions) {
     }
   }
 
-  function resetForm(resetTo?: unknown): void {
-    reset(id, resetTo)
+  function resetFormValue(resetTo?: unknown): void {
+    resetForm(id, resetTo)
   }
 
   function setFormErrors(localErrors: ErrorMessages, childErrors?: ErrorMessages): void {
@@ -119,7 +120,7 @@ export function useFormKitForm(id: string, options?: UseFormKitFormOptions) {
 
   return {
     submit,
-    reset: resetForm,
+    reset: resetFormValue,
     setErrors: setFormErrors,
     clearErrors: clearFormErrors,
     isValid,

@@ -3,7 +3,7 @@ import type { FormKitSchemaDefinition } from '@formkit/core'
 import type { StandardSchemaV1 } from '@standard-schema/spec'
 import type { PropType } from 'vue'
 import type { AutosaveOptions } from '../formkit/plugins/autosave'
-import { reset } from '@formkit/core'
+import { resetForm } from '../utils/resetForm'
 import { FormKit, FormKitMessages, FormKitSchema, useFormKitContextById } from '@formkit/vue'
 import { computed, onScopeDispose, ref, toRaw, watch } from 'vue'
 
@@ -192,7 +192,7 @@ function handleSave() {
 }
 
 function handleReset() {
-  reset(props.id)
+  resetForm(props.id)
   emit('onReset')
 }
 </script>
