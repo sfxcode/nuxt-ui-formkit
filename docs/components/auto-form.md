@@ -37,7 +37,8 @@ function handleSave(data: any) {
 | --- | --- |
 | `string` | `nuxtUIInput` |
 | string containing a line break | `nuxtUITextarea` |
-| ISO date string (`2024-01-15` or full ISO-8601 datetime) | `nuxtUIInputDate` with `valueType: 'iso'` (round-trips as string) |
+| ISO date string (`2024-01-15`) | `nuxtUIInputDate` with `valueType: 'iso'` (round-trips as string) |
+| ISO-8601 datetime (`2024-01-15T09:30:00Z`) | `nuxtUIInputDate` with `valueType: 'iso'` and `granularity: 'minute'` (`'second'` when the string has seconds), so the time of day survives a day change |
 | `Date` instance | `nuxtUIInputDate` with `valueType: 'date'` |
 | `@internationalized/date` `CalendarDate`/`CalendarDateTime`/`ZonedDateTime` instance | `nuxtUIInputDate` with `valueType: 'calendar'` (round-trips as the native `DateValue`) |
 | `number` | `nuxtUIInputNumber` |

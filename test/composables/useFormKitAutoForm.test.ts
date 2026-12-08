@@ -62,6 +62,18 @@ describe('inferFormSchema primitives', () => {
     expect(node?.valueType).toBe('iso')
   })
 
+  it('gives an ISO datetime a time granularity so changing the day keeps the time of day', () => {
+    const [minute] = infer({ when: '2026-11-30T10:15Z' })
+    expect(minute).toMatchObject({ $formkit: 'nuxtUIInputDate', valueType: 'iso', granularity: 'minute' })
+    const [second] = infer({ when: '2026-11-30T10:15:30+01:00' })
+    expect(second).toMatchObject({ valueType: 'iso', granularity: 'second' })
+  })
+
+  it('leaves a date-only ISO string without a granularity', () => {
+    const [node] = infer({ birthday: '1990-06-15' })
+    expect(node).not.toHaveProperty('granularity')
+  })
+
   it('keeps non-date strings as nuxtUIInput', () => {
     for (const value of ['123', 'not a date', '2024', '2024-01', '15.01.2024']) {
       const [node] = infer({ field: value })

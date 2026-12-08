@@ -23,6 +23,16 @@ function isIsoDateString(value: string): boolean {
   return ISO_DATE_PATTERN.test(value) && !Number.isNaN(Date.parse(value))
 }
 
+// A time part makes the input a date-time one: with the default day granularity the
+// field would emit a bare date and drop the time of day once the day is changed.
+function isoDateProps(value: string): Record<string, unknown> {
+  const time = /[T ]\d{2}:\d{2}(:\d{2})?/.exec(value)
+  if (!time) {
+    return { valueType: 'iso' }
+  }
+  return { valueType: 'iso', granularity: time[1] ? 'second' : 'minute' }
+}
+
 function humanizeKey(key: string): string {
   return key
     .replace(/[_-]+/g, ' ')
@@ -91,7 +101,7 @@ function inferNode(name: string, value: unknown, overrides: AutoFormOverrides | 
   }
   if (typeof value === 'string') {
     if (isIsoDateString(value)) {
-      return { $formkit: 'nuxtUIInputDate', name, label, valueType: 'iso' }
+      return { $formkit: 'nuxtUIInputDate', name, label, ...isoDateProps(value) }
     }
     if (value.includes('\n')) {
       return { $formkit: 'nuxtUITextarea', name, label }
@@ -234,7 +244,7 @@ function inferSampleNode(name: string, values: unknown[], overrides: AutoFormOve
   }
   if (typeof representative === 'string') {
     if (isIsoDateString(representative)) {
-      return { $formkit: 'nuxtUIInputDate', ...base, valueType: 'iso' }
+      return { $formkit: 'nuxtUIInputDate', ...base, ...isoDateProps(representative) }
     }
     if (representative.includes('\n')) {
       return { $formkit: 'nuxtUITextarea', ...base }
