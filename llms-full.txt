@@ -1071,6 +1071,14 @@ Whether a field should fill its column or stay compact depends on your layout, s
 
 The module registers its own runtime components as a Tailwind `@source` (appended to Nuxt UI's generated `ui.css`), so the utilities they use for sizing, such as `min-h-32` or `w-fit`, are generated in your CSS even though Tailwind v4 does not scan `node_modules`. Nothing to configure, as long as your CSS imports `@nuxt/ui`.
 
+To manage the source yourself, turn the registration off:
+
+```ts
+export default defineNuxtConfig({
+  nuxtUiFormkit: { tailwindSource: false },
+})
+```
+
 ## Colours: use theme tokens
 
 Fixed palette classes such as `bg-gray-50 dark:bg-gray-800` look off against the Nuxt UI theme, especially in dark mode. Prefer the semantic tokens, which follow the theme and the colour mode:
