@@ -1,3 +1,5 @@
+import { error as logError } from '../utils/log'
+
 type EditorData = Record<string, unknown> & {
   _dollar_formkit?: string
   $formkit?: string
@@ -168,7 +170,7 @@ export function useFormKitEditor() {
       return objectToString(JSON.parse(jsonData))
     }
     catch (error) {
-      console.error('Error in editorDataToCode:', error)
+      logError('Error in editorDataToCode:', error)
       return '{}'
     }
   }

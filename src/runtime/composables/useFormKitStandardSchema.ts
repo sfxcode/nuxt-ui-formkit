@@ -2,6 +2,7 @@ import type { FormKitMessage, FormKitNode } from '@formkit/core'
 import type { StandardSchemaV1 } from '@standard-schema/spec'
 import { createMessage, isNode } from '@formkit/core'
 import { issuesToFormKitErrors } from '../utils/standardSchemaErrors'
+import { error as logError } from '../utils/log'
 
 const STANDARD_SCHEMA_SOURCE = 'standard-schema'
 
@@ -127,7 +128,7 @@ export function attachStandardSchema(node: FormKitNode, schema: StandardSchemaV1
       if (token !== runToken)
         return
       // A throwing/rejecting schema must not leave the form looking valid.
-      console.error('[nuxt-ui-formkit] Standard Schema validation threw:', error)
+      logError('Standard Schema validation threw:', error)
       applyRootMessages([`Validation failed: ${error instanceof Error ? error.message : String(error)}`])
       releaseValidating()
       return

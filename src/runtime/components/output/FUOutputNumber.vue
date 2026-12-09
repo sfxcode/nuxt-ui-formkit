@@ -2,6 +2,7 @@
 import type { FormKitFrameworkContext } from '@formkit/core'
 import type { PropType } from 'vue'
 import { computed } from 'vue'
+import { error as logError } from '../../utils/log'
 import type { FormKitOutputUi } from '../../utils/useFormKitOutput'
 import { useFormKitOutput } from '../../utils/useFormKitOutput'
 import type { FormKitIconProps, FUIconTooltip } from './FUIcon.vue'
@@ -49,7 +50,7 @@ const displayValue = computed(() => {
     return new Intl.NumberFormat(locale, formatOptions).format(numberValue.value)
   }
   catch (error) {
-    console.error('Error formatting number:', error)
+    logError('Error formatting number:', error)
     return String(numberValue.value)
   }
 })

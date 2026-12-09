@@ -1,3 +1,5 @@
+import { warn as logWarn } from './log'
+
 // Library-neutral view of one schema entry. The valibot and zod adapters
 // each read their library's schema structurally (no imports) and produce
 // this; the shared inference code consumes only this. Internal - not
@@ -10,7 +12,7 @@ export const MAX_SCHEMA_DEPTH = 32
 /** Dev-only: once per inference, name the first path cut off by MAX_SCHEMA_DEPTH. */
 export function warnSchemaTruncated(paths: string[]): void {
   if (import.meta.dev && paths.length) {
-    console.warn(`[nuxt-ui-formkit] Inferred schema is deeper than ${MAX_SCHEMA_DEPTH} levels, so fields below "${paths[0]}" are ignored${paths.length > 1 ? ` (${paths.length} paths cut)` : ''}.`)
+    logWarn(`Inferred schema is deeper than ${MAX_SCHEMA_DEPTH} levels, so fields below "${paths[0]}" are ignored${paths.length > 1 ? ` (${paths.length} paths cut)` : ''}.`)
   }
 }
 
