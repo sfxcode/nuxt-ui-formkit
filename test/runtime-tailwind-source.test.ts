@@ -34,4 +34,9 @@ describe('runtime Tailwind sources', () => {
     expect(moduleSource).toMatch(/@source "\$\{runtimeDir\}\/\*\*\/\*\.vue"/)
     expect(moduleSource).toContain('resolver.resolve(\'./runtime\')')
   })
+
+  it('can be turned off with the tailwindSource option', () => {
+    expect(moduleSource).toContain('tailwindSource: true')
+    expect(moduleSource).toMatch(/if \(options\.tailwindSource\)/)
+  })
 })

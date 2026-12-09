@@ -1,7 +1,15 @@
 import { defineNuxtModule, addPlugin, createResolver, addComponent, addImportsDir } from '@nuxt/kit'
 
 // Module options TypeScript interface definition
-export type ModuleOptions = Record<string, never>
+export interface ModuleOptions {
+  /**
+   * Register the module's runtime components as a Tailwind `@source` (on Nuxt UI's
+   * generated `ui.css`) so their utility classes end up in your CSS. Turn off if
+   * you add the `@source` yourself.
+   * @default true
+   */
+  tailwindSource?: boolean
+}
 
 export default defineNuxtModule<ModuleOptions>({
   meta: {
@@ -12,8 +20,10 @@ export default defineNuxtModule<ModuleOptions>({
     },
   },
   // Default configuration options of the Nuxt module
-  defaults: {},
-  setup(_options, _nuxt) {
+  defaults: {
+    tailwindSource: true,
+  },
+  setup(options, _nuxt) {
     const resolver = createResolver(import.meta.url)
 
     // Do not add the extension since the `.ts` will be transpiled to `.mjs` after `npm run prepack`
@@ -26,7 +36,7 @@ export default defineNuxtModule<ModuleOptions>({
     // `w-fit`, ...) would be missing from a consumer's CSS. Append our runtime dir as a
     // `@source` to Nuxt UI's generated `ui.css`, which the consumer's CSS already imports.
     const runtimeDir = resolver.resolve('./runtime')
-    _nuxt.hook('app:templates', (app) => {
+    if (options.tailwindSource) _nuxt.hook('app:templates', (app) => {
       const uiCss = app.templates.find(t => t.filename === 'ui.css')
       const getContents = uiCss?.getContents
       if (!uiCss || !getContents) return
