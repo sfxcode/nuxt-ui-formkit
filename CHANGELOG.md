@@ -5,6 +5,33 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.8.3
+
+[compare changes](https://github.com/sfxcode/nuxt-ui-formkit/compare/v1.8.2...v1.8.3)
+
+### 🚀 Enhancements
+
+- **a11y:** Name icon-only buttons and transfer lists, add axe tests ([b8aeb5e](https://github.com/sfxcode/nuxt-ui-formkit/commit/b8aeb5e))
+- **module:** Add tailwindSource option to skip the runtime @source ([220dee7](https://github.com/sfxcode/nuxt-ui-formkit/commit/220dee7))
+
+### 💅 Refactors
+
+- **listbox:** Extract transfer mode into useFormKitListboxTransfer ([cbca63e](https://github.com/sfxcode/nuxt-ui-formkit/commit/cbca63e))
+- **schema:** Share the schema walk between the zod and valibot adapters ([071e9b3](https://github.com/sfxcode/nuxt-ui-formkit/commit/071e9b3))
+- **log:** Route console output through a prefixed warn/error helper ([c84de40](https://github.com/sfxcode/nuxt-ui-formkit/commit/c84de40))
+
+### 📦 Build
+
+- **deps:** Declare @nuxt/ui and @formkit/nuxt as peers, require node 20.19 ([877bcbd](https://github.com/sfxcode/nuxt-ui-formkit/commit/877bcbd))
+
+### 🤖 CI
+
+- Run lint and type checks, freeze lockfile for docs deploy ([db0e400](https://github.com/sfxcode/nuxt-ui-formkit/commit/db0e400))
+
+### ❤️ Contributors
+
+- Sfxcode ([@sfxcode](https://github.com/sfxcode))
+
 ## v1.8.2
 
 [compare changes](https://github.com/sfxcode/nuxt-ui-formkit/compare/v1.8.1...v1.8.2)
