@@ -388,6 +388,7 @@ watch(targetItems, (newVal) => {
     :id="context.id"
     v-model="modelValue"
     :name="context.node.name"
+    :aria-label="context.label || undefined"
     v-bind="{ ...context?.attrs, ...commonProps }"
     :class="styleClass"
     :as="context.as"
@@ -448,6 +449,7 @@ watch(targetItems, (newVal) => {
         :id="context.id + '-transfer-left'"
         v-model="sourceSelection"
         :name="context.node.name + '-transfer-left'"
+        :aria-label="context.transferLeftHeaderText || context.label || undefined"
         v-bind="{ ...context?.attrs }"
         :class="styleClass"
         :style="context?.attrs.style"
@@ -503,6 +505,7 @@ watch(targetItems, (newVal) => {
     <div class="flex flex-col items-center justify-center gap-1">
       <UButton
         icon="i-lucide-chevron-right"
+        aria-label="Move selected to target"
         color="neutral"
         variant="outline"
         :disabled="sourceSelection.length === 0"
@@ -511,6 +514,7 @@ watch(targetItems, (newVal) => {
       <UButton
         v-if="context.transferAll"
         icon="i-lucide-chevrons-right"
+        aria-label="Move all to target"
         color="neutral"
         variant="outline"
         :disabled="sourceItems.length === 0"
@@ -518,6 +522,7 @@ watch(targetItems, (newVal) => {
       />
       <UButton
         icon="i-lucide-chevron-left"
+        aria-label="Move selected to source"
         color="neutral"
         variant="outline"
         :disabled="!targetSelection.length"
@@ -526,6 +531,7 @@ watch(targetItems, (newVal) => {
       <UButton
         v-if="context.transferAll"
         icon="i-lucide-chevrons-left"
+        aria-label="Move all to source"
         color="neutral"
         variant="outline"
         :disabled="targetItems.length === 0"
@@ -549,6 +555,7 @@ watch(targetItems, (newVal) => {
         :id="context.id + '-transfer-right'"
         v-model="targetSelection"
         :name="context.node.name + '-transfer-right'"
+        :aria-label="context.transferRightHeaderText || context.label || undefined"
         v-bind="{ ...context?.attrs }"
         :class="styleClass"
         :style="context?.attrs.style"
@@ -595,6 +602,7 @@ watch(targetItems, (newVal) => {
           <UButton
             v-if="context.transferSortIcons"
             icon="i-lucide-chevron-up"
+            aria-label="Move up"
             color="neutral"
             variant="ghost"
             size="xs"
@@ -604,6 +612,7 @@ watch(targetItems, (newVal) => {
           <UButton
             v-if="context.transferSortIcons"
             icon="i-lucide-chevron-down"
+            aria-label="Move down"
             color="neutral"
             variant="ghost"
             size="xs"
