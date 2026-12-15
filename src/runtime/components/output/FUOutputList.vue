@@ -3,6 +3,7 @@ import type { FormKitFrameworkContext } from '@formkit/core'
 import type { PropType } from 'vue'
 import { computed } from 'vue'
 import type { FormKitOutputUi } from '../../utils/useFormKitOutput'
+import { error as logError } from '../../utils/log'
 import { useFormKitOutput } from '../../utils/useFormKitOutput'
 import type { FormKitIconProps, FUIconTooltip } from './FUIcon.vue'
 import FUIcon from './FUIcon.vue'
@@ -11,6 +12,8 @@ export interface FormKitOutputListProps {
   color?: 'primary' | 'secondary' | 'success' | 'info' | 'warning' | 'error' | 'neutral'
   icon?: string
   iconTooltip?: FUIconTooltip
+  /** Maps the whole list (given as a copy) before it is shown: sort, filter, relabel. */
+  convertValue?: (values: string[]) => string[]
   itemClass?: string
   leading?: boolean
   leadingIcon?: string
@@ -32,12 +35,27 @@ const props = defineProps({
   },
 })
 
-const listValue = computed<string[]>(() => {
+const rawList = computed<string[]>(() => {
   const value = props.context._value
   if (!value) return []
   if (Array.isArray(value)) return value.map(String)
   if (typeof value === 'string') return value.split(',').map(s => s.trim())
   return [String(value)]
+})
+
+// The converter gets its own copy, so sorting or splicing never touches the form value.
+const listValue = computed<string[]>(() => {
+  const convert = props.context.convertValue
+  if (typeof convert !== 'function')
+    return rawList.value
+  try {
+    const result = convert([...rawList.value])
+    return Array.isArray(result) ? result.map(String) : rawList.value
+  }
+  catch (error) {
+    logError('convertValue threw, showing the unconverted list:', error)
+    return rawList.value
+  }
 })
 
 const listType = computed(() => props.context.listType ?? 'span')

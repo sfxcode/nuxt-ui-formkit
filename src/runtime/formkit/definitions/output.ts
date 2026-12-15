@@ -15,7 +15,7 @@ import FUOutputUser from '../../../runtime/components/output/FUOutputUser.vue'
 import FUOutputBadge from '../../../runtime/components/output/FUOutputBadge.vue'
 
 export const nuxtUIOutputTextDefinition: FormKitTypeDefinition = createInput(FUOutputText, {
-  props: ['size', 'color', 'variant', 'icon', 'iconTooltip', 'leadingIcon', 'leadingIconTooltip', 'trailingIcon', 'trailingIconTooltip', 'leading', 'trailing', 'onIconClicked', 'onLeadingIconClicked', 'onTrailingIconClicked', 'outputType', 'ui'],
+  props: ['convertValue', 'size', 'color', 'variant', 'icon', 'iconTooltip', 'leadingIcon', 'leadingIconTooltip', 'trailingIcon', 'trailingIconTooltip', 'leading', 'trailing', 'onIconClicked', 'onLeadingIconClicked', 'onTrailingIconClicked', 'outputType', 'ui'],
   family: 'NuxtUIOutput',
 })
 
@@ -40,7 +40,7 @@ export const nuxtUIOutputNumberDefinition: FormKitTypeDefinition = createInput(F
 })
 
 export const nuxtUIOutputListDefinition: FormKitTypeDefinition = createInput(FUOutputList, {
-  props: ['size', 'color', 'variant', 'icon', 'iconTooltip', 'leadingIcon', 'leadingIconTooltip', 'trailingIcon', 'trailingIconTooltip', 'leading', 'trailing', 'listType', 'separator', 'itemClass', 'onIconClicked', 'onLeadingIconClicked', 'onTrailingIconClicked', 'ui'],
+  props: ['convertValue', 'size', 'color', 'variant', 'icon', 'iconTooltip', 'leadingIcon', 'leadingIconTooltip', 'trailingIcon', 'trailingIconTooltip', 'leading', 'trailing', 'listType', 'separator', 'itemClass', 'onIconClicked', 'onLeadingIconClicked', 'onTrailingIconClicked', 'ui'],
   family: 'NuxtUIOutput',
 })
 

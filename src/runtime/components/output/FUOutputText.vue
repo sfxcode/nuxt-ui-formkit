@@ -4,6 +4,7 @@ import type { PropType } from 'vue'
 import { computed, getCurrentInstance } from 'vue'
 import type { FormKitOutputUi } from '../../utils/useFormKitOutput'
 import { useFormKitOutput } from '../../utils/useFormKitOutput'
+import { error as logError } from '../../utils/log'
 import { toSafeHref } from '../../utils/safeUrl'
 import { convertColorToHex } from '../../utils/colorConverter'
 import { formattedDuration } from '../../utils/durationConverter'
@@ -22,6 +23,8 @@ export interface FormKitOutputTextProps {
   trailingIcon?: string
   trailingIconTooltip?: FUIconTooltip
   variant?: 'outline' | 'soft' | 'subtle' | 'ghost' | 'none'
+  /** Maps the stored value to the shown text, before `outputType` formats it. */
+  convertValue?: (value: string) => string
   outputType?: 'text' | 'email' | 'url' | 'tel' | 'color' | 'duration' | 'i18n'
   ui?: FormKitOutputUi
 }
@@ -42,8 +45,22 @@ const translate = typeof globalT === 'function'
   ? globalT as (key: string, ...args: unknown[]) => unknown
   : undefined
 
+// Runs first, so `outputType` (duration, i18n, link, color) works on the converted text.
+function converted<T>(value: T): T | string {
+  const convert = props.context.convertValue
+  if (typeof convert !== 'function' || value === undefined || value === null || value === '')
+    return value
+  try {
+    return convert(String(value))
+  }
+  catch (error) {
+    logError('convertValue threw, showing the unconverted value:', error)
+    return value
+  }
+}
+
 const displayValue = computed(() => {
-  let result = props.context._value ?? ''
+  let result = converted(props.context._value) ?? ''
   if (outputType.value === 'duration') {
     result = formattedDuration(result)
   }
