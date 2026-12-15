@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.9.0
+
+[compare changes](https://github.com/sfxcode/nuxt-ui-formkit/compare/v1.8.3...v1.9.0)
+
+### 🚀 Enhancements
+
+- **output:** Add convertValue to nuxtUIOutputText and nuxtUIOutputList ([014d66b](https://github.com/sfxcode/nuxt-ui-formkit/commit/014d66b))
+
+### 📖 Documentation
+
+- **input-tags:** Document and test convertValue and displayValue ([b4015a2](https://github.com/sfxcode/nuxt-ui-formkit/commit/b4015a2))
+
+### 🏡 Chore
+
+- **release:** Update release script to use minor versioning ([71fa2c0](https://github.com/sfxcode/nuxt-ui-formkit/commit/71fa2c0))
+
+### ❤️ Contributors
+
+- Sfxcode ([@sfxcode](https://github.com/sfxcode))
+
 ## v1.8.3
 
 [compare changes](https://github.com/sfxcode/nuxt-ui-formkit/compare/v1.8.2...v1.8.3)
