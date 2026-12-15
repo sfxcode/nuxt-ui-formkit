@@ -97,6 +97,20 @@ const schema = [
 
 > Requires `vue-i18n` (or `@nuxtjs/i18n`) to be installed and configured in your app. It is an optional peer dependency — without it, the value is shown unchanged.
 
+**Converting the shown value (`convertValue`):**
+
+`convertValue: (value: string) => string` maps the stored value to the text that is shown, without changing the form value. It runs first, so `outputType` (`duration`, `i18n`, links, `color`) works on the converted text. It is not called for an empty value. If it throws, the unconverted value is shown and the error is logged.
+
+A function cannot be written in a JSON schema: pass it as a prop (`:convert-value="fn"`), or give the schema data and refer to it with `$`:
+
+```typescript
+const data = { initials: (name: string) => name.split(' ').map(part => part[0]).join('') }
+const schema = [
+  { $formkit: 'nuxtUIOutputText', name: 'name', label: 'Initials', convertValue: '$initials' }
+]
+// <FormKitSchema :schema="schema" :data="data" />
+```
+
 ### nuxtUIOutputLink
 
 Display URLs with automatic link generation.
@@ -498,6 +512,18 @@ const projectSchema = [
   }
 ]
 </script>
+```
+
+**Converting the shown list (`convertValue`):**
+
+`convertValue: (values: string[]) => string[]` maps the whole list before it is shown: sort, filter, relabel or add counts. It receives a copy, so sorting it does not change the form value. If it throws, or returns something that is not an array, the unconverted list is shown.
+
+```typescript
+const data = { sorted: (values: string[]) => values.sort((a, b) => a.localeCompare(b)) }
+const schema = [
+  { $formkit: 'nuxtUIOutputList', name: 'tags', listType: 'badge', convertValue: '$sorted' }
+]
+// <FormKitSchema :schema="schema" :data="data" />
 ```
 
 ## Status Outputs

@@ -721,6 +721,26 @@ const schema = [
 
 **Key Props:**
 - `delimiter` - Character or `RegExp` used to split tags (e.g. `','`)
+- `convertValue` - `(value: string) => string` that maps each typed tag before it is added (trim, lowercase, strip a prefix, ...). Required when the tags are objects rather than strings.
+- `displayValue` - `(value) => string` that sets the label shown for a tag
+
+A function cannot be written in a JSON schema, so pass it as a prop on the component, or reference one from the schema data with `$`:
+
+```vue
+<FormKit
+  type="nuxtUIInputTags"
+  name="tags"
+  :convert-value="(value: string) => value.trim().toLowerCase()"
+/>
+```
+
+```typescript
+const data = { normalize: (value: string) => value.trim().toLowerCase() }
+const schema = [
+  { $formkit: 'nuxtUIInputTags', name: 'tags', convertValue: '$normalize' },
+]
+// <FormKitSchema :schema="schema" :data="data" />
+```
 
 ### nuxtUIPinInput
 
