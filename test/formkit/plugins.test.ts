@@ -1,4 +1,4 @@
-import type { FormKitExtendableSchemaRoot } from '@formkit/core'
+import type { FormKitExtendableSchemaRoot, FormKitSectionsSchema } from '@formkit/core'
 import { createNode } from '@formkit/core'
 import { describe, expect, it } from 'vitest'
 import * as plugins from '../../src/runtime/formkit/plugins'
@@ -19,7 +19,7 @@ describe('plugins module', () => {
 // loaded full-suite run, which made a DOM assertion flaky for reasons
 // unrelated to this plugin.
 describe('addNuxtAsteriskPlugin', () => {
-  function labelSectionFor(type: string, family: string) {
+  function labelSectionFor(type: string, family: string, consumer: FormKitSectionsSchema = {}) {
     let received: Record<string, unknown> | undefined
     const original: FormKitExtendableSchemaRoot = (sections = {}) => {
       received = sections
@@ -30,7 +30,7 @@ describe('addNuxtAsteriskPlugin', () => {
       props: { type, family, definition: { type: 'input', schema: original } },
       plugins: [plugins.addNuxtAsteriskPlugin],
     })
-    ;(node.props.definition!.schema as FormKitExtendableSchemaRoot)({})
+    ;(node.props.definition!.schema as FormKitExtendableSchemaRoot)(consumer)
     return received?.label as { children: unknown[] } | undefined
   }
 
@@ -44,6 +44,22 @@ describe('addNuxtAsteriskPlugin', () => {
       if: '$state.required',
       attrs: { class: 'text-error nuxt-ui-formkit--asterisk' },
     })
+  })
+
+  it('keeps consumer label attrs and still adds the asterisk', () => {
+    const label = labelSectionFor('nuxtUIInput', 'NuxtUIInput', { label: { attrs: { class: 'sr-only' } } }) as { attrs?: unknown, children: unknown[], $el?: string, if?: string }
+
+    expect(label.attrs).toEqual({ class: 'sr-only' })
+    expect(label.children[0]).toBe('$label')
+    expect(label.children[1]).toMatchObject({ $el: 'span', if: '$state.required' })
+  })
+
+  it('lets consumer $el, if and children win over the defaults', () => {
+    const label = labelSectionFor('nuxtUIInput', 'NuxtUIInput', {
+      label: { $el: 'div', if: '$label', children: ['custom'] },
+    }) as { attrs?: unknown, children: unknown[], $el?: string, if?: string }
+
+    expect(label).toMatchObject({ $el: 'div', if: '$label', children: ['custom'] })
   })
 
   it('leaves nuxtUI output definitions untouched', () => {

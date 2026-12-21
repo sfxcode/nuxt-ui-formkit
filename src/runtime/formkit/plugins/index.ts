@@ -1,4 +1,5 @@
 import type { FormKitExtendableSchemaRoot, FormKitNode } from '@formkit/core'
+import { extend } from '@formkit/utils'
 
 // Re-exported so consumers wiring up `nuxtUIStep`/`nuxtUIMultiStep` don't need
 // a separate `@formkit/addons` import just for the plugin that recognizes them.
@@ -20,7 +21,7 @@ export function addNuxtAsteriskPlugin(node: FormKitNode): void {
     if (node.props.definition?.schema) {
       const schemaFn = node.props.definition?.schema as FormKitExtendableSchemaRoot
       node.props.definition!.schema = (sectionsSchema = {}) => {
-        sectionsSchema.label = {
+        const asterisk = {
           children: ['$label', {
             $el: 'span',
             if: '$state.required',
@@ -30,8 +31,15 @@ export function addNuxtAsteriskPlugin(node: FormKitNode): void {
             children: [' *'],
           }],
         }
+        // Extend (not replace) the consumer's label section: FormKit only
+        // deep-merges the definition-level sectionsSchema, so overwriting here
+        // would drop `:sections-schema="{ label: ... }"`. Consumer keys win.
+        const consumerLabel = sectionsSchema.label
+        const label = consumerLabel && typeof consumerLabel === 'object'
+          ? extend(asterisk, consumerLabel)
+          : asterisk
 
-        return schemaFn(sectionsSchema)
+        return schemaFn({ ...sectionsSchema, label })
       }
     }
   })
