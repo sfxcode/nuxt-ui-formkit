@@ -1,0 +1,72 @@
+import type { FormKitExtendableSchemaRoot } from '@formkit/core'
+import autoAnimate from '@formkit/auto-animate'
+import { createNode } from '@formkit/core'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { nuxtUIRepeaterDefinition } from '../../src/runtime/formkit/definitions/repeater'
+import { createAutoAnimatePlugin } from '../../src/runtime/formkit/plugins/autoAnimate'
+
+vi.mock('@formkit/auto-animate', () => ({ default: vi.fn() }))
+
+// The repeater renders `formkit-items-<id>`, never the bare node id, so the plugin must not wait
+// for `document.getElementById(<node id>)`.
+function buildRepeaterSchema(targets: Record<string, string[]>) {
+  const node = createNode({
+    type: 'input',
+    props: { type: 'nuxtUIRepeater', id: 'anim-repeater', definition: nuxtUIRepeaterDefinition },
+    plugins: [createAutoAnimatePlugin({}, targets)],
+  })
+  ;(node.props.definition!.schema as FormKitExtendableSchemaRoot)({})
+}
+
+function renderMarkedElement() {
+  const el = document.createElement('div')
+  el.id = 'formkit-items-anim-repeater'
+  el.setAttribute('data-auto-animate', 'true')
+  document.body.appendChild(el)
+  return el
+}
+
+beforeEach(() => {
+  vi.useFakeTimers()
+  vi.mocked(autoAnimate).mockClear()
+})
+
+afterEach(() => {
+  vi.runAllTimers()
+  vi.useRealTimers()
+  document.body.innerHTML = ''
+})
+
+describe('createAutoAnimatePlugin rendered element lookup', () => {
+  it('animates a repeater that is the only target, without any other marked input', async () => {
+    buildRepeaterSchema({ nuxtUIRepeater: ['input'] })
+    const el = renderMarkedElement()
+
+    await vi.advanceTimersByTimeAsync(400)
+
+    expect(autoAnimate).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(autoAnimate).mock.calls[0]![0]).toBe(el)
+  })
+
+  it('disconnects the observer once the element is rendered', async () => {
+    const disconnect = vi.spyOn(MutationObserver.prototype, 'disconnect')
+    buildRepeaterSchema({ nuxtUIRepeater: ['input'] })
+    renderMarkedElement()
+
+    await vi.advanceTimersByTimeAsync(400)
+
+    expect(disconnect).toHaveBeenCalled()
+    disconnect.mockRestore()
+  })
+
+  it('gives up and disconnects when the marked element never renders', async () => {
+    const disconnect = vi.spyOn(MutationObserver.prototype, 'disconnect')
+    buildRepeaterSchema({ nuxtUIRepeater: ['input'] })
+
+    await vi.advanceTimersByTimeAsync(11_000)
+
+    expect(disconnect).toHaveBeenCalled()
+    expect(autoAnimate).not.toHaveBeenCalled()
+    disconnect.mockRestore()
+  })
+})

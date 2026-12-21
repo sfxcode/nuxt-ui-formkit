@@ -27,9 +27,17 @@ function typeNames(type: string): string[] {
 const DEFAULT_KEY = 'true'
 const optionsByKey = new Map<string, Partial<AutoAnimateOptions>>()
 const attached = new WeakSet<Element>()
-const pendingIds = new Set<string>()
+// Set while marked sections were created that have not been rendered yet. The rendered element is
+// looked up by its marker attribute, not by an id: the sections of an input do not render the
+// node id (the repeater renders `formkit-items-<id>`), so waiting for the id never resolved.
+let pending = false
 let observer: MutationObserver | null = null
 let attachTimer: ReturnType<typeof setTimeout> | undefined
+let giveUpTimer: ReturnType<typeof setTimeout> | undefined
+
+// Marked elements that were created but never rendered (an input removed before it showed up)
+// must not keep a document wide observer alive for the life of the app.
+const GIVE_UP_MS = 10_000
 
 function attachNewTargets(): void {
   if (typeof document === 'undefined')
@@ -42,31 +50,42 @@ function attachNewTargets(): void {
   })
 }
 
-function checkPendingIds(): void {
-  if (typeof document === 'undefined')
+function stopObserving(): void {
+  pending = false
+  clearTimeout(giveUpTimer)
+  observer?.disconnect()
+  observer = null
+}
+
+function checkPending(): void {
+  if (typeof document === 'undefined' || !pending)
     return
-  pendingIds.forEach((id) => {
-    if (!document.getElementById(id))
-      return
-    pendingIds.delete(id)
-    // Let the freshly rendered children settle first, so they are not animated in.
-    clearTimeout(attachTimer)
-    attachTimer = setTimeout(attachNewTargets, 250)
-  })
+  const rendered = Array.from(document.querySelectorAll('[data-auto-animate]')).some(target => !attached.has(target))
+  if (!rendered)
+    return
+  pending = false
+  // Let the freshly rendered children settle first, so they are not animated in.
+  clearTimeout(attachTimer)
+  attachTimer = setTimeout(attachNewTargets, 250)
 }
 
 function observeUntilRendered(): void {
-  if (observer || typeof document === 'undefined')
+  if (typeof document === 'undefined')
     return
-  checkPendingIds()
-  if (!pendingIds.size)
+  pending = true
+  checkPending()
+  if (!pending) {
+    stopObserving()
+    return
+  }
+  clearTimeout(giveUpTimer)
+  giveUpTimer = setTimeout(stopObserving, GIVE_UP_MS)
+  if (observer)
     return
   observer = new MutationObserver(() => {
-    checkPendingIds()
-    if (!pendingIds.size) {
-      observer?.disconnect()
-      observer = null
-    }
+    checkPending()
+    if (!pending)
+      stopObserving()
   })
   observer.observe(document, { childList: true, subtree: true })
 }
@@ -115,10 +134,8 @@ export function createAutoAnimatePlugin(options: Partial<AutoAnimateOptions> = {
           marked = true
         })
 
-        if (marked && node.props.id && typeof window !== 'undefined') {
-          pendingIds.add(node.props.id)
+        if (marked && typeof window !== 'undefined')
           observeUntilRendered()
-        }
         return finalSchema
       }
     })
