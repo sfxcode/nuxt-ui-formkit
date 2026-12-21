@@ -3,6 +3,7 @@ import type { FormKitFrameworkContext } from '@formkit/core'
 import type { PropType } from 'vue'
 import { computed } from 'vue'
 import { Markdown } from '@comark/vue'
+import security from '@comark/vue/plugins/security'
 import type { FormKitOutputUi } from '../../utils/useFormKitOutput'
 import { sanitizeHtml } from '../../utils/sanitizeHtml'
 import { useFormKitOutput } from '../../utils/useFormKitOutput'
@@ -72,6 +73,17 @@ const markdownText = computed(() => textValue.value
 // Untrusted HTML is always sanitized first; the editor's schema filtering is a second layer.
 const safeHtml = computed(() => sanitizeHtml(textValue.value, props.context.sanitizeOptions))
 
+// Comark already strips event handlers and `javascript:` URLs, but keeps these elements: a
+// `<script>` runs when server-rendered or mounted, `<base>` rewrites every relative URL on the
+// page, `<meta http-equiv=refresh>` redirects it, and `<style>`/`<link>`/`<iframe>`/`<form>`
+// restyle it or load or post to other origins. None belong in rendered Markdown. This runs
+// next to Comark's own security plugin, so it can only tighten what that one allows.
+const BLOCKED_MARKDOWN_TAGS = ['script', 'style', 'iframe', 'frame', 'frameset', 'object', 'embed', 'applet', 'meta', 'base', 'link', 'form', 'svg', 'math', 'template']
+const markdownPlugins = computed(() => [
+  security({ blockedTags: BLOCKED_MARKDOWN_TAGS }),
+  ...(props.context.markdownPlugins ?? []),
+])
+
 const { containerClass } = useFormKitOutput(props.context)
 </script>
 
@@ -102,7 +114,7 @@ const { containerClass } = useFormKitOutput(props.context)
       :class="markdownClass"
       :value="markdownText"
       :options="context.markdownOptions"
-      :plugins="context.markdownPlugins as undefined"
+      :plugins="markdownPlugins as undefined"
       :components="context.markdownComponents"
     />
   </div>
