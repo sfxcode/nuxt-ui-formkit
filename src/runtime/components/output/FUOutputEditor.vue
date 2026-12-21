@@ -62,6 +62,13 @@ const markdownClass = [
   '[&_hr]:border-default [&_table]:w-full [&_th]:text-start [&_th]:font-semibold [&_td]:border-t [&_td]:border-default',
 ].join(' ')
 
+// The editor serializes underline as `++text++`, which Markdown (and Comark) has no syntax
+// for. Turn it into <u> outside code fences and inline code, so it matches what was edited.
+const markdownText = computed(() => textValue.value
+  .split(/(```[\s\S]*?```|`[^`\n]*`)/g)
+  .map((part, index) => index % 2 === 1 ? part : part.replace(/\+\+(?=\S)([^+\n]*?\S)\+\+/g, '<u>$1</u>'))
+  .join(''))
+
 // Untrusted HTML is always sanitized first; the editor's schema filtering is a second layer.
 const safeHtml = computed(() => sanitizeHtml(textValue.value, props.context.sanitizeOptions))
 
@@ -93,7 +100,7 @@ const { containerClass } = useFormKitOutput(props.context)
     <Markdown
       v-else
       :class="markdownClass"
-      :value="textValue"
+      :value="markdownText"
       :options="context.markdownOptions"
       :plugins="context.markdownPlugins as undefined"
       :components="context.markdownComponents"
