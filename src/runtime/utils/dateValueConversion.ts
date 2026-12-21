@@ -1,5 +1,5 @@
 import type { DateValue } from '@internationalized/date'
-import { CalendarDate, CalendarDateTime, Time, ZonedDateTime, createCalendar, fromDate, getLocalTimeZone, parseAbsolute, parseDate, parseDateTime, toCalendarDate, toCalendarDateTime, toZoned } from '@internationalized/date'
+import { CalendarDate, CalendarDateTime, Time, ZonedDateTime, createCalendar, fromDate, getLocalTimeZone, parseAbsolute, parseDate, parseDateTime, parseZonedDateTime, toCalendarDate, toCalendarDateTime, toZoned } from '@internationalized/date'
 
 export type DateValueType = 'calendar' | 'date' | 'iso'
 
@@ -107,10 +107,12 @@ export function toDateValue(value: unknown, options: DateConversionOptions = {})
           return date
         return options.hideTimeZone ? toCalendarDateTime(date) : toZoned(date, timeZone)
       }
-      if (withTime && !ISO_HAS_ZONE.test(value)) {
-        return parseDateTime(value)
+      if (!ISO_HAS_ZONE.test(value)) {
+        const dateTime = parseDateTime(value)
+        return withTime ? dateTime : toCalendarDate(dateTime)
       }
-      const zoned = parseAbsolute(value, timeZone)
+      // `ZonedDateTime.toString()` ends in `[zone]`, which `parseAbsolute` rejects.
+      const zoned = value.endsWith(']') ? parseZonedDateTime(value) : parseAbsolute(value, timeZone)
       return withTime ? (options.hideTimeZone ? toCalendarDateTime(zoned) : zoned) : toCalendarDate(zoned)
     }
     catch {

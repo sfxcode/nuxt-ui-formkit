@@ -190,6 +190,28 @@ describe('round-trip conversions', () => {
     const back = fromDateValue(toDateValue(original), 'iso')
     expect(back).toBe(original)
   })
+
+  it('round-trips a zoned value written as an iso string with a [zone] suffix', () => {
+    const zoned = parseZonedDateTime('2026-12-21T16:55:45.934+01:00[Europe/Berlin]')
+    const iso = fromDateValue(zoned, 'iso') as string
+    expect(iso).toContain('[Europe/Berlin]')
+    const back = toDateValue(iso, { granularity: 'minute' })
+    expect(back).toBeInstanceOf(ZonedDateTime)
+    expect((back as ZonedDateTime).toString()).toBe(iso)
+  })
+
+  it('drops the zone of a [zone] iso string when hideTimeZone is set or granularity is day', () => {
+    const iso = '2026-12-21T16:55:45.934+01:00[Europe/Berlin]'
+    expect(toDateValue(iso, { granularity: 'minute', hideTimeZone: true })).toBeInstanceOf(CalendarDateTime)
+    expect(toDateValue(iso, { granularity: 'day' })?.toString()).toBe('2026-12-21')
+  })
+
+  it('parses a zoneless datetime string at day granularity as a calendar date', () => {
+    const back = toDateValue('2025-05-05T10:00:00', { granularity: 'day' })
+    expect(back).toBeInstanceOf(CalendarDate)
+    expect(back?.toString()).toBe('2025-05-05')
+    expect(toDateValue('2025-05-05T10:00:00')?.toString()).toBe('2025-05-05')
+  })
 })
 
 describe('rehydrateDateValue (plan 22)', () => {
