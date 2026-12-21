@@ -22,6 +22,14 @@ const overrides = {
   'internalId': false,
   'contacts.email': { validation: 'required|email' },
   'nickname': { placeholder: 'Optional nickname' },
+  // Wide fields take the whole row of the `columns` grid.
+  'bio': { outerClass: 'col-span-full' },
+  'tags': { outerClass: 'col-span-full' },
+  'contacts': { outerClass: 'col-span-full' },
+}
+
+const registrationOverrides = {
+  contacts: { outerClass: 'col-span-full' },
 }
 
 const registrationSchema = v.object({
@@ -77,6 +85,7 @@ function handleRegistrationSaved(data: object) {
           id="auto_form_profile"
           :data="profile"
           :overrides="overrides"
+          :columns="2"
           debug-data
           @data-saved="handleProfileSaved"
         />
@@ -95,6 +104,8 @@ function handleRegistrationSaved(data: object) {
           id="auto_form_registration"
           :data="registration"
           :valibot-schema="registrationSchema"
+          :overrides="registrationOverrides"
+          :columns="2"
           debug-data
           @data-saved="handleRegistrationSaved"
         />

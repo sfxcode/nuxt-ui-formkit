@@ -62,43 +62,46 @@ function clearDraft() {
     <USeparator class="my-8" />
 
     <ClientOnly>
-      <div class="grid gap-8 md:grid-cols-2">
-        <div>
-          <FUDataEdit
-            :id="FORM_ID"
-            v-model="data"
-            :schema="schema"
-            :autosave="{ key: DRAFT_KEY, debounce: 300 }"
-            @data-saved="handleSaved"
-          />
-          <div class="text-sm text-muted-foreground space-x-4 mt-4">
-            <span>isDirty: <strong>{{ form.isDirty.value }}</strong></span>
-            <span>isSubmitted: <strong>{{ form.isSubmitted.value }}</strong></span>
-          </div>
-        </div>
-
-        <div class="space-y-4">
+      <!-- Container query: the panes split by this block's width, not the window's. -->
+      <div class="@container">
+        <div class="grid gap-8 @3xl:grid-cols-2">
           <div>
-            <div class="flex items-center justify-between mb-2">
-              <h2 class="font-semibold">
-                Stored draft
-              </h2>
-              <UButton
-                label="Clear draft"
-                color="neutral"
-                variant="outline"
-                size="sm"
-                :disabled="!savedDraft"
-                @click="clearDraft"
-              />
+            <FUDataEdit
+              :id="FORM_ID"
+              v-model="data"
+              :schema="schema"
+              :autosave="{ key: DRAFT_KEY, debounce: 300 }"
+              @data-saved="handleSaved"
+            />
+            <div class="text-sm text-muted-foreground space-x-4 mt-4">
+              <span>isDirty: <strong>{{ form.isDirty.value }}</strong></span>
+              <span>isSubmitted: <strong>{{ form.isSubmitted.value }}</strong></span>
             </div>
-            <pre class="text-xs bg-muted rounded-md p-3 overflow-auto">{{ savedDraft ? JSON.stringify(JSON.parse(savedDraft), null, 2) : 'nothing saved' }}</pre>
           </div>
-          <div v-if="lastSaved">
-            <h2 class="font-semibold mb-2">
-              Last submitted
-            </h2>
-            <pre class="text-xs bg-muted rounded-md p-3 overflow-auto">{{ JSON.stringify(lastSaved, null, 2) }}</pre>
+
+          <div class="space-y-4">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h2 class="font-semibold">
+                  Stored draft
+                </h2>
+                <UButton
+                  label="Clear draft"
+                  color="neutral"
+                  variant="outline"
+                  size="sm"
+                  :disabled="!savedDraft"
+                  @click="clearDraft"
+                />
+              </div>
+              <pre class="text-xs bg-muted rounded-md p-3 overflow-auto">{{ savedDraft ? JSON.stringify(JSON.parse(savedDraft), null, 2) : 'nothing saved' }}</pre>
+            </div>
+            <div v-if="lastSaved">
+              <h2 class="font-semibold mb-2">
+                Last submitted
+              </h2>
+              <pre class="text-xs bg-muted rounded-md p-3 overflow-auto">{{ JSON.stringify(lastSaved, null, 2) }}</pre>
+            </div>
           </div>
         </div>
       </div>
