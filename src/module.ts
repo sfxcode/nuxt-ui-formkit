@@ -37,7 +37,7 @@ export default defineNuxtModule<ModuleOptions>({
     const resolver = createResolver(import.meta.url)
 
     // Read by the runtime plugin; the public config is the one place a module option reaches the client.
-    _nuxt.options.runtimeConfig.public.nuxtUiFormkit = { ...(_nuxt.options.runtimeConfig.public.nuxtUiFormkit as Record<string, unknown> | undefined), diagnostics: options.diagnostics }
+    _nuxt.options.runtimeConfig.public.nuxtUiFormkit = { ...(_nuxt.options.runtimeConfig.public.nuxtUiFormkit as Record<string, unknown> | undefined), diagnostics: options.diagnostics ?? true }
 
     // Do not add the extension since the `.ts` will be transpiled to `.mjs` after `npm run prepack`
     addPlugin(resolver.resolve('./runtime/plugin'))
