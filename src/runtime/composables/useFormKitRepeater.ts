@@ -193,10 +193,13 @@ export function useFormKitRepeater() {
               .replace('{position}', String(target + 1))
               .replace('{total}', String(length))
           }
-          nextTick(() => {
-            const row = document.getElementById(`formkit-item-${target}-${instanceId}`)
-            row?.querySelector<HTMLElement>('.formkit-repeater-drag-handle')?.focus()
-          })
+          // Only ever reached from a keydown in the browser; the guard keeps the file under the SSR global check.
+          if (import.meta.client) {
+            nextTick(() => {
+              const row = document.getElementById(`formkit-item-${target}-${instanceId}`)
+              row?.querySelector<HTMLElement>('.formkit-repeater-drag-handle')?.focus()
+            })
+          }
         }
         // Own drag payload type. Tags the drag with this repeater instance so a drop from
         // another (e.g. nested) repeater is never applied here. `text/plain` stays set
