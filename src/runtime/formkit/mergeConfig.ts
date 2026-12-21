@@ -1,3 +1,4 @@
+import { availableLocalesKey, localeSyncPlugin } from '../utils/localeSync'
 import type { DefaultConfigOptions } from '@formkit/vue'
 
 type Messages = NonNullable<DefaultConfigOptions['messages']>
@@ -24,8 +25,13 @@ export function mergeFormkitConfig(ours: DefaultConfigOptions, theirs: DefaultCo
   return {
     ...theirs,
     inputs: { ...ours.inputs, ...theirs.inputs },
-    plugins: [...new Set([...(ours.plugins ?? []), ...(theirs.plugins ?? [])])],
+    plugins: [...new Set([localeSyncPlugin, ...(ours.plugins ?? []), ...(theirs.plugins ?? [])])],
     rules: { ...ours.rules, ...theirs.rules },
     messages: mergeMessages(ours.messages, theirs.messages),
+    // FormKit's i18n plugin keeps its registry to itself; the locale sync needs to know what it can switch to.
+    config: {
+      ...theirs.config,
+      [availableLocalesKey]: [...new Set(['en', ...Object.keys(theirs.locales ?? {}), ...Object.keys(theirs.messages ?? {})])],
+    },
   }
 }

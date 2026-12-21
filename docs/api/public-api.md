@@ -11,7 +11,7 @@ A test (`test/public-api.test.ts`) holds the lists below, so a name cannot becom
 
 ## Module options
 
-Set under `nuxtUiFormkit` in `nuxt.config.ts`: `tailwindSource` (see [Styling](/getting-started/styling)) and `diagnostics` (see [Known Limitations](/getting-started/known-limitations)).
+Set under `nuxtUiFormkit` in `nuxt.config.ts`: `autoRegister`, `localeSync`, `multiStep`, `formPrefix` (see [Installation](/getting-started/installation#module-options)), `tailwindSource` (see [Styling](/getting-started/styling)) and `diagnostics` (see [Known Limitations](/getting-started/known-limitations)).
 
 ## Components
 

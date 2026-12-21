@@ -71,6 +71,8 @@ describe('file rule messages', () => {
     expect(fileRuleMessages.en.validation.maxFileSize(ctx('5MB'))).toBe('Files must be smaller than 5 MB.')
     expect(fileRuleMessages.de.validation.maxFileSize(ctx('5MB'))).toBe('Dateien dürfen höchstens 5 MB groß sein.')
     expect(fileRuleMessages.en.validation.maxFiles(ctx('3'))).toBe('Select at most 3 files.')
+    expect(fileRuleMessages.fr.validation.maxFileSize(ctx('5MB'))).toBe('Les fichiers ne doivent pas dépasser 5 MB.')
+    expect(fileRuleMessages.fr.validation.maxFiles(ctx('3'))).toBe('Sélectionnez au maximum 3 fichiers.')
   })
   it('do not print NaN for an invalid limit', () => {
     expect(fileRuleMessages.en.validation.minFileSize(ctx('5M'))).toBe('Files must be at least 5M.')

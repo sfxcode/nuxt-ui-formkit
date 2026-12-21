@@ -93,4 +93,11 @@ export const fileRuleMessages = {
       maxFiles: ({ args }: MessageContext) => `Bitte höchstens ${args[0]} Dateien auswählen.`,
     },
   },
+  fr: {
+    validation: {
+      maxFileSize: (c: MessageContext) => `Les fichiers ne doivent pas dépasser ${sizeOf(c)}.`,
+      minFileSize: (c: MessageContext) => `Les fichiers doivent faire au moins ${sizeOf(c)}.`,
+      maxFiles: ({ args }: MessageContext) => `Sélectionnez au maximum ${args[0]} fichiers.`,
+    },
+  },
 }

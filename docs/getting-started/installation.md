@@ -59,6 +59,7 @@ All optional, under `nuxtUiFormkit` in `nuxt.config.ts`:
 ```typescript [nuxt.config.ts]
 export default defineNuxtConfig({
   nuxtUiFormkit: {
+    localeSync: true, // validation messages follow Nuxt UI's locale (see Localization)
     autoRegister: true, // register the nuxtUI inputs and outputs with FormKit (see below)
     multiStep: false, // also register createMultiStepPlugin() for nuxtUIMultiStep / nuxtUIStep
     formPrefix: true, // also register every type under the `form` prefix (formInput, formSelect, ...)
@@ -152,6 +153,36 @@ export default config
 
 Or register individual definitions from `@sfxcode/nuxt-ui-formkit/definitions` and plugins from `@sfxcode/nuxt-ui-formkit/plugins` yourself.
 :::
+
+## Localization
+
+FormKit's validation messages follow Nuxt UI's locale: set `locale` on `UApp` (or switch it at runtime) and the messages change language with the rest of the UI.
+
+```vue [app.vue]
+<script setup lang="ts">
+import { de } from '@nuxt/ui/locale'
+const locale = ref(de)
+</script>
+
+<template>
+  <UApp :locale="locale">
+    <NuxtPage />
+  </UApp>
+</template>
+```
+
+```typescript [formkit.config.ts]
+import { de, en, fr } from '@formkit/i18n'
+
+// Register the languages your app switches between. Do not set `locale` here: it pins FormKit to that language.
+export default { locales: { en, de, fr } }
+```
+
+- **How a locale is picked:** the Nuxt UI locale code is matched against the keys of FormKit's `locales`: exact (`de`), then ignoring case and separators (`pt-BR` finds `ptBR` or `pt_br`), then the base language (`de-AT` finds `de`). If nothing matches, FormKit keeps its current locale and, in development, a console warning says which locale to register.
+- **Your own `locale` wins.** If `formkit.config.ts` sets `locale`, FormKit stays on it and the sync does nothing (a development warning tells you when Nuxt UI's locale differs). `en` is always registered; `locale: 'en'` pins English.
+- **Opt out** with `nuxtUiFormkit: { localeSync: false }`. The sync needs `autoRegister`, and it runs from the wrapped inputs, so it applies once a `nuxtUI` input is on the page.
+- **The rule messages of this module** (`maxFileSize`, `minFileSize`, `maxFiles`) exist in English, German and French. For another language add them to `messages` in `formkit.config.ts`, per locale, like FormKit's own.
+- **Not covered:** the English-only labels of the components (Save, Cancel, Add Item, ...) are props; see [Known Limitations](/getting-started/known-limitations#localization).
 
 ## Verify Installation
 

@@ -66,5 +66,5 @@ describe('diagnostics for schemas', () => {
 })
 
 it('hands the module option to the runtime through the public runtime config', () => {
-  expect(useRuntimeConfig().public.nuxtUiFormkit).toEqual({ diagnostics: true })
+  expect(useRuntimeConfig().public.nuxtUiFormkit).toMatchObject({ diagnostics: true })
 })

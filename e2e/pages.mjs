@@ -26,6 +26,40 @@ const KNOWN_SSR_GAPS = [
  */
 const explicitPages = [
   {
+    // Plan 23 phase 7: the header switcher sets Nuxt UI's locale and FormKit's validation messages follow.
+    path: '/form/locale-validation',
+    async checks(page) {
+      const messages = () => messagesOf(page.locator('#locale-validation'))
+      const switchTo = code => page.locator(`[data-locale="${code}"]`).click()
+
+      await poll(messages, (texts) => {
+        const all = texts.join(' | ')
+        assert.ok(/required/i.test(all), `English required message, got: ${all}`)
+        assert.ok(/valid email/i.test(all), `English email message, got: ${all}`)
+        assert.ok(/at most 0 files/i.test(all), `English maxFiles message, got: ${all}`)
+      })
+
+      await switchTo('de')
+      await poll(messages, (texts) => {
+        const all = texts.join(' | ')
+        assert.ok(/erforderlich/i.test(all), `German required message, got: ${all}`)
+        assert.ok(/Dateien/.test(all), `German maxFiles message, got: ${all}`)
+        assert.ok(!/is required|at most/i.test(all), `no English left, got: ${all}`)
+      })
+
+      await switchTo('fr')
+      await poll(messages, (texts) => {
+        const all = texts.join(' | ')
+        assert.ok(/requis/i.test(all), `French required message, got: ${all}`)
+        assert.ok(/fichiers/.test(all), `French maxFiles message, got: ${all}`)
+        assert.ok(!/is required|erforderlich|at most/i.test(all), `no other language left, got: ${all}`)
+      })
+
+      await switchTo('en')
+      await poll(messages, texts => assert.ok(/is required/i.test(texts.join(' | ')), 'back to English'))
+    },
+  },
+  {
     path: '/form/auto-form',
     async checks(page) {
       const data = section(page, 'Inferred from Data')

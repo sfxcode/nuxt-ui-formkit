@@ -63,4 +63,6 @@ FormKit reveals validation messages on `blur` by default, and Nuxt UI components
 
 ## Localization
 
+Validation messages follow Nuxt UI's locale (see [Localization](/getting-started/installation#localization) for how, and for the limits: the locale must be registered in your FormKit config, a `locale` set there yourself wins, and it needs `autoRegister`).
+
 Built-in labels are English-only unless noted: "Save"/"Cancel"/"Reset" on `FUDataEdit` and the overlays, "Keep editing"/"Discard" in the `confirmDiscard` prompt, "Yes"/"No" on `FUOutputBoolean`, and "Add Item" on the repeater. Multi-step's Previous/Next resolve through FormKit's `$ui.prev`/`$ui.next` i18n keys. Most of these can be overridden through props.

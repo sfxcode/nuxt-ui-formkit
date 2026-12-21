@@ -31,6 +31,13 @@ export interface ModuleOptions {
    */
   autoRegister?: boolean
   /**
+   * Make FormKit's locale follow Nuxt UI's (the `locale` of `UApp`), so validation messages change language with
+   * the rest of the UI. The matching locale must be registered in your FormKit config (`locales`); a `locale` set
+   * there yourself wins. Needs `autoRegister`.
+   * @default true
+   */
+  localeSync?: boolean
+  /**
    * Register `createMultiStepPlugin()` so `nuxtUIMultiStep`/`nuxtUIStep` work. Only with `autoRegister`.
    * @default false
    */
@@ -73,6 +80,7 @@ export default defineNuxtModule<ModuleOptions>({
     tailwindSource: true,
     diagnostics: true,
     autoRegister: true,
+    localeSync: true,
     multiStep: false,
     formPrefix: true,
   },
@@ -109,7 +117,7 @@ export default defineNuxtModule<ModuleOptions>({
     }
 
     // Read by the runtime plugin; the public config is the one place a module option reaches the client.
-    _nuxt.options.runtimeConfig.public.nuxtUiFormkit = { ...(_nuxt.options.runtimeConfig.public.nuxtUiFormkit as Record<string, unknown> | undefined), diagnostics: options.diagnostics ?? true }
+    _nuxt.options.runtimeConfig.public.nuxtUiFormkit = { ...(_nuxt.options.runtimeConfig.public.nuxtUiFormkit as Record<string, unknown> | undefined), diagnostics: options.diagnostics ?? true, localeSync: !!(options.autoRegister && options.localeSync) }
 
     // Do not add the extension since the `.ts` will be transpiled to `.mjs` after `npm run prepack`
     addPlugin(resolver.resolve('./runtime/plugin'))

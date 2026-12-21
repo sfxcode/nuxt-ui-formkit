@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { createNuxtUiFormkitConfig } from '../../src/runtime/formkit/createNuxtUiFormkitConfig'
 
 describe('createNuxtUiFormkitConfig file rules', () => {
-  it('registers the file rules and their en and de messages', () => {
+  it('registers the file rules and their en, de and fr messages', () => {
     const config = createNuxtUiFormkitConfig()
     expect(Object.keys(config.rules!)).toEqual(['maxFileSize', 'minFileSize', 'maxFiles'])
-    expect(Object.keys(config.messages!)).toEqual(['en', 'de'])
+    expect(Object.keys(config.messages!)).toEqual(['en', 'de', 'fr'])
   })
 
   it('merges your own rules and messages instead of replacing ours', () => {

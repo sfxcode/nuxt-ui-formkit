@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { NavigationMenuItem } from '@nuxt/ui'
+import { de as nuxtUiDe, en as nuxtUiEn, fr as nuxtUiFr } from '@nuxt/ui/locale'
 
 const items = ref<NavigationMenuItem[]>([
   {
@@ -355,10 +356,20 @@ const items = ref<NavigationMenuItem[]>([
     to: '/playground',
   },
 ])
+
+// The locale switcher drives Nuxt UI's locale only. FormKit's validation messages follow it through
+// `localeSync`, which is what /form/locale-validation shows. `?locale=de` picks the initial one.
+const route = useRoute()
+const localeCode = useState<'en' | 'de' | 'fr'>('playground-locale', () => {
+  const wanted = String(route.query.locale ?? 'en')
+  return (['en', 'de', 'fr'] as const).find(code => code === wanted) ?? 'en'
+})
+const uiLocales = { en: nuxtUiEn, de: nuxtUiDe, fr: nuxtUiFr }
+const uiLocale = computed(() => uiLocales[localeCode.value])
 </script>
 
 <template>
-  <UApp>
+  <UApp :locale="uiLocale">
     <UHeader>
       <template #left>
         <NuxtLink to="/">
@@ -372,6 +383,22 @@ const items = ref<NavigationMenuItem[]>([
       />
 
       <template #right>
+        <div
+          class="flex gap-1"
+          role="group"
+          aria-label="Locale"
+        >
+          <UButton
+            v-for="code in (['en', 'de', 'fr'] as const)"
+            :key="code"
+            :data-locale="code"
+            :label="code.toUpperCase()"
+            size="xs"
+            color="neutral"
+            :variant="localeCode === code ? 'solid' : 'ghost'"
+            @click="localeCode = code"
+          />
+        </div>
         <UColorModeButton />
 
         <UButton

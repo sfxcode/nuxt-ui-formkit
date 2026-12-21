@@ -942,7 +942,7 @@ const schema = [
 
 Validation rules (registered by `createNuxtUiFormkitConfig()`): `maxFileSize:5MB`, `minFileSize:10kb`, `maxFiles:3`. Sizes take bytes or a `b|kb|mb|gb` suffix.
 
-An invalid limit (`maxFileSize:5M`, `maxFileSize:1,5MB`, `maxFiles:abc`) does not disable the rule: it rejects every file and logs one warning naming the rule. Messages exist in English and German. To add your own rules or messages without losing these, pass them to the helper, which merges them per locale:
+An invalid limit (`maxFileSize:5M`, `maxFileSize:1,5MB`, `maxFiles:abc`) does not disable the rule: it rejects every file and logs one warning naming the rule. Messages exist in English, German and French. To add your own rules or messages without losing these, pass them to the helper, which merges them per locale:
 
 ```typescript
 createNuxtUiFormkitConfig({
