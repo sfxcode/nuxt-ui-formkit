@@ -24,7 +24,10 @@ export const hydrationTimeZoneKey: InjectionKey<Ref<string>> = Symbol('nuxt-ui-f
  * An explicit zone always wins and never changes.
  */
 export function useHydrationSafeTimeZone(explicitTimeZone: () => string | undefined) {
-  const zone = inject(hydrationTimeZoneKey, null) ?? ref(getLocalTimeZone())
+  // Per instance: the injected ref is shared, and switching it would move fields that hydrate
+  // later (Suspense, lazy hydration) to the browser zone while they still hydrate.
+  const injected = inject(hydrationTimeZoneKey, null)
+  const zone = ref(injected?.value ?? getLocalTimeZone())
   onMounted(() => {
     zone.value = getLocalTimeZone()
   })

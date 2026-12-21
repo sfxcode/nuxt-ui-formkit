@@ -40,7 +40,9 @@ beforeEach(async () => {
 })
 
 afterEach(() => {
-  vi.runAllTimers()
+  // Discard, don't run: running pending timers can chase a self-rescheduling timer into vitest's
+  // "10000 timers" abort, and the plugin module is reloaded for every test anyway.
+  vi.clearAllTimers()
   vi.useRealTimers()
   document.body.innerHTML = ''
 })
@@ -76,5 +78,41 @@ describe('createAutoAnimatePlugin rendered element lookup', () => {
     expect(disconnect).toHaveBeenCalled()
     expect(autoAnimate).not.toHaveBeenCalled()
     disconnect.mockRestore()
+  })
+})
+
+describe('createAutoAnimatePlugin options per plugin instance', () => {
+  function markedNode(id: string, options: Record<string, unknown>) {
+    const node = createNode({
+      type: 'input',
+      props: { type: 'nuxtUIRepeater', id, definition: nuxtUIRepeaterDefinition },
+      plugins: [createAutoAnimatePlugin(options, { nuxtUIRepeater: ['input'] })],
+    })
+    ;(node.props.definition!.schema as FormKitExtendableSchemaRoot)({})
+    return node
+  }
+
+  it('keeps the options of an element when another plugin instance is created later', async () => {
+    markedNode('first', { duration: 111 })
+    const el = document.createElement('div')
+    el.setAttribute('data-auto-animate', 'first-default')
+    document.body.appendChild(el)
+    markedNode('second', { duration: 222 })
+
+    await vi.advanceTimersByTimeAsync(400)
+
+    expect(vi.mocked(autoAnimate).mock.calls[0]![1]).toEqual({ duration: 111 })
+  })
+
+  it('drops the options of a node when it is destroyed', async () => {
+    const node = markedNode('gone', { duration: 333 })
+    node.destroy()
+    const el = document.createElement('div')
+    el.setAttribute('data-auto-animate', 'gone-default')
+    document.body.appendChild(el)
+
+    await vi.advanceTimersByTimeAsync(400)
+
+    expect(vi.mocked(autoAnimate).mock.calls[0]![1]).toEqual({})
   })
 })

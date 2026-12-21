@@ -1,10 +1,10 @@
 import { CalendarDate, getLocalTimeZone } from '@internationalized/date'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, provide, ref } from 'vue'
 import { useState } from '#app'
 import { nuxtUICalendarDefinition, nuxtUIInputDateDefinition } from '../../src/runtime/formkit/definitions/input'
-import { useHydrationSafeTimeZone } from '../../src/runtime/utils/useHydrationSafeTimeZone'
+import { hydrationTimeZoneKey, useHydrationSafeTimeZone } from '../../src/runtime/utils/useHydrationSafeTimeZone'
 import { mountFormKit } from '../support/mountFormKit'
 
 // The time zone date values are converted in must be the same for the server render and the
@@ -28,6 +28,19 @@ const SERVER_ZONE = partsIn(LOCAL)[1] === '13' ? 'Etc/GMT+12' : 'Pacific/Kiritim
 
 const serverState = () => useState<string>(STATE_KEY)
 
+// Provides the server's zone directly to the probe. Going through `serverState()` alone is
+// racy in the shared (`isolate: false`) Nuxt environment: the app a mounted component injects
+// from is not always the one `useState` resolves in the test, so the probe could see the local zone.
+function inServerZone(zone: string, Probe: ReturnType<typeof defineComponent>) {
+  const serverZone = ref(zone)
+  return defineComponent({
+    setup() {
+      provide(hydrationTimeZoneKey, serverZone)
+      return () => h(Probe)
+    },
+  })
+}
+
 afterEach(() => {
   serverState().value = LOCAL
 })
@@ -44,7 +57,7 @@ describe('useHydrationSafeTimeZone', () => {
       },
     })
 
-    const wrapper = await mountSuspended(Probe)
+    const wrapper = await mountSuspended(inServerZone(SERVER_ZONE, Probe))
 
     expect(seen).toEqual([SERVER_ZONE])
     await vi.waitFor(() => expect(wrapper.text()).toBe(LOCAL))
@@ -81,6 +94,26 @@ describe('useHydrationSafeTimeZone', () => {
     await mountSuspended(Probe)
 
     expect(seen).toEqual([LOCAL])
+  })
+})
+
+describe('useHydrationSafeTimeZone isolation', () => {
+  it('does not move a later-mounting instance to the browser zone when another one mounted first', async () => {
+    serverState().value = SERVER_ZONE
+    const seen: string[] = []
+    const Probe = defineComponent({
+      setup() {
+        const zone = useHydrationSafeTimeZone(() => undefined)
+        seen.push(zone.value)
+        return () => h('i', zone.value)
+      },
+    })
+
+    const Page = inServerZone(SERVER_ZONE, Probe)
+    await mountSuspended(Page)
+    await mountSuspended(Page)
+
+    expect(seen).toEqual([SERVER_ZONE, SERVER_ZONE])
   })
 })
 
