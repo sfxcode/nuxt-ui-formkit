@@ -52,6 +52,9 @@ export function schemaGroupPaths(schema: FormKitSchemaDefinition | null | undefi
       return
     }
     walk(node.children, prefix)
+    // `{ if, then, else }` branches are schema nodes, a node, an array or a string.
+    walk(node.then, prefix)
+    walk(node.else, prefix)
   }
   walk(schema, [])
   return paths

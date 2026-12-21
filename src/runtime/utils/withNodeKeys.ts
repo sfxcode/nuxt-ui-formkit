@@ -24,7 +24,15 @@ function keyed(value: unknown): unknown {
     if (node[nested] !== undefined)
       node[nested] = keyed(node[nested])
   }
-  if (typeof node.$formkit === 'string' && node.key === undefined && (node.name !== undefined || node.id !== undefined))
+  if (typeof node.$formkit === 'string' && node.key === undefined && (node.name !== undefined || node.id !== undefined) && !isDynamic(node))
     node.key = `${node.$formkit}:${String(node.name ?? '')}:${String(node.id ?? '')}`
   return node
+}
+
+// A `for` node renders once per item, and a name or id starting with `$` is an expression FormKit
+// evaluates per render. A literal key built from either is the same for every iteration, so Vue
+// would see duplicate keys; leave these unkeyed and let FormKit/Vue key them by index.
+function isDynamic(node: Record<string, unknown>): boolean {
+  return node.for !== undefined
+    || [node.name, node.id].some(part => typeof part === 'string' && part.startsWith('$'))
 }

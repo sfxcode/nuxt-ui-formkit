@@ -19,6 +19,15 @@ describe('schemaGroupPaths', () => {
   it('finds nested groups through layout elements but not inside repeater rows', () => {
     expect(schemaGroupPaths(schema)).toEqual([['address'], ['address', 'geo']])
   })
+
+  it('finds groups inside the then and else branches of a conditional', () => {
+    const conditional = [
+      { if: '$x', then: { $formkit: 'group', name: 'a', children: [] }, else: [{ $formkit: 'group', name: 'b', children: [] }] },
+      { if: '$y', then: [{ $el: 'div', children: [{ $formkit: 'group', name: 'c', children: [] }] }], else: 'text' },
+    ]
+    expect(schemaGroupPaths(conditional)).toEqual([['a'], ['b'], ['c']])
+    expect(nullGroupsToObjects({ a: null, b: null, c: null }, conditional).value).toEqual({ a: {}, b: {}, c: {} })
+  })
 })
 
 describe('nullGroupsToObjects', () => {

@@ -39,6 +39,16 @@ describe('withNodeKeys', () => {
     expect(result[2]!.key).toBe('mine')
   })
 
+  it('does not key for-iterations or nodes named by an expression', () => {
+    const result = withNodeKeys([
+      { $formkit: 'nuxtUIInput', for: ['item', '$items'], name: '$item' },
+      { $formkit: 'nuxtUIInput', for: ['item', '$items'], name: 'fixed' },
+      { $formkit: 'nuxtUIInput', name: 'a', id: '$item.id' },
+    ]) as Array<Record<string, unknown>>
+    for (const node of result)
+      expect(node).not.toHaveProperty('key')
+  })
+
   it('does not modify the schema it is given', () => {
     const schema = [{ $formkit: 'nuxtUIInput', name: 'a' }]
     withNodeKeys(schema)
