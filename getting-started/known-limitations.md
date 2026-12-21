@@ -3,13 +3,24 @@
 
 Most of these fail **silently** - no error, no warning, just a missing label or a validation message that never appears - so they're worth reading once.
 
+In development the module warns (once each, prefixed `[nuxt-ui-formkit]`) about the ones it can detect:
+
+- a plain attribute that looks like a mistyped prop (`placeholdr` -> "did you mean `placeholder`?"; props FormKit routes by name, such as `*Icon` and `*Class`, are not checked),
+- `required` on `nuxtUICheckbox`/`nuxtUISwitch` (use `accepted`),
+- a native `Date` or string given to `nuxtUIInputDate`/`nuxtUICalendar` without `valueType`,
+- a `$cmp` in a schema shown by `FUDataEdit`/`FUDataView` (or built with `useFormKitSchema().addComponent`) that is not registered globally,
+- a `nuxtUIMultiStep` without its plugin,
+- a nuxtUI input running without the asterisk plugin (typically `plugins` overridden after spreading the helper).
+
+They never run in a production build. Silence them with `nuxtUiFormkit: { diagnostics: false }`.
+
 ## Setup
 
-- **Inputs are not auto-registered.** The module only adds a plugin, the composables, and `FUDataView`/`FUDataEdit`/`FUDataDebug`/`FUAutoForm`. The `nuxtUI*` input and output types exist only once your `formkit.config.ts` registers them via [`createNuxtUiFormkitConfig()`](/getting-started/installation#formkit-configuration), and that file is only picked up if `@formkit/nuxt` is in your `modules`.
-- **Multi-step needs its plugin.** `nuxtUIMultiStep`/`nuxtUIStep` do nothing unless you call `createNuxtUiFormkitConfig({ multiStep: true })` (or register `createMultiStepPlugin()` yourself). In development a `nuxtUIMultiStep` without the plugin logs a console warning saying so. See [Multi-Step](/components/multi-step).
-- **Don't override `plugins` after spreading the helper.** `defaultConfig({ ...createNuxtUiFormkitConfig(), plugins: [x] })` replaces the whole array and silently drops the asterisk plugin (required fields lose their `*`). Pass yours as `createNuxtUiFormkitConfig({ plugins: [x] })`, which appends them.
-- **Schemas can only use globally registered Nuxt UI components.** The module registers `UButton`, `UIcon`, `UTabs`, `UUser` and `UTooltip`. Any other `$cmp: 'UXxx'` in a schema renders as an unstyled custom element.
-- **Server rendering has a few things that only appear after hydration.** The editor is built in the browser (the content below it moves down by about 73px when it mounts), a multi-step's tab strip appears after hydration, and a date field without an explicit `timeZone` shows the server's day until the page mounts. None of this is a hydration mismatch. See [Server-Side Rendering](/getting-started/ssr).
+- **Inputs are registered by the module (`autoRegister`).** A `formkit.config.ts` is optional and is merged over the module's config. With `autoRegister: false` they exist only once your config registers them via [`createNuxtUiFormkitConfig()`](/getting-started/installation#formkit-configuration), and that file is only picked up if `@formkit/nuxt` is loaded. Set the option under `nuxtUiFormkit` in `nuxt.config.ts` (an inline module option works for your own config too, but not for an inline `configFile` of `@formkit/nuxt`). Adding or removing `formkit.config.ts` needs a dev-server restart.
+- **Multi-step needs its plugin.** `nuxtUIMultiStep`/`nuxtUIStep` do nothing unless the plugin is registered: set `nuxtUiFormkit: { multiStep: true }` (or, with `autoRegister: false`, `createNuxtUiFormkitConfig({ multiStep: true })` or your own `createMultiStepPlugin()`). In development a `nuxtUIMultiStep` without the plugin logs a console warning saying so. See [Multi-Step](/components/multi-step).
+- **Don't override `plugins` after spreading the helper** (only with `autoRegister: false`). `defaultConfig({ ...createNuxtUiFormkitConfig(), plugins: [x] })` replaces the whole array and silently drops the asterisk plugin (required fields lose their `*`). Pass yours as `createNuxtUiFormkitConfig({ plugins: [x] })`, which appends them. With `autoRegister` on, the module's plugins are always kept.
+- **Schemas can only use globally registered Nuxt UI components.** The module registers `UButton`, `UIcon`, `UTabs`, `UStepper`, `UUser` and `UTooltip`. Any other `$cmp: 'UXxx'` in a schema renders as an unstyled custom element.
+- **Server rendering has a few things that only appear after hydration.** The editor is built in the browser (the content below it moves down by about 73px when it mounts), a multi-step's tab strip (or stepper) appears after hydration, and a date field without an explicit `timeZone` shows the server's day until the page mounts. None of this is a hydration mismatch. See [Server-Side Rendering](/getting-started/ssr).
 
 ## Validation timing
 
@@ -31,7 +42,7 @@ FormKit reveals validation messages on `blur` by default, and Nuxt UI components
 
 - **`node.at('items.0.email')` can't reach into `nuxtUIRepeater`.** The repeater's outer and inner nodes share a name, so FormKit's address lookup fails silently. The Standard Schema bridge works around this; your own code addressing repeater rows has to as well.
 - **Inside repeater rows, read sibling values with `$node.value.<field>`.** `$get(name)` resolves by `id`, not by `name`.
-- **`reset()` empties a repeater's rows.** After a form reset (the Reset button of `FUDataEdit`, `useFormKitForm().reset()`) the rows are there but their fields are empty; other fields reset correctly.
+- **FormKit's own `reset(id)` empties a repeater's rows.** Called directly from `@formkit/core` it leaves the rows but clears their fields (fields in a row have no initial value of their own); other fields reset correctly. The Reset button of `FUDataEdit` and `useFormKitForm().reset()` restore rows and values, so use those.
 - **The schema expression language has no unary `!`.** `if: '!$value'` is silently ignored; compare explicitly instead.
 
 ## Inputs
@@ -48,8 +59,6 @@ FormKit reveals validation messages on `blur` by default, and Nuxt UI components
 
 ## Localization
 
-Built-in labels are English-only unless noted: "Save"/"Cancel"/"Reset" on `FUDataEdit` and the overlays, "Keep editing"/"Discard" in the `confirmDiscard` prompt, "Yes"/"No" on `FUOutputBoolean`, and "Add Item" on the repeater. Multi-step's Previous/Next resolve through FormKit's `$ui.prev`/`$ui.next` i18n keys. Most of these can be overridden through props.
+Validation messages follow Nuxt UI's locale (see [Localization](/getting-started/installation#localization) for how, and for the limits: the language must be listed in `nuxtUiFormkit.locales`, a `locale` set there yourself wins, and it needs `autoRegister`).
 
-## Not implemented
-
-`UStepper` as a multi-step display mode (tabs only), `FUOutputAvatar`, and `FUOutputProgressGroup`.
+The strings the module renders itself (Save/Cancel/Reset, the discard prompt, Yes/No, the repeater's Add Item and button labels, the upload error) come in English, German and French and follow Nuxt UI's locale. Props still win (`submitLabel`, `insertButtonLabel`, `removeLabel`, ...). Add a language or change a string with `extendFormkitLocale` from `@sfxcode/nuxt-ui-formkit/utils`: `<UApp :locale="extendFormkitLocale(es, { save: 'Guardar' })">` (Nuxt UI's own `extendLocale` cannot take the keys, its message type is closed). The keys are in `src/runtime/locale/messages.ts`. The form builder's editor schema (`useFormKitEditorSchema`) is translated too, when it is created: a locale switch after that applies the next time you call it. Its `e.g. ...` hints stay English. Multi-step's Previous/Next resolve through FormKit's `$ui.prev`/`$ui.next` i18n keys, so they follow FormKit's locale.

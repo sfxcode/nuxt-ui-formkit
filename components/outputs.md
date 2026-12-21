@@ -13,6 +13,8 @@ Output components render data in read-only mode with beautiful formatting. Perfe
 
 ### nuxtUIOutputEditor
 
+**Accepted props:** `contentType`, `markdownOptions`, `markdownPlugins`, `markdownComponents`, `sanitizeOptions`, `jsonIndent`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Read-only counterpart of `nuxtUIEditor`. Renders the editor's stored value by `contentType`:
 
 - `markdown` (default): rendered with [Comark](https://comark.dev) (`@comark/vue`)
@@ -28,6 +30,8 @@ const schema = [
 For markdown, `markdownOptions`, `markdownPlugins` and `markdownComponents` are passed to Comark.
 
 ### nuxtUIOutputText
+
+**Accepted props:** `convertValue`, `size`, `color`, `variant`, `icon`, `iconTooltip`, `leadingIcon`, `leadingIconTooltip`, `trailingIcon`, `trailingIconTooltip`, `leading`, `trailing`, `onIconClicked`, `onLeadingIconClicked`, `onTrailingIconClicked`, `outputType`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Display text with style customization and icons.
 
@@ -129,6 +133,8 @@ const schema = [
 
 ### nuxtUIOutputLink
 
+**Accepted props:** `size`, `color`, `variant`, `icon`, `iconTooltip`, `leadingIcon`, `leadingIconTooltip`, `trailingIcon`, `trailingIconTooltip`, `leading`, `trailing`, `target`, `rel`, `underline`, `onIconClicked`, `onLeadingIconClicked`, `onTrailingIconClicked`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Display URLs with automatic link generation.
 
 **Schema Example:**
@@ -160,6 +166,8 @@ const schema = [
 ## Formatted Outputs
 
 ### nuxtUIOutputNumber
+
+**Accepted props:** `size`, `color`, `variant`, `icon`, `iconTooltip`, `leadingIcon`, `leadingIconTooltip`, `trailingIcon`, `trailingIconTooltip`, `leading`, `trailing`, `locale`, `formatOptions`, `onIconClicked`, `onLeadingIconClicked`, `onTrailingIconClicked`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Display numbers with advanced formatting (currency, percentage, decimal).
 
@@ -280,6 +288,8 @@ const metricsSchema = [
 
 ### nuxtUIOutputProgress
 
+**Accepted props:** `size`, `color`, `variant`, `icon`, `iconTooltip`, `leadingIcon`, `leadingIconTooltip`, `trailingIcon`, `trailingIconTooltip`, `leading`, `trailing`, `onIconClicked`, `onLeadingIconClicked`, `onTrailingIconClicked`, `max`, `status`, `orientation`, `animation`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Display a numeric value as a progress bar.
 
 **Schema Example:**
@@ -312,6 +322,8 @@ const schema = [
 
 ### nuxtUIOutputProgressGroup
 
+**Accepted props:** `max`, `status`, `color`, `size`, `orientation`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Display several values as one segmented bar (Nuxt UI's `ProgressGroup`), e.g. a storage or budget breakdown.
 
 **Schema Example:**
@@ -341,6 +353,8 @@ const data = {
 - `orientation: 'vertical'` stacks the bar; `ui.progressGroup` is forwarded to `UProgressGroup`.
 
 ### nuxtUIOutputRating
+
+**Accepted props:** `size`, `color`, `variant`, `icon`, `iconTooltip`, `leadingIcon`, `leadingIconTooltip`, `trailingIcon`, `trailingIconTooltip`, `leading`, `trailing`, `onIconClicked`, `onLeadingIconClicked`, `onTrailingIconClicked`, `length`, `emptyIcon`, `orientation`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Display a numeric rating as a read-only row of stars.
 
@@ -373,6 +387,8 @@ const schema = [
 
 ### nuxtUIOutputDate
 
+**Accepted props:** `size`, `color`, `variant`, `icon`, `iconTooltip`, `leadingIcon`, `leadingIconTooltip`, `trailingIcon`, `trailingIconTooltip`, `leading`, `trailing`, `dateStyle`, `timeStyle`, `locale`, `relative`, `onIconClicked`, `onLeadingIconClicked`, `onTrailingIconClicked`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Display dates and times with customizable formatting.
 
 **Schema Example:**
@@ -383,13 +399,14 @@ const schema = [
     $formkit: 'nuxtUIOutputDate',
     name: 'createdAt',
     label: 'Created',
-    format: 'PPP' // October 14, 2023
+    dateStyle: 'long' // October 14, 2023
   },
   {
     $formkit: 'nuxtUIOutputDate',
     name: 'updatedAt',
     label: 'Last Updated',
-    format: 'Pp', // Oct 14, 2023, 3:30 PM
+    dateStyle: 'medium',
+    timeStyle: 'short', // Oct 14, 2023, 3:30 PM
   },
   {
     $formkit: 'nuxtUIOutputDate',
@@ -400,14 +417,15 @@ const schema = [
 ]
 ```
 
-**Format Options:**
-- `PP` - Oct 14, 2023
-- `PPP` - October 14, 2023
-- `PPPP` - Saturday, October 14, 2023
-- `Pp` - Oct 14, 2023, 3:30 PM
-- `relative: true` - Relative time (e.g., "2 hours ago")
+**Format options** (rendered with `NuxtTime`, so they are `Intl.DateTimeFormat` options):
+- `dateStyle` - `'full'`, `'long'`, `'medium'` (default) or `'short'`
+- `timeStyle` - `'full'`, `'long'`, `'medium'` or `'short'`; omit it to show the date only
+- `locale` - a BCP 47 tag such as `'de-DE'`
+- `relative: true` - relative time (e.g., "2 hours ago")
 
 ### nuxtUIOutputBoolean
+
+**Accepted props:** `size`, `color`, `variant`, `icon`, `iconTooltip`, `leadingIcon`, `leadingIconTooltip`, `trailingIcon`, `trailingIconTooltip`, `leading`, `trailing`, `trueValue`, `falseValue`, `trueIcon`, `trueIconTooltip`, `falseIcon`, `falseIconTooltip`, `onIconClicked`, `onLeadingIconClicked`, `onTrailingIconClicked`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Display boolean values with custom text and icons.
 
@@ -423,8 +441,7 @@ const schema = [
     falseValue: 'Inactive',
     trueIcon: 'i-lucide-check-circle',
     falseIcon: 'i-lucide-x-circle',
-    trueColor: 'green',
-    falseColor: 'red'
+    color: 'success'
   },
   {
     $formkit: 'nuxtUIOutputBoolean',
@@ -441,6 +458,8 @@ const schema = [
 ## Collection Outputs
 
 ### nuxtUIOutputList
+
+**Accepted props:** `convertValue`, `size`, `color`, `variant`, `icon`, `iconTooltip`, `leadingIcon`, `leadingIconTooltip`, `trailingIcon`, `trailingIconTooltip`, `leading`, `trailing`, `listType`, `separator`, `itemClass`, `onIconClicked`, `onLeadingIconClicked`, `onTrailingIconClicked`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Display arrays/lists with various styles.
 
@@ -546,6 +565,8 @@ const schema = [
 
 ### nuxtUIOutputBadge
 
+**Accepted props:** `size`, `color`, `variant`, `icon`, `iconTooltip`, `leadingIcon`, `leadingIconTooltip`, `trailingIcon`, `trailingIconTooltip`, `leading`, `trailing`, `onIconClicked`, `onLeadingIconClicked`, `onTrailingIconClicked`, `badgeIcon`, `square`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Display a single value as a status badge.
 
 ::: tip
@@ -581,6 +602,8 @@ const schema = [
 ## Profile Outputs
 
 ### nuxtUIOutputUser
+
+**Accepted props:** `size`, `color`, `variant`, `icon`, `iconTooltip`, `leadingIcon`, `leadingIconTooltip`, `trailingIcon`, `trailingIconTooltip`, `leading`, `trailing`, `onIconClicked`, `onLeadingIconClicked`, `onTrailingIconClicked`, `orientation`, `chip`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Display a name, description, and avatar together as a profile-style entry.
 
@@ -626,6 +649,8 @@ const data = {
 - `orientation: 'vertical'` stacks the avatar above the name/description instead of side-by-side.
 
 ### nuxtUIOutputAvatar
+
+**Accepted props:** `icon`, `alt`, `size`, `chip`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Display an image with a text or icon fallback (Nuxt UI's `Avatar`).
 
@@ -768,7 +793,7 @@ const profileSchema = [
     $formkit: 'nuxtUIOutputDate',
     name: 'joinDate',
     label: 'Join Date',
-    format: 'PPP'
+    dateStyle: 'long'
   },
   {
     $formkit: 'nuxtUIOutputDate',
@@ -791,8 +816,7 @@ const profileSchema = [
     falseValue: 'Inactive',
     trueIcon: 'i-lucide-check-circle',
     falseIcon: 'i-lucide-x-circle',
-    trueColor: 'green',
-    falseColor: 'red'
+    color: 'success'
   },
   {
     $formkit: 'nuxtUIOutputBoolean',
@@ -841,8 +865,8 @@ All output components support:
 - `name` (required) - Field name in data object
 - `label` - Display label
 - `help` - Help text below value
-- `color` - Component color
-- `size` - Component size
+- `color` - Component color (not on `nuxtUIOutputAvatar`, `nuxtUIOutputEditor`)
+- `size` - Component size (not on `nuxtUIOutputEditor`)
 
 ### Icon Tooltips
 

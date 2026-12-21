@@ -11,12 +11,17 @@
 - [Styling](https://sfxcode.github.io/nuxt-ui-formkit/getting-started/styling.md)
 - [Generating Forms with AI](https://sfxcode.github.io/nuxt-ui-formkit/getting-started/ai-forms.md)
 - [Known Limitations](https://sfxcode.github.io/nuxt-ui-formkit/getting-started/known-limitations.md): Behaviors and gaps worth knowing before building on Nuxt UI FormKit - silent no-ops, validation timing, and what isn't supported.
+- [Migrating to 2.0](https://sfxcode.github.io/nuxt-ui-formkit/getting-started/migration-2.0.md): What changes from 1.x to 2.0, with before and after for each breaking change and how to opt out.
+- [Custom Inputs and Plugins](https://sfxcode.github.io/nuxt-ui-formkit/getting-started/customizing.md): How to add your own FormKit input definitions and plugins, register them from nuxt.config.ts, and where each kind of configuration lives.
+- [Troubleshooting](https://sfxcode.github.io/nuxt-ui-formkit/getting-started/troubleshooting.md): The common ways a Nuxt UI FormKit setup fails quietly, and what to check.
+- [Testing](https://sfxcode.github.io/nuxt-ui-formkit/getting-started/testing.md): How to test components that use Nuxt UI FormKit inputs with Vitest and Nuxt's test utilities.
 
 ## Components
 
 - [Input Components](https://sfxcode.github.io/nuxt-ui-formkit/components/inputs.md)
 - [Output Components](https://sfxcode.github.io/nuxt-ui-formkit/components/outputs.md): Display-only components for rendering read-only data with custom formatting - fully integrated with schemas.
 - [Repeater](https://sfxcode.github.io/nuxt-ui-formkit/components/repeater.md): Create dynamic repeatable form sections with add, remove, clone, and drag-and-drop reordering functionality.
+- [Repeater: Drag Configuration](https://sfxcode.github.io/nuxt-ui-formkit/components/repeater-drag-configuration.md)
 - [Multi-Step](https://sfxcode.github.io/nuxt-ui-formkit/components/multi-step.md): Wizard-style multi-step forms with tab navigation and per-step validation gating, built on @formkit/addons.
 - [FUDataView](https://sfxcode.github.io/nuxt-ui-formkit/components/data-view.md): Display form data in read-only view mode with schema-based rendering.
 - [FUDataEdit](https://sfxcode.github.io/nuxt-ui-formkit/components/data-edit.md): Editable form component with schema-based rendering, submit/reset handling, and full validation support.
@@ -27,6 +32,7 @@
 
 ## API Reference
 
+- [Public API](https://sfxcode.github.io/nuxt-ui-formkit/api/public-api.md): What Nuxt UI FormKit guarantees under semantic versioning, and what is an implementation detail.
 - [Utilities](https://sfxcode.github.io/nuxt-ui-formkit/api/utilities.md): Composables and utility functions for building forms with Nuxt UI FormKit.
 
 ## Examples

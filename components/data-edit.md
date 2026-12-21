@@ -172,7 +172,7 @@ const schema = [
 
 ### submitLabel
 - **Type:** `String`
-- **Default:** `'Save'`
+- **Default:** the localized "Save" (Nuxt UI locale; English, German, French)
 - **Description:** Label text for the submit button.
 
 ```vue
@@ -208,7 +208,7 @@ const schema = [
 
 ### resetLabel
 - **Type:** `String`
-- **Default:** `'Reset'`
+- **Default:** the localized "Reset" (Nuxt UI locale; English, German, French)
 - **Description:** Label text for the reset button.
 
 ```vue

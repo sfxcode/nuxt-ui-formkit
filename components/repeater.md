@@ -84,6 +84,23 @@ const schema = [
 
 ## Props
 
+Every prop of `nuxtUIRepeater`, by group (details in the sections below). A prop that is not on this list is not a repeater prop and has no effect; `test/repeater-docs.test.ts` keeps this page and the definition in step.
+
+| Group | Props |
+| --- | --- |
+| Items | `newItem`, `minItems`, `maxItems` |
+| Insert button | `insertButtonLabel`, `insertButtonClass`, `insertButtonSize`, `alwaysDisplayInsertButton` |
+| Item buttons | `displayAddButton`, `displayCloneButton`, `displayDeleteButton`, `hideMoveButtons`, `hideButtonGroup`, `buttonSize`, `buttonVariant`, `buttonGroupClass`, `buttonGroupItemClass` |
+| Layout | `listClass`, `listItemClass` |
+| Drag and drop | `draggable`, `displayDragHandle`, `dragHandleClass`, `dragHandleIconName` |
+| Accessible text | `moveUpLabel`, `moveDownLabel`, `removeLabel`, `cloneLabel`, `addBelowLabel`, `dragHandleLabel`, `dragHandleHint`, `movedAnnouncement` |
+
+`displayAddButton`, `displayCloneButton` and `displayDeleteButton` are opt-in (the schema shows them only when set); `hideMoveButtons` and `hideButtonGroup` switch buttons off. Both vocabularies are kept so existing forms keep working.
+
+### Resetting
+
+Reset a form that contains a repeater with `useFormKitForm(id).reset()` or the Reset button of `FUDataEdit`: both restore the rows and the values in them, and remove rows added since. Calling FormKit's own `reset(id)` from `@formkit/core` directly leaves the rows but empties their fields.
+
 ### newItem
 
 Default object for new items. Required.
@@ -218,9 +235,10 @@ Enable drag-and-drop reordering with a drag handle:
   type="nuxtUIRepeater"
   name="tasks"
   :new-item="{ title: '', priority: 'medium' }"
-  :display-drag-handle="true"
+  draggable
+  display-drag-handle
   drag-handle-class="cursor-grab active:cursor-grabbing"
-  drag-handle-icon-class="i-lucide-grip-vertical"
+  drag-handle-icon-name="i-lucide-grip-vertical"
 >
   <!-- form fields -->
 </FormKit>
@@ -228,9 +246,12 @@ Enable drag-and-drop reordering with a drag handle:
 
 **Props:**
 
-- **displayDragHandle** - Enable drag-and-drop reordering (default: false)
-- **dragHandleClass** - CSS class for the drag handle container (default: 'formkit-repeater-drag-handle')
-- **dragHandleIconClass** - Icon class for the drag handle (default: 'i-lucide-grip-vertical')
+- **draggable** - Allow items to be dragged to reorder them (default: false)
+- **displayDragHandle** - Show the drag handle; independent of `draggable` (default: false)
+- **dragHandleClass** - CSS class for the drag handle container, added to 'formkit-repeater-drag-handle'
+- **dragHandleIconName** - Icon for the drag handle (default: 'i-lucide-grip-vertical')
+
+`draggable` and `displayDragHandle` are two switches: set both for the usual handle-based reordering. See [Drag & Drop Configuration](/components/repeater-drag-configuration) for every combination.
 
 When drag-and-drop is enabled:
 - Items can be reordered by dragging the handle icon
@@ -241,11 +262,21 @@ When drag-and-drop is enabled:
 
 ## Auto-Animate
 
-Repeaters automatically use `@formkit/auto-animate` for smooth animations when items are added, removed, or reordered.
+Repeaters can animate with `@formkit/auto-animate` when items are added, removed, or reordered. It is **off by default**: turn it on with the `autoAnimate` module option.
 
 ### Configure Animation
 
-In your `formkit.config.ts`:
+The module option registers the plugin with sensible targets (250ms ease-in-out on the sections of every input, forms and the repeater list):
+
+```typescript [nuxt.config.ts]
+export default defineNuxtConfig({
+  nuxtUiFormkit: { autoAnimate: true },
+  // or with your own arguments:
+  // nuxtUiFormkit: { autoAnimate: { options: { duration: 400 }, targets: { nuxtUIRepeater: ['input'] } } },
+})
+```
+
+Or register it yourself in `formkit.config.ts` (it replaces the module's):
 
 ```typescript
 import { createAutoAnimatePlugin } from '@sfxcode/nuxt-ui-formkit/formkit'

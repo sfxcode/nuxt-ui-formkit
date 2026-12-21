@@ -14,7 +14,7 @@ Get started with Nuxt UI FormKit by installing the module in your Nuxt applicati
 
 Before you begin, make sure you have the following installed:
 
-- **Node.js** - a version supported by Nuxt 4
+- **Node.js** 22.12 or newer
 - **Nuxt** 4.x
 - **pnpm**, **npm**, or **yarn** package manager
 
@@ -56,58 +56,92 @@ export default defineNuxtConfig({
 **Note:** Make sure to add `@nuxt/ui` before `@sfxcode/nuxt-ui-formkit` in the modules array.
 :::
 
-::: warning `@formkit/nuxt` is required in `modules`
-This module does not register `@formkit/nuxt` for you. It ships as a dependency, but it must be listed in `modules` so Nuxt picks up your `formkit.config.ts` (below). Without it the `nuxtUI*` input types are never registered.
+::: info `@formkit/nuxt`
+Keep `@formkit/nuxt` in `modules`, in either order relative to this module. If you leave it out the module still loads it. The package itself must be installed in your project (it is a peer dependency).
 :::
+
+### Module options
+
+All optional, under `nuxtUiFormkit` in `nuxt.config.ts`:
+
+```typescript [nuxt.config.ts]
+export default defineNuxtConfig({
+  nuxtUiFormkit: {
+    localeSync: true, // validation messages follow Nuxt UI's locale (see Localization)
+    locales: ['en', 'de', 'fr'], // the languages FormKit knows (@formkit/i18n names; 'en' is always there)
+    autoAnimate: false, // true registers createAutoAnimatePlugin() (or { options, targets } for your own arguments)
+    inputs: { myOutput: '~/formkit/myOutput' }, // your own definitions, by path (see below)
+    plugins: ['~/formkit/myPlugin'], // your own FormKit plugins, by path (see below)
+    iconLoader: false, // true keeps FormKit's own icon loader (it fetches icons from a CDN)
+    autoRegister: true, // register the nuxtUI inputs and outputs with FormKit (see below)
+    multiStep: false, // also register createMultiStepPlugin() for nuxtUIMultiStep / nuxtUIStep
+    formPrefix: true, // also register every type under the `form` prefix (formInput, formSelect, ...)
+    diagnostics: true, // development-only warnings, see Known Limitations
+    tailwindSource: true, // see Styling
+  },
+})
+```
 
 ## FormKit Configuration
 
-Create a `formkit.config.ts` file in your project root to configure FormKit. The recommended way is `createNuxtUiFormkitConfig()`, which registers every `nuxtUIXxx` input/output (and its `form` name) plus this module's own plugins for you - spread its result into your own config alongside whatever else you need (locales, `iconLoader`, other plugins):
+Nothing is required: the module registers every `nuxtUIXxx` input and output (and its `form` name), the asterisk plugin for required fields and the file rules with FormKit. The common settings are module options (above): `locales`, `autoAnimate` and `iconLoader`. Add a `formkit.config.ts` in your project root only for what is yours - your own inputs, plugins, rules and messages, or locales that are not in `@formkit/i18n`. It is merged over the module's, so you add to it instead of replacing it:
 
 ```typescript [formkit.config.ts]
 import type { DefaultConfigOptions } from '@formkit/vue'
-import { en } from '@formkit/i18n'
-import { createAutoAnimatePlugin, createNuxtUiFormkitConfig } from '@sfxcode/nuxt-ui-formkit/formkit'
-
-// `multiStep: true` additionally registers `createMultiStepPlugin()` -
-// omit it if you're not using `nuxtUIMultiStep`/`nuxtUIStep`.
-// Pass your own plugins through the `plugins` option: they are appended after
-// this module's, so the asterisk plugin is kept.
-const nuxtUiFormkitConfig = createNuxtUiFormkitConfig({
-  multiStep: true,
-  plugins: [
-    createAutoAnimatePlugin(
-      {
-        duration: 250,
-        easing: 'ease-in-out',
-      },
-      {
-        global: ['outer', 'inner'],
-        form: ['form'],
-        nuxtUIRepeater: ['input'],
-      }
-    ),
-  ],
-})
-
 const config: DefaultConfigOptions = {
-  locales: { en },
-  locale: 'en',
-  inputs: nuxtUiFormkitConfig.inputs,
-  plugins: nuxtUiFormkitConfig.plugins,
+  // Messages per locale and section, merged over the module's (and over FormKit's own).
+  messages: { de: { validation: { required: ({ name }) => `${name} ist ein Pflichtfeld.` } } },
+  // Rules merge by name too.
+  rules: { even: ({ value }) => Number(value) % 2 === 0 },
+  // Do not set `locale`: it pins FormKit to that language and turns the Nuxt UI locale sync off.
 }
 
 export default config
 ```
 
+Everything else you would put here has a module option: `nuxtUiFormkit.inputs` for your own definitions, `nuxtUiFormkit.plugins` for your own plugins, `nuxtUiFormkit.locales` for languages (below). Anything else in this file is yours (`config`, ...): your keys win over the module's. If you import `@formkit/i18n` in it yourself, install it in your app (with a strict package manager like pnpm it is not importable otherwise); the `locales` module option needs no install.
+
+### Your own inputs, outputs and plugins
+
+Functions cannot live in `nuxt.config.ts`, so an own definition is registered by **path**: a module whose default export is the `createInput()` definition. Aliases like `~` work.
+
+```typescript [formkit/temperature.ts]
+import { createInput } from '@formkit/vue'
+import Temperature from './Temperature.vue'
+
+export default createInput(Temperature, { props: ['unit', 'warnAbove'] })
+```
+
+```typescript [nuxt.config.ts]
+export default defineNuxtConfig({
+  nuxtUiFormkit: { inputs: { temperature: '~/formkit/temperature' } },
+})
+```
+
+Now `<FormKit type="temperature" />` works, in schemas too. A name that is also one of the module's (`nuxtUIOutputText`) replaces it. The playground has a working example for both (`/form/custom-output`). For TypeScript, give the new `type` its props by augmenting `FormKitInputProps`, so `<FormKit type="temperature" :warn-above="100" />` type-checks:
+
+```typescript [formkit/temperature.ts]
+import type { FormKitInputs } from '@formkit/inputs'
+
+declare module '@formkit/inputs' {
+  interface FormKitInputProps<Props extends FormKitInputs<Props>> {
+    temperature: { type: 'temperature', value?: number, unit?: string, warnAbove?: number }
+  }
+}
+```
+
+The full walkthrough, with the playground's custom input, output and two plugins, is in [Custom Inputs and Plugins](/getting-started/customizing).
+
 ### The `form` prefix
 
 Every input and output is also available under the library-neutral `form` prefix: `formInput` next to `nuxtUIInput`, `formSelect` next to `nuxtUISelect`, `formRepeater` next to `nuxtUIRepeater`, `formOutputText` next to `nuxtUIOutputText`, and so on. The `form` names are the same definitions, so both names behave identically. Use them when a schema should keep its type names across UI libraries that offer the same prefix, such as [FormKit PrimeVue](https://github.com/sfxcode/formkit-primevue).
 
-`createNuxtUiFormkitConfig()` registers the `form` names next to the `nuxtUI` names, which are unchanged. If an input of your own happens to be called `formSelect` and must not be replaced, register only the `nuxtUI` names with `formPrefix: false`:
+The module registers the `form` names next to the `nuxtUI` names, which are unchanged. An input of your own called `formSelect` wins over ours, so a clash needs no action; set `formPrefix: false` only if you do not want the `form` names registered at all:
 
-```typescript [formkit.config.ts]
-const nuxtUiFormkitConfig = createNuxtUiFormkitConfig({ formPrefix: false })
+```typescript [nuxt.config.ts]
+export default defineNuxtConfig({
+  nuxtUiFormkit: { formPrefix: false },
+})
 ```
 
 ```typescript
@@ -119,25 +153,71 @@ const schema = [
 
 The asterisk plugin, `createMultiStepPlugin`, the TypeScript types and the animation targets of `createAutoAnimatePlugin` treat the `form` names like the `nuxtUI` names: a target keyed `nuxtUIRepeater` also applies to `formRepeater`, and the other way round.
 
-::: details Escape hatch: fully manual wiring
-If you need finer-grained control (e.g. registering only a subset of inputs), you can still wire everything up yourself instead of using the helper:
+::: details Escape hatch: wire it up yourself
+Set `autoRegister: false` to take over the registration, for example to register only a subset of the inputs. Then your `formkit.config.ts` is the only config, and `createNuxtUiFormkitConfig()` does what the module otherwise does for you:
+
+```typescript [nuxt.config.ts]
+export default defineNuxtConfig({
+  nuxtUiFormkit: { autoRegister: false },
+})
+```
 
 ```typescript [formkit.config.ts]
 import type { DefaultConfigOptions } from '@formkit/vue'
 import { en } from '@formkit/i18n'
-import { nuxtUIInputs, nuxtUIOutputs } from '@sfxcode/nuxt-ui-formkit/definitions'
-import { addNuxtAsteriskPlugin } from '@sfxcode/nuxt-ui-formkit/plugins'
+import { createNuxtUiFormkitConfig } from '@sfxcode/nuxt-ui-formkit/formkit'
+
+// `multiStep: true` registers createMultiStepPlugin(); `formPrefix: false` skips the `form` names.
+// Pass your own inputs and plugins through the `inputs` and `plugins` options: they are merged with
+// the module's. A `plugins` key added after the spread replaces the array and drops the asterisk plugin.
+const nuxtUiFormkitConfig = createNuxtUiFormkitConfig({ multiStep: true })
 
 const config: DefaultConfigOptions = {
   locales: { en },
   locale: 'en',
-  inputs: { ...nuxtUIInputs, ...nuxtUIOutputs },
-  plugins: [addNuxtAsteriskPlugin],
+  inputs: nuxtUiFormkitConfig.inputs,
+  rules: nuxtUiFormkitConfig.rules,
+  messages: nuxtUiFormkitConfig.messages,
+  plugins: nuxtUiFormkitConfig.plugins,
 }
 
 export default config
 ```
+
+Or register individual definitions from `@sfxcode/nuxt-ui-formkit/definitions` and plugins from `@sfxcode/nuxt-ui-formkit/plugins` yourself.
 :::
+
+## Localization
+
+FormKit's validation messages follow Nuxt UI's locale: set `locale` on `UApp` (or switch it at runtime) and the messages change language with the rest of the UI.
+
+```vue [app.vue]
+<script setup lang="ts">
+import { de } from '@nuxt/ui/locale'
+const locale = ref(de)
+</script>
+
+<template>
+  <UApp :locale="locale">
+    <NuxtPage />
+  </UApp>
+</template>
+```
+
+```typescript [nuxt.config.ts]
+export default defineNuxtConfig({
+  // The languages your app switches between (`@formkit/i18n` names; English is always there).
+  nuxtUiFormkit: { locales: ['de', 'fr'] },
+})
+```
+
+Do not set `locale` in a `formkit.config.ts`: it pins FormKit to that language.
+- **How a locale is picked:** the Nuxt UI locale code is matched against the `locales` you registered: exact (`de`), then ignoring case and separators (`pt-BR` finds `ptBR` or `pt_br`), then the base language (`de-AT` finds `de`). If nothing matches, FormKit keeps its current locale and, in development, a console warning says which locale to register.
+- **Your own `locale` wins.** If `formkit.config.ts` sets `locale`, FormKit stays on it and the sync does nothing (a development warning tells you when Nuxt UI's locale differs). `en` is always registered; `locale: 'en'` pins English.
+- **Unknown names:** a name in `nuxtUiFormkit.locales` that `@formkit/i18n` does not have is skipped, with a warning at build time that lists the valid ones.
+- **Opt out** with `nuxtUiFormkit: { localeSync: false }`. The sync needs `autoRegister`, and it starts from every FormKit form or input rendered under `UApp` (not from a FormKit tree outside it).
+- **The rule messages of this module** (`maxFileSize`, `minFileSize`, `maxFiles`) exist in English, German and French. For another language add them to `messages` in `formkit.config.ts`, per locale, like FormKit's own.
+- **The module's own strings** (Save, Cancel, Reset, the discard prompt, Yes/No, the repeater's buttons) follow the same Nuxt UI locale in English, German and French. Add a language or change a string with `extendFormkitLocale` from `@sfxcode/nuxt-ui-formkit/utils`; see [Known Limitations](/getting-started/known-limitations#localization).
 
 ## Verify Installation
 
@@ -1427,13 +1507,24 @@ Read this as a sign that the skill loads and is followed, not as a measurement:
 
 Most of these fail **silently** - no error, no warning, just a missing label or a validation message that never appears - so they're worth reading once.
 
+In development the module warns (once each, prefixed `[nuxt-ui-formkit]`) about the ones it can detect:
+
+- a plain attribute that looks like a mistyped prop (`placeholdr` -> "did you mean `placeholder`?"; props FormKit routes by name, such as `*Icon` and `*Class`, are not checked),
+- `required` on `nuxtUICheckbox`/`nuxtUISwitch` (use `accepted`),
+- a native `Date` or string given to `nuxtUIInputDate`/`nuxtUICalendar` without `valueType`,
+- a `$cmp` in a schema shown by `FUDataEdit`/`FUDataView` (or built with `useFormKitSchema().addComponent`) that is not registered globally,
+- a `nuxtUIMultiStep` without its plugin,
+- a nuxtUI input running without the asterisk plugin (typically `plugins` overridden after spreading the helper).
+
+They never run in a production build. Silence them with `nuxtUiFormkit: { diagnostics: false }`.
+
 ## Setup
 
-- **Inputs are not auto-registered.** The module only adds a plugin, the composables, and `FUDataView`/`FUDataEdit`/`FUDataDebug`/`FUAutoForm`. The `nuxtUI*` input and output types exist only once your `formkit.config.ts` registers them via [`createNuxtUiFormkitConfig()`](/getting-started/installation#formkit-configuration), and that file is only picked up if `@formkit/nuxt` is in your `modules`.
-- **Multi-step needs its plugin.** `nuxtUIMultiStep`/`nuxtUIStep` do nothing unless you call `createNuxtUiFormkitConfig({ multiStep: true })` (or register `createMultiStepPlugin()` yourself). In development a `nuxtUIMultiStep` without the plugin logs a console warning saying so. See [Multi-Step](/components/multi-step).
-- **Don't override `plugins` after spreading the helper.** `defaultConfig({ ...createNuxtUiFormkitConfig(), plugins: [x] })` replaces the whole array and silently drops the asterisk plugin (required fields lose their `*`). Pass yours as `createNuxtUiFormkitConfig({ plugins: [x] })`, which appends them.
-- **Schemas can only use globally registered Nuxt UI components.** The module registers `UButton`, `UIcon`, `UTabs`, `UUser` and `UTooltip`. Any other `$cmp: 'UXxx'` in a schema renders as an unstyled custom element.
-- **Server rendering has a few things that only appear after hydration.** The editor is built in the browser (the content below it moves down by about 73px when it mounts), a multi-step's tab strip appears after hydration, and a date field without an explicit `timeZone` shows the server's day until the page mounts. None of this is a hydration mismatch. See [Server-Side Rendering](/getting-started/ssr).
+- **Inputs are registered by the module (`autoRegister`).** A `formkit.config.ts` is optional and is merged over the module's config. With `autoRegister: false` they exist only once your config registers them via [`createNuxtUiFormkitConfig()`](/getting-started/installation#formkit-configuration), and that file is only picked up if `@formkit/nuxt` is loaded. Set the option under `nuxtUiFormkit` in `nuxt.config.ts` (an inline module option works for your own config too, but not for an inline `configFile` of `@formkit/nuxt`). Adding or removing `formkit.config.ts` needs a dev-server restart.
+- **Multi-step needs its plugin.** `nuxtUIMultiStep`/`nuxtUIStep` do nothing unless the plugin is registered: set `nuxtUiFormkit: { multiStep: true }` (or, with `autoRegister: false`, `createNuxtUiFormkitConfig({ multiStep: true })` or your own `createMultiStepPlugin()`). In development a `nuxtUIMultiStep` without the plugin logs a console warning saying so. See [Multi-Step](/components/multi-step).
+- **Don't override `plugins` after spreading the helper** (only with `autoRegister: false`). `defaultConfig({ ...createNuxtUiFormkitConfig(), plugins: [x] })` replaces the whole array and silently drops the asterisk plugin (required fields lose their `*`). Pass yours as `createNuxtUiFormkitConfig({ plugins: [x] })`, which appends them. With `autoRegister` on, the module's plugins are always kept.
+- **Schemas can only use globally registered Nuxt UI components.** The module registers `UButton`, `UIcon`, `UTabs`, `UStepper`, `UUser` and `UTooltip`. Any other `$cmp: 'UXxx'` in a schema renders as an unstyled custom element.
+- **Server rendering has a few things that only appear after hydration.** The editor is built in the browser (the content below it moves down by about 73px when it mounts), a multi-step's tab strip (or stepper) appears after hydration, and a date field without an explicit `timeZone` shows the server's day until the page mounts. None of this is a hydration mismatch. See [Server-Side Rendering](/getting-started/ssr).
 
 ## Validation timing
 
@@ -1455,7 +1546,7 @@ FormKit reveals validation messages on `blur` by default, and Nuxt UI components
 
 - **`node.at('items.0.email')` can't reach into `nuxtUIRepeater`.** The repeater's outer and inner nodes share a name, so FormKit's address lookup fails silently. The Standard Schema bridge works around this; your own code addressing repeater rows has to as well.
 - **Inside repeater rows, read sibling values with `$node.value.<field>`.** `$get(name)` resolves by `id`, not by `name`.
-- **`reset()` empties a repeater's rows.** After a form reset (the Reset button of `FUDataEdit`, `useFormKitForm().reset()`) the rows are there but their fields are empty; other fields reset correctly.
+- **FormKit's own `reset(id)` empties a repeater's rows.** Called directly from `@formkit/core` it leaves the rows but clears their fields (fields in a row have no initial value of their own); other fields reset correctly. The Reset button of `FUDataEdit` and `useFormKitForm().reset()` restore rows and values, so use those.
 - **The schema expression language has no unary `!`.** `if: '!$value'` is silently ignored; compare explicitly instead.
 
 ## Inputs
@@ -1472,11 +1563,431 @@ FormKit reveals validation messages on `blur` by default, and Nuxt UI components
 
 ## Localization
 
-Built-in labels are English-only unless noted: "Save"/"Cancel"/"Reset" on `FUDataEdit` and the overlays, "Keep editing"/"Discard" in the `confirmDiscard` prompt, "Yes"/"No" on `FUOutputBoolean`, and "Add Item" on the repeater. Multi-step's Previous/Next resolve through FormKit's `$ui.prev`/`$ui.next` i18n keys. Most of these can be overridden through props.
+Validation messages follow Nuxt UI's locale (see [Localization](/getting-started/installation#localization) for how, and for the limits: the language must be listed in `nuxtUiFormkit.locales`, a `locale` set there yourself wins, and it needs `autoRegister`).
 
-## Not implemented
+The strings the module renders itself (Save/Cancel/Reset, the discard prompt, Yes/No, the repeater's Add Item and button labels, the upload error) come in English, German and French and follow Nuxt UI's locale. Props still win (`submitLabel`, `insertButtonLabel`, `removeLabel`, ...). Add a language or change a string with `extendFormkitLocale` from `@sfxcode/nuxt-ui-formkit/utils`: `<UApp :locale="extendFormkitLocale(es, { save: 'Guardar' })">` (Nuxt UI's own `extendLocale` cannot take the keys, its message type is closed). The keys are in `src/runtime/locale/messages.ts`. The form builder's editor schema (`useFormKitEditorSchema`) is translated too, when it is created: a locale switch after that applies the next time you call it. Its `e.g. ...` hints stay English. Multi-step's Previous/Next resolve through FormKit's `$ui.prev`/`$ui.next` i18n keys, so they follow FormKit's locale.
 
-`UStepper` as a multi-step display mode (tabs only), `FUOutputAvatar`, and `FUOutputProgressGroup`.
+---
+
+<!-- https://sfxcode.github.io/nuxt-ui-formkit/getting-started/migration-2.0.md -->
+
+
+# Migrating to 2.0
+
+2.0 is an evolution: your forms, schemas and components keep working. The breaking changes are about setup and about what is public, and each one that changes behavior has an opt-out.
+
+## Checklist
+
+1. Node.js 22.12 or newer.
+2. Delete the `formkit.config.ts` boilerplate (optional, but it is what 2.0 is for).
+3. If you import a composable that was auto-imported but is internal now, import it explicitly or stop using it.
+4. Know that validation messages and the module's own labels now follow Nuxt UI's locale.
+
+## Node.js 22.12 or newer
+
+`engines.node` is `>=22.12.0` (Node 20 is end of life). CI runs the suite on Node 22 and 24, and against the lowest supported `@nuxt/ui` (4.13.1).
+
+## Inputs are registered by the module
+
+**Before (1.x):** `@formkit/nuxt` in `modules` and a `formkit.config.ts` that registered everything.
+
+```typescript [formkit.config.ts]
+import { createNuxtUiFormkitConfig } from '@sfxcode/nuxt-ui-formkit/formkit'
+
+const nuxtUiFormkitConfig = createNuxtUiFormkitConfig({ multiStep: true })
+
+export default {
+  inputs: nuxtUiFormkitConfig.inputs,
+  plugins: nuxtUiFormkitConfig.plugins,
+  rules: nuxtUiFormkitConfig.rules,
+  messages: nuxtUiFormkitConfig.messages,
+}
+```
+
+**After (2.0):** nothing is needed. The module registers the inputs and outputs, the asterisk plugin and the file rules. What was an argument of the helper is a module option:
+
+```typescript [nuxt.config.ts]
+export default defineNuxtConfig({
+  modules: ['@nuxt/ui', '@formkit/nuxt', '@sfxcode/nuxt-ui-formkit'],
+  nuxtUiFormkit: { multiStep: true },
+})
+```
+
+`locales`, `autoAnimate`, `iconLoader` and your own definitions (`inputs` and `plugins`, by path) are module options too. FormKit's own icon loader (which fetches icons from a CDN) is **off** by default now, since the module renders Nuxt UI icons: set `iconLoader: true` to keep it. Keep a `formkit.config.ts` only for what is yours (locales, your own inputs, plugins, rules, messages): it is merged over the module's, so your entries are added and win on a name clash. See [Installation](/getting-started/installation#formkit-configuration).
+
+**Existing configs keep working.** A config that still calls `createNuxtUiFormkitConfig()` gets the same inputs and the asterisk plugin once, not twice, and a `createMultiStepPlugin()` in your config replaces the module's (so use either `multiStep: true` or your own plugin, with your options). What does change: a config that registered only a **subset** of the inputs now has all of them.
+
+**Opt out** with `nuxtUiFormkit: { autoRegister: false }`: nothing is generated and your `formkit.config.ts` is the only config, exactly as in 1.x. Set it under `nuxtUiFormkit` in `nuxt.config.ts`. As an inline module option it also works for your `formkit.config.ts`, but an inline `configFile` of `@formkit/nuxt` itself is not seen: set that one in `nuxt.config.ts` (`formkit: { configFile }`).
+
+Things to know: adding or removing `formkit.config.ts` while the dev server runs needs a restart, and your config file is found with the extensions Nuxt resolves (`.mjs .js .cjs .mts .ts .cts .tsx .jsx`), and keep `@formkit/nuxt` in `modules` (the module loads it if you forget).
+
+## A defined public API
+
+Only what [Public API](/api/public-api) lists is covered by semantic versioning. The auto-imports shrank to the public composables (`useFormKitForm`, `useFormKitOverlay`, `useFormKitAutoForm` with its `inferFormSchema*` helpers, `useFormKitEditor`, `useFormKitEditorSchema`, `useFormKitSchema`). These are no longer auto-imported:
+
+`useFormKitRepeater`, `useFormKitMultiStep`, `useFormKitListboxTransfer`, `attachStandardSchema`, `inferFormSchemaFromSamples`, and the Valibot/Zod duck-type interfaces.
+
+They are implementation details of the components and have no import path (the package only exports the subpaths listed in [Public API](/api/public-api)); in 1.x they were reachable only through auto-import. If you relied on one, open an issue describing what you needed so it can be made public. `nuxtUIRepeaterDefinition` is now exported from `@sfxcode/nuxt-ui-formkit/definitions` like the other definitions.
+
+## Locale
+
+**Validation messages follow Nuxt UI's locale.** Set `locale` on `UApp` and FormKit's messages switch with it, provided the language is listed in `nuxtUiFormkit.locales`. If your `formkit.config.ts` sets `locale`, FormKit stays on it and the sync does nothing, so remove that line to opt in. Opt out with `nuxtUiFormkit: { localeSync: false }`. Details: [Localization](/getting-started/installation#localization).
+
+**The module's own strings are translated** (English, German, French): Save, Cancel, Reset, the discard prompt, Yes/No, the repeater buttons, the editor schema labels. If your app runs under a German or French Nuxt UI locale and showed the English words before, they change now. Props such as `submitLabel` still win; to add a language or change a string, use `extendFormkitLocale(locale, { save: '…' })` from `@sfxcode/nuxt-ui-formkit/utils`.
+
+**File rule messages** (`maxFileSize`, `minFileSize`, `maxFiles`) gain French.
+
+## Smaller visible changes
+
+- The repeater's insert button shows the label "Add Item" when `insertButtonLabel` is not set (it was an icon-only button although the docs described the label).
+- In development the module now logs `[nuxt-ui-formkit]` warnings for failures that used to be silent (a mistyped prop, `required` on a checkbox, an unregistered `$cmp`, a native `Date` given to a date input). Never active in production; silence with `nuxtUiFormkit: { diagnostics: false }`.
+- `docs/api/utilities.md` and the README no longer list helpers that were never exported.
+
+## Not changing
+
+Component and input names, props, the `nuxtUI*` and `form*` type names, the repeater's props, the `/utils`, `/formkit`, `/definitions` and `/plugins` entry points.
+
+---
+
+<!-- https://sfxcode.github.io/nuxt-ui-formkit/getting-started/customizing.md -->
+
+
+# Custom Inputs and Plugins
+
+The module registers its own inputs, outputs and plugins with FormKit. Yours go next to them. Every sample on this page is a working file of the [playground](https://github.com/sfxcode/nuxt-ui-formkit/tree/main/playground) (`playground/app/formkit/`, registered in `playground/nuxt.config.ts`, shown on `/form/custom-output`).
+
+## Where configuration lives
+
+| What | Where | Why |
+| --- | --- | --- |
+| Languages, auto-animate, locale sync, diagnostics | `nuxtUiFormkit` options in `nuxt.config.ts` | plain values |
+| Your own **input definitions** | `nuxtUiFormkit.inputs`, a map from type name to a file path | a definition holds a component, and `nuxt.config.ts` cannot hold functions |
+| Your own **plugins** | `nuxtUiFormkit.plugins`, a list of file paths | same reason |
+| `rules`, `messages`, `config`, anything else FormKit knows | `formkit.config.ts` (optional) | merged over the module's config |
+
+```typescript [nuxt.config.ts]
+export default defineNuxtConfig({
+  modules: ['@formkit/nuxt', '@sfxcode/nuxt-ui-formkit'],
+  nuxtUiFormkit: {
+    inputs: {
+      temperature: '~/formkit/temperature',
+      counter: '~/formkit/counter',
+    },
+    plugins: ['~/formkit/helpPlugin', '~/formkit/trimPlugin'],
+  },
+})
+```
+
+Paths accept the `~`, `@` and `#` aliases or relative paths. A file's **default export** is used (the definition, or the plugin function). Extensions `.ts`, `.js`, `.mjs` and the other usual ones work. Adding a path, or changing which files are listed, needs a dev-server restart.
+
+If you register a type under one of the module's names (`nuxtUIInput`), yours replaces it.
+
+## A custom input definition
+
+A definition is a Vue component plus the list of FormKit props it receives. Two files.
+
+### 1. The component
+
+FormKit hands the component one prop, `context`. It reads the current value from `context._value` and writes a new one with `context.node.input(value)`. The playground's counter (`FUCounter.vue`) is a complete input:
+
+```vue [formkit/FUCounter.vue]
+<script setup lang="ts">
+import type { FormKitFrameworkContext } from '@formkit/core'
+import { computed } from 'vue'
+
+const props = defineProps<{ context: FormKitFrameworkContext & { step?: number, min?: number, max?: number } }>()
+
+const value = computed(() => Number(props.context._value ?? 0))
+const step = computed(() => Number(props.context.step ?? 1))
+
+function change(delta: number) {
+  const { min, max } = props.context
+  const next = Math.min(Number(max ?? Infinity), Math.max(Number(min ?? -Infinity), value.value + delta))
+  props.context.node.input(next)
+}
+</script>
+
+<template>
+  <div class="flex items-center gap-2">
+    <UButton icon="i-lucide-minus" aria-label="Decrease" :disabled="!!context.disabled" @click="change(-step)" @blur="context.handlers.blur" />
+    <span class="min-w-8 text-center tabular-nums">{{ value }}</span>
+    <UButton icon="i-lucide-plus" aria-label="Increase" :disabled="!!context.disabled" @click="change(step)" @blur="context.handlers.blur" />
+  </div>
+</template>
+```
+
+- **Write with `node.input()`**, not by mutating `_value`: it runs validation, the form's value and `v-model`.
+- **Call `context.handlers.blur`** when the user leaves the control, so `validation-visibility="blur"` works.
+- Honor `context.disabled`, and read `context.attrs` for attributes you want on your element.
+- FormKit renders the label, help and validation messages around your component.
+
+### 2. The definition
+
+```typescript [formkit/counter.ts]
+import type { FormKitInputs } from '@formkit/inputs'
+import { createInput } from '@formkit/vue'
+import FUCounter from './FUCounter.vue'
+
+export default createInput(FUCounter, {
+  props: ['step', 'min', 'max'],
+})
+
+declare module '@formkit/inputs' {
+  interface FormKitInputProps<Props extends FormKitInputs<Props>> {
+    counter: { type: 'counter', value?: number, step?: number, min?: number, max?: number }
+  }
+}
+```
+
+- **`props` is a whitelist.** A prop that is not listed never reaches `context`: it becomes a plain attribute and the component silently sees `undefined`. This is the number one reason a custom input "ignores" a setting. (The module's own inputs work the same way; see "Accepted props" in [Inputs](/components/inputs).)
+- The `declare module` block is only for TypeScript: it makes `<FormKit type="counter" :step="2" />` type-check. Skip it in plain JavaScript.
+- With the path registered, `counter` works in templates and in schemas:
+
+```vue
+<FormKit type="counter" name="seats" label="Seats" :min="0" :max="10" validation="min:1" />
+```
+
+```typescript
+const schema = [{ $formkit: 'counter', name: 'seats', label: 'Seats', min: 0, max: 10, validation: 'min:1' }]
+```
+
+### Outputs (read-only types)
+
+An output is the same thing with a read-only component. The playground's `temperature` renders a value as a colored badge, and passes `family: 'NuxtUIOutput'` so the module treats it like its own outputs (no input chrome around it):
+
+```typescript [formkit/temperature.ts]
+export default createInput(FUOutputTemperature, {
+  props: ['unit', 'warnAbove'],
+  family: 'NuxtUIOutput',
+})
+```
+
+```vue [formkit/FUOutputTemperature.vue]
+<script setup lang="ts">
+const props = defineProps<{ context: FormKitFrameworkContext & { unit?: string, warnAbove?: number } }>()
+const value = computed(() => Number(props.context._value))
+const color = computed(() => value.value > (props.context.warnAbove ?? 30) ? 'error' : 'success')
+</script>
+
+<template>
+  <UBadge :color="color" variant="subtle" :label="`${value} ${context.unit ?? '°C'}`" />
+</template>
+```
+
+`<FormKit type="temperature" :value="38" warn-above="35" />` renders a red `38 °C`.
+
+For the whole `createInput` API (sections, schema, features) see [FormKit's guide to custom inputs](https://formkit.com/essentials/custom-inputs).
+
+## A custom plugin
+
+A FormKit plugin is a function that FormKit calls once for **every node** (each field, group, list and the form itself) when it is created. It can add props, change defaults, and hook into the node's life cycle. Register it by path; the module keeps its own plugins (the asterisk for required fields, multi-step, auto-animate) and runs yours after them.
+
+```typescript [formkit/helpPlugin.ts]
+import type { FormKitNode } from '@formkit/core'
+
+// Gives every `temperature` input a help text unless it has its own.
+export default function helpPlugin(node: FormKitNode): void {
+  if (node.props.type === 'temperature' && !node.props.help)
+    node.props.help = 'Help text added by an own plugin.'
+}
+```
+
+Always check what node you got (`node.props.type`, `node.type` is `'input'`, `'group'`, `'list'`), since the function runs for all of them.
+
+### Adding a prop and hooking the value
+
+A plugin that adds a prop of its own and changes values as they are entered (`formkit/trimPlugin.ts`):
+
+```typescript [formkit/trimPlugin.ts]
+import type { FormKitNode } from '@formkit/core'
+
+export default function trimPlugin(node: FormKitNode): void {
+  node.addProps(['trim'])
+  node.hook.input((value, next) => {
+    const trim = node.props.trim
+    return next(typeof value === 'string' && trim !== undefined && trim !== false ? value.trim() : value)
+  })
+}
+```
+
+```vue
+<FormKit type="nuxtUIInput" name="nickname" label="Nickname" trim />
+```
+
+Typing `"  Ada  "` and leaving the field commits `"Ada"`.
+
+- **`node.addProps([...])`** declares props the plugin reads. Without it, a prop that no input lists is just an attribute.
+- **`node.hook.input((value, next) => next(...))`** sees every value on its way into the node. Always call and return `next(...)`.
+- Other hooks: `hook.commit`, `hook.submit`, `hook.prop`, `hook.schema`. Listen to changes with `node.on('commit', ...)`.
+- A plugin can return `false` to stop FormKit from running further plugins on that node. Do not do that unless you mean it.
+- Keep a plugin free of module-level state: one instance runs for every form, and server and client both load it.
+
+### Plugin options
+
+A plugin that takes options is a function that returns the plugin. Do the call in a file of its own and default-export the result:
+
+```typescript [formkit/collapseSpaces.ts]
+import type { FormKitNode } from '@formkit/core'
+
+function createCollapsePlugin(options: { char: string }) {
+  return (node: FormKitNode): void => {
+    node.hook.input((value, next) => next(typeof value === 'string' ? value.replace(/\s+/g, options.char) : value))
+  }
+}
+
+export default createCollapsePlugin({ char: ' ' })
+```
+
+### Scoping a plugin to one form
+
+A plugin listed in the module option applies to every form. To apply one to a single form, pass it to that form's `plugins` prop instead; this needs no registration:
+
+```vue
+<FormKit type="form" :plugins="[trimPlugin]">...</FormKit>
+```
+
+The module ships plugins to use this way, such as `createAutosavePlugin` from `@sfxcode/nuxt-ui-formkit/plugins` (see [Utilities](/api/utilities#createautosaveplugin)).
+
+## Rules and messages in `formkit.config.ts`
+
+A validation rule is a function, so it also lives in `formkit.config.ts` (or in a plugin). Rules and messages merge over the module's (messages per locale and section):
+
+```typescript [formkit.config.ts]
+export default {
+  rules: { even: ({ value }) => Number(value) % 2 === 0 },
+  messages: {
+    en: { validation: { even: ({ name }) => `${name} must be even.` } },
+    de: { validation: { even: ({ name }) => `${name} muss gerade sein.` } },
+  },
+}
+```
+
+```vue
+<FormKit type="nuxtUIInput" name="seats" validation="even" />
+```
+
+Do not set `locale` here; it pins FormKit's language and turns the Nuxt UI [locale sync](/getting-started/installation#localization) off.
+
+## Checklist when your input or plugin does nothing
+
+1. Restart the dev server after adding or removing a path.
+2. The path's file has a **default export**.
+3. Every prop the component reads is in the definition's `props` list.
+4. A plugin checks `node.props.type` (or `node.type`) before acting.
+5. Open the browser console: in development the module warns about unregistered types and mistyped props. More in [Troubleshooting](/getting-started/troubleshooting).
+
+---
+
+<!-- https://sfxcode.github.io/nuxt-ui-formkit/getting-started/troubleshooting.md -->
+
+
+# Troubleshooting
+
+In development the module prints `[nuxt-ui-formkit]` warnings for several of these (a mistyped prop, `required` on a checkbox, an unregistered `$cmp`, a native `Date` given to a date input). Read the browser console first. They are never active in a production build, and `nuxtUiFormkit: { diagnostics: false }` silences them.
+
+## `Unknown input type "nuxtUIInput"`
+
+The input is not registered with FormKit. Check, in this order:
+
+1. **The dev server predates a module change.** Options under `nuxtUiFormkit` and adding or removing `formkit.config.ts` are read when the server starts: restart it.
+2. **`autoRegister: false`** is set. Then your `formkit.config.ts` must register the inputs with [`createNuxtUiFormkitConfig()`](/getting-started/installation#your-own-inputs-outputs-and-plugins).
+3. **`@formkit/nuxt` is not installed** in your app (it is a peer dependency). It is also best listed in `modules`.
+4. A custom type of your own: it must be in `nuxtUiFormkit.inputs` (a path, default export = the definition) or in the `inputs` of your `formkit.config.ts`.
+
+## A required field has no asterisk
+
+The asterisk comes from a plugin the module registers. It is missing when you wire FormKit by hand (`autoRegister: false`) and set `plugins` after spreading `createNuxtUiFormkitConfig()`, which replaces the array. Pass your plugins to the helper (`createNuxtUiFormkitConfig({ plugins })`) or use the default `autoRegister: true`, where this cannot happen. In development a warning names the cause.
+
+## A prop does nothing
+
+Each input passes only its **accepted props** to the Nuxt UI component (the list is in its section of [Inputs](/components/inputs) and [Outputs](/components/outputs)). Anything else becomes a plain HTML attribute and is ignored. A development warning suggests the prop when it looks like a typo (`placeholdr` for `placeholder`). Prop names are camelCase in schemas and either case in templates.
+
+## Validation messages are in English
+
+Validation messages follow Nuxt UI's locale ([Localization](/getting-started/installation#localization)). When they do not:
+
+- The language is not in `nuxtUiFormkit.locales` (a development warning names it).
+- Your `formkit.config.ts` sets `locale`, which pins FormKit (remove it).
+- `localeSync` or `autoRegister` is off.
+- The form is rendered outside `UApp`, which is where Nuxt UI's locale comes from.
+
+## A message only shows after leaving the field
+
+That is FormKit's default `validation-visibility="blur"`, and not every Nuxt UI component emits a blur. Use `validation-visibility="live"` (or `dirty`) on the field or the form. See [Known Limitations](/getting-started/known-limitations).
+
+## `required` never fails on a checkbox or switch
+
+`required` accepts `false`. Use `validation="accepted"` for "must be checked". A development warning points at this.
+
+## A date input is empty or shows the wrong day
+
+`nuxtUIInputDate` and `nuxtUICalendar` speak `@internationalized/date`. Give a native `Date` or a string and the field stays empty unless you set `valueType: 'date'` or `'iso'`. A development warning points at this.
+
+## A repeater does not animate
+
+Animation is off by default. Set `nuxtUiFormkit: { autoAnimate: true }` ([Repeater](/components/repeater#configure-animation)).
+
+## `NUXT_B2010 Failed to parse static properties from plugin #build/formkitPlugin.mjs`
+
+A harmless Nuxt warning, printed when `@formkit/nuxt` is not listed in `modules` (this module then loads it itself). Add it to `modules` to silence it.
+
+## A `$cmp` in my schema does nothing
+
+Schemas resolve components from the **global** registration. The module registers `UButton`, `UIcon`, `UTabs`, `UStepper`, `UUser` and `UTooltip`; any other component must be registered globally by you. A development warning names the missing one.
+
+## Still stuck
+
+[Known Limitations](/getting-started/known-limitations) lists the behaviors worth knowing. The [playground](https://github.com/sfxcode/nuxt-ui-formkit/tree/main/playground) has a working page for every component.
+
+---
+
+<!-- https://sfxcode.github.io/nuxt-ui-formkit/getting-started/testing.md -->
+
+
+# Testing
+
+The inputs render real Nuxt UI components, which need a Nuxt runtime (auto-imports, Tailwind variants, the icon and locale providers). Plain `@vue/test-utils` mounts fail on them: use [`@nuxt/test-utils`](https://nuxt.com/docs/getting-started/testing) with its `nuxt` Vitest environment, so `mountSuspended` mounts inside your app, with the module's registration and your `formkit.config.ts`.
+
+```typescript
+// vitest.config.ts
+import { defineVitestProject } from '@nuxt/test-utils/config'
+
+export default {
+  test: {
+    projects: [
+      await defineVitestProject({
+        test: { name: 'nuxt', environment: 'nuxt', include: ['test/**/*.nuxt.test.ts'] },
+      }),
+    ],
+  },
+}
+```
+
+```typescript
+// test/signup.nuxt.test.ts
+import { describe, expect, it, vi } from 'vitest'
+import { mountSuspended } from '@nuxt/test-utils/runtime'
+import SignupForm from '~/components/SignupForm.vue'
+
+describe('SignupForm', () => {
+  it('shows the validation message', async () => {
+    const wrapper = await mountSuspended(SignupForm)
+    await wrapper.find('input').setValue('not-an-email')
+    // Validation is asynchronous: wait for the DOM, do not sleep.
+    await vi.waitFor(() => expect(wrapper.text()).toContain('valid email'))
+  })
+})
+```
+
+## What to know
+
+- **Wait, do not sleep.** FormKit validates and commits asynchronously. Wrap assertions in `vi.waitFor(...)`.
+- **Inputs outside a `<UApp>`:** some Nuxt UI components (the tooltip provider in `UEditor`, for example) need `UApp` around them. Wrap them: `h(UApp, () => h(FormKit, { type: 'nuxtUIEditor' }))` with `UApp` imported from `#components`.
+- **Submitting:** `useFormKitForm(id).submit()` and `submitForm(id)` look the form up in the document, so mount with `attachTo: document.body` and unmount at the end of the test.
+- **The locale:** the validation messages follow the `UApp` locale. Mount `UApp` with `:locale="de"` (from `@nuxt/ui/locale`) to test another language; the language must be in `nuxtUiFormkit.locales`.
+- **`setProps` does not reach a FormKit input** mounted through `mountSuspended`; remount, or drive the value through the form.
+- **A single input without the app:** `mountSuspended(FormKit, { props: { type: 'nuxtUIInput', ... }, global: { plugins: [[plugin, defaultConfig({ inputs: { nuxtUIInput: nuxtUIInputDefinition } })]] } })` with the definition from `@sfxcode/nuxt-ui-formkit/definitions` mounts exactly that input.
+- **Pure helpers need no Nuxt:** `mergeFormValue`, `diffFormValue`, `fileRules` and the other `/utils` exports are plain functions.
 
 ---
 
@@ -1497,6 +2008,8 @@ All components are designed to work seamlessly in schemas. Template usage is als
 ## Text Inputs
 
 ### nuxtUIInput
+
+**Accepted props:** `inputType`, `size`, `autocomplete`, `autofocus`, `autofocusDelay`, `highlight`, `fixed`, `color`, `icon`, `avatar`, `leading`, `leadingIcon`, `trailing`, `trailingIcon`, `loading`, `loadingIcon`, `placeholder`, `list`, `max`, `maxLength`, `min`, `minLength`, `pattern`, `step`, `variant`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Text input component supporting various input types (text, email, password, url, tel, number, search).
 
@@ -1553,6 +2066,8 @@ const schema = [
 
 ### nuxtUITextarea
 
+**Accepted props:** `color`, `size`, `variant`, `placeholder`, `autofocus`, `autofocusDelay`, `autoresize`, `autoresizeDelay`, `rows`, `maxrows`, `highlight`, `fixed`, `icon`, `avatar`, `leading`, `leadingIcon`, `trailing`, `trailingIcon`, `loading`, `loadingIcon`, `cols`, `dirname`, `maxlength`, `minlength`, `wrap`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Multi-line text input with auto-resize functionality.
 
 📖 Nuxt UI reference: [Textarea](https://ui.nuxt.com/components/textarea)
@@ -1574,6 +2089,8 @@ const schema = [
 ```
 
 ### nuxtUIInputNumber
+
+**Accepted props:** `placeholder`, `color`, `variant`, `size`, `highlight`, `fixed`, `orientation`, `increment`, `incrementIcon`, `incrementDisabled`, `decrement`, `decrementIcon`, `decrementDisabled`, `autofocus`, `autofocusDelay`, `min`, `max`, `step`, `stepSnapping`, `formatOptions`, `disableWheelChange`, `invertWheelChange`, `focusOnChange`, `locale`, `list`, `autocomplete`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Number input with increment/decrement buttons and formatting options.
 
@@ -1605,6 +2122,8 @@ const schema = [
 ## Selection Components
 
 ### nuxtUISelect
+
+**Accepted props:** `options`, `placeholder`, `color`, `variant`, `size`, `selectedIcon`, `arrow`, `portal`, `content`, `valueKey`, `labelKey`, `descriptionKey`, `defaultValue`, `multiple`, `highlight`, `fixed`, `autofocus`, `autofocusDelay`, `open`, `defaultOpen`, `autocomplete`, `icon`, `avatar`, `leading`, `leadingIcon`, `trailing`, `trailingIcon`, `loading`, `loadingIcon`, `name`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Dropdown select. It has no search - use [`nuxtUISelectMenu`](#nuxtuiselectmenu) for a searchable select.
 
@@ -1658,6 +2177,8 @@ const schema = [
 ```
 
 ### nuxtUISelectMenu
+
+**Accepted props:** `options`, `placeholder`, `searchInput`, `color`, `variant`, `size`, `icon`, `avatar`, `leading`, `leadingIcon`, `trailing`, `trailingIcon`, `loading`, `loadingIcon`, `selectedIcon`, `clear`, `clearIcon`, `arrow`, `portal`, `virtualize`, `content`, `by`, `valueKey`, `labelKey`, `descriptionKey`, `defaultValue`, `multiple`, `highlight`, `fixed`, `createItem`, `filterFields`, `ignoreFilter`, `autofocus`, `autofocusDelay`, `open`, `defaultOpen`, `resetSearchTermOnBlur`, `resetSearchTermOnSelect`, `resetModelValueOnClear`, `highlightOnHover`, `searchTerm`, `name`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Advanced select with grouping and multiple selection support.
 
@@ -1752,6 +2273,8 @@ In a template it is `@update:search-term="searchCities"` on `<FormKit>`. To show
 
 ### nuxtUIListbox
 
+**Accepted props:** `options`, `as`, `color`, `size`, `by`, `orientation`, `selectionBehavior`, `disabled`, `defaultValue`, `multiple`, `valueKey`, `labelKey`, `descriptionKey`, `loading`, `loadingIcon`, `filter`, `filterFields`, `ignoreFilter`, `selectedIcon`, `virtualize`, `highlight`, `highlightOnHover`, `autofocus`, `autofocusDelay`, `searchTerm`, `name`, `ui`, `displayMode`, `transferLeftHeaderText`, `transferRightHeaderText`, `transferAll`, `transferHeaderClass`, `transferSortIcons`, `transferItemDraggable`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Listbox for single/multiple selection with filtering, plus a two-pane "transfer" mode for moving items between an available and a selected list.
 
 📖 Nuxt UI reference: [Listbox](https://ui.nuxt.com/components/listbox)
@@ -1816,6 +2339,8 @@ All the single-mode props above (`options`, `multiple`, `filter`, `by`/`valueKey
 
 ### nuxtUIInputMenu
 
+**Accepted props:** `options`, `inputType`, `placeholder`, `color`, `variant`, `size`, `autofocus`, `autofocusDelay`, `trailingIcon`, `selectedIcon`, `deleteIcon`, `clear`, `clearIcon`, `arrow`, `portal`, `virtualize`, `content`, `mode`, `by`, `open`, `valueKey`, `labelKey`, `descriptionKey`, `multiple`, `highlight`, `fixed`, `createItem`, `filterFields`, `ignoreFilter`, `defaultOpen`, `resetSearchTermOnBlur`, `resetSearchTermOnSelect`, `resetModelValueOnClear`, `highlightOnHover`, `openOnClick`, `openOnFocus`, `icon`, `leading`, `leadingIcon`, `trailing`, `loading`, `loadingIcon`, `list`, `autocomplete`, `searchTerm`, `name`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Dropdown menu with searchable options.
 
 📖 Nuxt UI reference: [InputMenu](https://ui.nuxt.com/components/input-menu)
@@ -1841,6 +2366,8 @@ const schema = [
 - `open` - Controlled open state of the menu
 
 ### nuxtUITree
+
+**Accepted props:** `color`, `size`, `disabled`, `multiple`, `nested`, `virtualize`, `labelKey`, `trailingIcon`, `expandedIcon`, `collapsedIcon`, `expanded`, `defaultExpanded`, `selectionBehavior`, `propagateSelect`, `bubbleSelect`, `ui`, `options`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Hierarchical selection input for nested data — categories, org charts, file trees, permission trees.
 
@@ -1894,6 +2421,8 @@ The field's value is the **selected item only** — whatever shape you gave that
 
 ### nuxtUICheckbox
 
+**Accepted props:** `label`, `description`, `color`, `variant`, `size`, `indicator`, `icon`, `indeterminateIcon`, `trueValue`, `falseValue`, `autofocus`, `name`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Single checkbox with label and description.
 
 📖 Nuxt UI reference: [Checkbox](https://ui.nuxt.com/components/checkbox)
@@ -1916,6 +2445,8 @@ const schema = [
 - `trueValue` / `falseValue` - Custom values emitted for the checked / unchecked states
 
 ### nuxtUICheckboxGroup
+
+**Accepted props:** `options`, `legend`, `valueKey`, `labelKey`, `descriptionKey`, `size`, `variant`, `orientation`, `loop`, `name`, `color`, `indicator`, `icon`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Multiple checkbox selection.
 
@@ -1942,6 +2473,8 @@ const schema = [
 - `name` - Shared form control name for the group
 
 ### nuxtUIRadioGroup
+
+**Accepted props:** `options`, `legend`, `valueKey`, `labelKey`, `descriptionKey`, `size`, `variant`, `orientation`, `loop`, `name`, `color`, `indicator`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Radio button group for single selection.
 
@@ -1979,6 +2512,8 @@ const schema = [
 
 ### nuxtUISwitch
 
+**Accepted props:** `color`, `size`, `loading`, `loadingIcon`, `checkedIcon`, `uncheckedIcon`, `label`, `description`, `defaultValue`, `trueValue`, `falseValue`, `autofocus`, `name`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Toggle switch for boolean values.
 
 📖 Nuxt UI reference: [Switch](https://ui.nuxt.com/components/switch)
@@ -2000,6 +2535,8 @@ const schema = [
 - `trueValue` / `falseValue` - Custom values emitted for the on / off states
 
 ### nuxtUIToggle
+
+**Accepted props:** `toggleLabel`, `icon`, `leadingIcon`, `trailingIcon`, `color`, `variant`, `activeColor`, `activeVariant`, `size`, `square`, `block`, `defaultValue`, `name`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 A button that is pressed on or off, holding a boolean value. Requires `@nuxt/ui` 4.13+.
 
@@ -2032,6 +2569,8 @@ const schema = [
 - `activeColor` / `activeVariant` - Pressed look (Nuxt UI defaults: `primary` / `soft`)
 
 ### nuxtUIToggleGroup
+
+**Accepted props:** `options`, `multiple`, `valueKey`, `labelKey`, `orientation`, `attached`, `loop`, `rovingFocus`, `color`, `variant`, `activeColor`, `activeVariant`, `size`, `name`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 A bar of toggle buttons holding one value, or an array of values with `multiple`. Requires `@nuxt/ui` 4.13+.
 
@@ -2078,6 +2617,8 @@ const schema = [
 
 ### nuxtUIInputDate
 
+**Accepted props:** `defaultValue`, `color`, `variant`, `size`, `highlight`, `fixed`, `autofocus`, `autofocusDelay`, `range`, `separatorIcon`, `icon`, `avatar`, `leading`, `leadingIcon`, `trailing`, `trailingIcon`, `loading`, `loadingIcon`, `placeholder`, `defaultPlaceholder`, `hourCycle`, `step`, `granularity`, `hideTimeZone`, `maxValue`, `minValue`, `isDateUnavailable`, `ui`, `valueType`, `timeZone`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Date and time picker with range support.
 
 📖 Nuxt UI reference: [InputDate](https://ui.nuxt.com/components/input-date)
@@ -2090,8 +2631,7 @@ const schema = [
     $formkit: 'nuxtUIInputDate',
     name: 'eventDate',
     label: 'Event Date',
-    enableTimePicker: false,
-    placeholder: 'Select date',
+    granularity: 'day',
     validation: 'required'
   }
 ]
@@ -2105,8 +2645,7 @@ const schema = [
     $formkit: 'nuxtUIInputDate',
     name: 'appointment',
     label: 'Appointment',
-    enableTimePicker: true,
-    placeholder: 'Select date and time'
+    granularity: 'minute'
   }
 ]
 ```
@@ -2142,6 +2681,8 @@ const schema = [
 
 ### nuxtUIInputTime
 
+**Accepted props:** `color`, `variant`, `size`, `highlight`, `fixed`, `autofocus`, `autofocusDelay`, `defaultValue`, `placeholder`, `defaultPlaceholder`, `hourCycle`, `step`, `stepSnapping`, `granularity`, `hideTimeZone`, `maxValue`, `minValue`, `icon`, `avatar`, `leading`, `leadingIcon`, `trailing`, `trailingIcon`, `loading`, `loadingIcon`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Time picker with 12/24-hour format.
 
 📖 Nuxt UI reference: [InputTime](https://ui.nuxt.com/components/input-time)
@@ -2160,6 +2701,8 @@ const schema = [
 ```
 
 ### nuxtUIColorPicker
+
+**Accepted props:** `size`, `format`, `throttle`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Color selection with multiple format support (`hex`, `rgb`, `hsl`, `cmyk`, `lab`).
 
@@ -2183,6 +2726,8 @@ const schema = [
 :::
 
 ### nuxtUIInputTags
+
+**Accepted props:** `placeholder`, `maxLength`, `color`, `variant`, `size`, `autofocus`, `autofocusDelay`, `deleteIcon`, `highlight`, `fixed`, `addOnPaste`, `addOnTab`, `addOnBlur`, `duplicate`, `delimiter`, `max`, `convertValue`, `displayValue`, `icon`, `avatar`, `leading`, `leadingIcon`, `trailing`, `trailingIcon`, `loading`, `loadingIcon`, `list`, `autocomplete`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Tag input component with a custom delimiter.
 
@@ -2228,6 +2773,8 @@ const schema = [
 
 ### nuxtUIPinInput
 
+**Accepted props:** `color`, `variant`, `size`, `length`, `autofocus`, `autofocusDelay`, `highlight`, `fixed`, `defaultValue`, `mask`, `otp`, `separator`, `pinType`, `placeholder`, `name`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 PIN/OTP entry component.
 
 📖 Nuxt UI reference: [PinInput](https://ui.nuxt.com/components/pin-input)
@@ -2252,6 +2799,8 @@ const schema = [
 - `separator` - Insert a separator between inputs (index or list of indexes)
 
 ### nuxtUIInputRating
+
+**Accepted props:** `color`, `size`, `orientation`, `icon`, `emptyIcon`, `readonly`, `clearable`, `hoverable`, `length`, `step`, `defaultValue`, `name`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Star-based rating input for numeric values.
 
@@ -2281,6 +2830,8 @@ const schema = [
 
 ### nuxtUISlider
 
+**Accepted props:** `color`, `size`, `orientation`, `tooltip`, `defaultValue`, `name`, `inverted`, `min`, `max`, `step`, `minStepsBetweenThumbs`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Range slider for numeric values.
 
 📖 Nuxt UI reference: [Slider](https://ui.nuxt.com/components/slider)
@@ -2305,6 +2856,8 @@ The slider's thumb is taller than its track and overflows it, so it touches the 
 :::
 
 ### nuxtUICalendar
+
+**Accepted props:** `calendarType`, `range`, `multiple`, `color`, `variant`, `size`, `weekNumbers`, `monthControls`, `yearControls`, `viewControl`, `defaultValue`, `minValue`, `maxValue`, `isDateDisabled`, `isDateUnavailable`, `ui`, `valueType`, `timeZone`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Bare date-grid picker with day, month, and year views, supporting range and multiple selection.
 
@@ -2367,6 +2920,8 @@ The calendar grid fills its container by default (matching Nuxt UI's own `UCalen
 
 ### nuxtUIFileUpload
 
+**Accepted props:** `highlight`, `multiple`, `accept`, `icon`, `label`, `description`, `color`, `variant`, `size`, `layout`, `position`, `dropzone`, `interactive`, `required`, `reset`, `fileIcon`, `fileImage`, `fileDelete`, `fileDeleteIcon`, `preview`, `name`, `ui`, `upload`, `uploadDone`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Drag/drop and click-to-browse file input with previews.
 
 📖 Nuxt UI reference: [FileUpload](https://ui.nuxt.com/components/file-upload)
@@ -2424,19 +2979,23 @@ const schema = [
 ]
 ```
 
-Validation rules (registered by `createNuxtUiFormkitConfig()`): `maxFileSize:5MB`, `minFileSize:10kb`, `maxFiles:3`. Sizes take bytes or a `b|kb|mb|gb` suffix.
+Validation rules (registered by the module, or by `createNuxtUiFormkitConfig()` with `autoRegister: false`): `maxFileSize:5MB`, `minFileSize:10kb`, `maxFiles:3`. Sizes take bytes or a `b|kb|mb|gb` suffix.
 
-An invalid limit (`maxFileSize:5M`, `maxFileSize:1,5MB`, `maxFiles:abc`) does not disable the rule: it rejects every file and logs one warning naming the rule. Messages exist in English and German. To add your own rules or messages without losing these, pass them to the helper, which merges them per locale:
+An invalid limit (`maxFileSize:5M`, `maxFileSize:1,5MB`, `maxFiles:abc`) does not disable the rule: it rejects every file and logs one warning naming the rule. Messages exist in English, German and French. To add your own language or change a text, put `messages` in your `formkit.config.ts`; they are merged per locale over the module's:
 
-```typescript
-createNuxtUiFormkitConfig({
+```typescript [formkit.config.ts]
+export default {
   messages: { en: { validation: { maxFileSize: 'Too big.' } } },
-})
+}
 ```
 
-`fileRules` and `fileRuleMessages` are also exported from `@sfxcode/nuxt-ui-formkit/utils` for a config that doesn't use the helper.
+(With `autoRegister: false`, pass them to `createNuxtUiFormkitConfig({ messages })` instead.)
+
+`fileRules` and `fileRuleMessages` are exported from `@sfxcode/nuxt-ui-formkit/utils`; see [Utilities](/api/utilities#file-rules).
 
 ### nuxtUIEditor
+
+**Accepted props:** `contentType`, `starterKit`, `placeholder`, `markdown`, `image`, `mention`, `editorHandlers`, `extensions`, `autofocus`, `toolbar`, `toolbarItems`, `bubbleToolbar`, `bubbleToolbarItems`, `dragHandle`, `suggestionMenu`, `suggestionMenuItems`, `mentionItems`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Tiptap-based rich text editor with a built-in formatting toolbar.
 
@@ -2679,6 +3238,8 @@ Output components render data in read-only mode with beautiful formatting. Perfe
 
 ### nuxtUIOutputEditor
 
+**Accepted props:** `contentType`, `markdownOptions`, `markdownPlugins`, `markdownComponents`, `sanitizeOptions`, `jsonIndent`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Read-only counterpart of `nuxtUIEditor`. Renders the editor's stored value by `contentType`:
 
 - `markdown` (default): rendered with [Comark](https://comark.dev) (`@comark/vue`)
@@ -2694,6 +3255,8 @@ const schema = [
 For markdown, `markdownOptions`, `markdownPlugins` and `markdownComponents` are passed to Comark.
 
 ### nuxtUIOutputText
+
+**Accepted props:** `convertValue`, `size`, `color`, `variant`, `icon`, `iconTooltip`, `leadingIcon`, `leadingIconTooltip`, `trailingIcon`, `trailingIconTooltip`, `leading`, `trailing`, `onIconClicked`, `onLeadingIconClicked`, `onTrailingIconClicked`, `outputType`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Display text with style customization and icons.
 
@@ -2795,6 +3358,8 @@ const schema = [
 
 ### nuxtUIOutputLink
 
+**Accepted props:** `size`, `color`, `variant`, `icon`, `iconTooltip`, `leadingIcon`, `leadingIconTooltip`, `trailingIcon`, `trailingIconTooltip`, `leading`, `trailing`, `target`, `rel`, `underline`, `onIconClicked`, `onLeadingIconClicked`, `onTrailingIconClicked`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Display URLs with automatic link generation.
 
 **Schema Example:**
@@ -2826,6 +3391,8 @@ const schema = [
 ## Formatted Outputs
 
 ### nuxtUIOutputNumber
+
+**Accepted props:** `size`, `color`, `variant`, `icon`, `iconTooltip`, `leadingIcon`, `leadingIconTooltip`, `trailingIcon`, `trailingIconTooltip`, `leading`, `trailing`, `locale`, `formatOptions`, `onIconClicked`, `onLeadingIconClicked`, `onTrailingIconClicked`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Display numbers with advanced formatting (currency, percentage, decimal).
 
@@ -2946,6 +3513,8 @@ const metricsSchema = [
 
 ### nuxtUIOutputProgress
 
+**Accepted props:** `size`, `color`, `variant`, `icon`, `iconTooltip`, `leadingIcon`, `leadingIconTooltip`, `trailingIcon`, `trailingIconTooltip`, `leading`, `trailing`, `onIconClicked`, `onLeadingIconClicked`, `onTrailingIconClicked`, `max`, `status`, `orientation`, `animation`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Display a numeric value as a progress bar.
 
 **Schema Example:**
@@ -2978,6 +3547,8 @@ const schema = [
 
 ### nuxtUIOutputProgressGroup
 
+**Accepted props:** `max`, `status`, `color`, `size`, `orientation`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Display several values as one segmented bar (Nuxt UI's `ProgressGroup`), e.g. a storage or budget breakdown.
 
 **Schema Example:**
@@ -3007,6 +3578,8 @@ const data = {
 - `orientation: 'vertical'` stacks the bar; `ui.progressGroup` is forwarded to `UProgressGroup`.
 
 ### nuxtUIOutputRating
+
+**Accepted props:** `size`, `color`, `variant`, `icon`, `iconTooltip`, `leadingIcon`, `leadingIconTooltip`, `trailingIcon`, `trailingIconTooltip`, `leading`, `trailing`, `onIconClicked`, `onLeadingIconClicked`, `onTrailingIconClicked`, `length`, `emptyIcon`, `orientation`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Display a numeric rating as a read-only row of stars.
 
@@ -3039,6 +3612,8 @@ const schema = [
 
 ### nuxtUIOutputDate
 
+**Accepted props:** `size`, `color`, `variant`, `icon`, `iconTooltip`, `leadingIcon`, `leadingIconTooltip`, `trailingIcon`, `trailingIconTooltip`, `leading`, `trailing`, `dateStyle`, `timeStyle`, `locale`, `relative`, `onIconClicked`, `onLeadingIconClicked`, `onTrailingIconClicked`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Display dates and times with customizable formatting.
 
 **Schema Example:**
@@ -3049,13 +3624,14 @@ const schema = [
     $formkit: 'nuxtUIOutputDate',
     name: 'createdAt',
     label: 'Created',
-    format: 'PPP' // October 14, 2023
+    dateStyle: 'long' // October 14, 2023
   },
   {
     $formkit: 'nuxtUIOutputDate',
     name: 'updatedAt',
     label: 'Last Updated',
-    format: 'Pp', // Oct 14, 2023, 3:30 PM
+    dateStyle: 'medium',
+    timeStyle: 'short', // Oct 14, 2023, 3:30 PM
   },
   {
     $formkit: 'nuxtUIOutputDate',
@@ -3066,14 +3642,15 @@ const schema = [
 ]
 ```
 
-**Format Options:**
-- `PP` - Oct 14, 2023
-- `PPP` - October 14, 2023
-- `PPPP` - Saturday, October 14, 2023
-- `Pp` - Oct 14, 2023, 3:30 PM
-- `relative: true` - Relative time (e.g., "2 hours ago")
+**Format options** (rendered with `NuxtTime`, so they are `Intl.DateTimeFormat` options):
+- `dateStyle` - `'full'`, `'long'`, `'medium'` (default) or `'short'`
+- `timeStyle` - `'full'`, `'long'`, `'medium'` or `'short'`; omit it to show the date only
+- `locale` - a BCP 47 tag such as `'de-DE'`
+- `relative: true` - relative time (e.g., "2 hours ago")
 
 ### nuxtUIOutputBoolean
+
+**Accepted props:** `size`, `color`, `variant`, `icon`, `iconTooltip`, `leadingIcon`, `leadingIconTooltip`, `trailingIcon`, `trailingIconTooltip`, `leading`, `trailing`, `trueValue`, `falseValue`, `trueIcon`, `trueIconTooltip`, `falseIcon`, `falseIconTooltip`, `onIconClicked`, `onLeadingIconClicked`, `onTrailingIconClicked`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Display boolean values with custom text and icons.
 
@@ -3089,8 +3666,7 @@ const schema = [
     falseValue: 'Inactive',
     trueIcon: 'i-lucide-check-circle',
     falseIcon: 'i-lucide-x-circle',
-    trueColor: 'green',
-    falseColor: 'red'
+    color: 'success'
   },
   {
     $formkit: 'nuxtUIOutputBoolean',
@@ -3107,6 +3683,8 @@ const schema = [
 ## Collection Outputs
 
 ### nuxtUIOutputList
+
+**Accepted props:** `convertValue`, `size`, `color`, `variant`, `icon`, `iconTooltip`, `leadingIcon`, `leadingIconTooltip`, `trailingIcon`, `trailingIconTooltip`, `leading`, `trailing`, `listType`, `separator`, `itemClass`, `onIconClicked`, `onLeadingIconClicked`, `onTrailingIconClicked`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Display arrays/lists with various styles.
 
@@ -3212,6 +3790,8 @@ const schema = [
 
 ### nuxtUIOutputBadge
 
+**Accepted props:** `size`, `color`, `variant`, `icon`, `iconTooltip`, `leadingIcon`, `leadingIconTooltip`, `trailingIcon`, `trailingIconTooltip`, `leading`, `trailing`, `onIconClicked`, `onLeadingIconClicked`, `onTrailingIconClicked`, `badgeIcon`, `square`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Display a single value as a status badge.
 
 ::: tip
@@ -3247,6 +3827,8 @@ const schema = [
 ## Profile Outputs
 
 ### nuxtUIOutputUser
+
+**Accepted props:** `size`, `color`, `variant`, `icon`, `iconTooltip`, `leadingIcon`, `leadingIconTooltip`, `trailingIcon`, `trailingIconTooltip`, `leading`, `trailing`, `onIconClicked`, `onLeadingIconClicked`, `onTrailingIconClicked`, `orientation`, `chip`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Display a name, description, and avatar together as a profile-style entry.
 
@@ -3292,6 +3874,8 @@ const data = {
 - `orientation: 'vertical'` stacks the avatar above the name/description instead of side-by-side.
 
 ### nuxtUIOutputAvatar
+
+**Accepted props:** `icon`, `alt`, `size`, `chip`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Display an image with a text or icon fallback (Nuxt UI's `Avatar`).
 
@@ -3434,7 +4018,7 @@ const profileSchema = [
     $formkit: 'nuxtUIOutputDate',
     name: 'joinDate',
     label: 'Join Date',
-    format: 'PPP'
+    dateStyle: 'long'
   },
   {
     $formkit: 'nuxtUIOutputDate',
@@ -3457,8 +4041,7 @@ const profileSchema = [
     falseValue: 'Inactive',
     trueIcon: 'i-lucide-check-circle',
     falseIcon: 'i-lucide-x-circle',
-    trueColor: 'green',
-    falseColor: 'red'
+    color: 'success'
   },
   {
     $formkit: 'nuxtUIOutputBoolean',
@@ -3507,8 +4090,8 @@ All output components support:
 - `name` (required) - Field name in data object
 - `label` - Display label
 - `help` - Help text below value
-- `color` - Component color
-- `size` - Component size
+- `color` - Component color (not on `nuxtUIOutputAvatar`, `nuxtUIOutputEditor`)
+- `size` - Component size (not on `nuxtUIOutputEditor`)
 
 ### Icon Tooltips
 
@@ -3633,6 +4216,23 @@ const schema = [
 ```
 
 ## Props
+
+Every prop of `nuxtUIRepeater`, by group (details in the sections below). A prop that is not on this list is not a repeater prop and has no effect; `test/repeater-docs.test.ts` keeps this page and the definition in step.
+
+| Group | Props |
+| --- | --- |
+| Items | `newItem`, `minItems`, `maxItems` |
+| Insert button | `insertButtonLabel`, `insertButtonClass`, `insertButtonSize`, `alwaysDisplayInsertButton` |
+| Item buttons | `displayAddButton`, `displayCloneButton`, `displayDeleteButton`, `hideMoveButtons`, `hideButtonGroup`, `buttonSize`, `buttonVariant`, `buttonGroupClass`, `buttonGroupItemClass` |
+| Layout | `listClass`, `listItemClass` |
+| Drag and drop | `draggable`, `displayDragHandle`, `dragHandleClass`, `dragHandleIconName` |
+| Accessible text | `moveUpLabel`, `moveDownLabel`, `removeLabel`, `cloneLabel`, `addBelowLabel`, `dragHandleLabel`, `dragHandleHint`, `movedAnnouncement` |
+
+`displayAddButton`, `displayCloneButton` and `displayDeleteButton` are opt-in (the schema shows them only when set); `hideMoveButtons` and `hideButtonGroup` switch buttons off. Both vocabularies are kept so existing forms keep working.
+
+### Resetting
+
+Reset a form that contains a repeater with `useFormKitForm(id).reset()` or the Reset button of `FUDataEdit`: both restore the rows and the values in them, and remove rows added since. Calling FormKit's own `reset(id)` from `@formkit/core` directly leaves the rows but empties their fields.
 
 ### newItem
 
@@ -3768,9 +4368,10 @@ Enable drag-and-drop reordering with a drag handle:
   type="nuxtUIRepeater"
   name="tasks"
   :new-item="{ title: '', priority: 'medium' }"
-  :display-drag-handle="true"
+  draggable
+  display-drag-handle
   drag-handle-class="cursor-grab active:cursor-grabbing"
-  drag-handle-icon-class="i-lucide-grip-vertical"
+  drag-handle-icon-name="i-lucide-grip-vertical"
 >
   <!-- form fields -->
 </FormKit>
@@ -3778,9 +4379,12 @@ Enable drag-and-drop reordering with a drag handle:
 
 **Props:**
 
-- **displayDragHandle** - Enable drag-and-drop reordering (default: false)
-- **dragHandleClass** - CSS class for the drag handle container (default: 'formkit-repeater-drag-handle')
-- **dragHandleIconClass** - Icon class for the drag handle (default: 'i-lucide-grip-vertical')
+- **draggable** - Allow items to be dragged to reorder them (default: false)
+- **displayDragHandle** - Show the drag handle; independent of `draggable` (default: false)
+- **dragHandleClass** - CSS class for the drag handle container, added to 'formkit-repeater-drag-handle'
+- **dragHandleIconName** - Icon for the drag handle (default: 'i-lucide-grip-vertical')
+
+`draggable` and `displayDragHandle` are two switches: set both for the usual handle-based reordering. See [Drag & Drop Configuration](/components/repeater-drag-configuration) for every combination.
 
 When drag-and-drop is enabled:
 - Items can be reordered by dragging the handle icon
@@ -3791,11 +4395,21 @@ When drag-and-drop is enabled:
 
 ## Auto-Animate
 
-Repeaters automatically use `@formkit/auto-animate` for smooth animations when items are added, removed, or reordered.
+Repeaters can animate with `@formkit/auto-animate` when items are added, removed, or reordered. It is **off by default**: turn it on with the `autoAnimate` module option.
 
 ### Configure Animation
 
-In your `formkit.config.ts`:
+The module option registers the plugin with sensible targets (250ms ease-in-out on the sections of every input, forms and the repeater list):
+
+```typescript [nuxt.config.ts]
+export default defineNuxtConfig({
+  nuxtUiFormkit: { autoAnimate: true },
+  // or with your own arguments:
+  // nuxtUiFormkit: { autoAnimate: { options: { duration: 400 }, targets: { nuxtUIRepeater: ['input'] } } },
+})
+```
+
+Or register it yourself in `formkit.config.ts` (it replaces the module's):
 
 ```typescript
 import { createAutoAnimatePlugin } from '@sfxcode/nuxt-ui-formkit/formkit'
@@ -4138,6 +4752,157 @@ Accessibility: the drag handle's arrow keys announce each move to screen readers
 
 ---
 
+<!-- https://sfxcode.github.io/nuxt-ui-formkit/components/repeater-drag-configuration.md -->
+
+# Repeater Drag & Drop Configuration
+
+Part of the [Repeater](/components/repeater) docs: the reference for the drag props and how they combine.
+
+The repeater component supports drag-and-drop functionality with visual drag handles. These features are controlled through separate properties for maximum flexibility.
+
+## Properties
+
+### `draggable` (Boolean)
+Controls whether repeater items can be dragged and dropped to reorder them.
+
+- **Type**: `Boolean`
+- **Default**: `false`
+- **Usage**: Set to `true` to enable drag-and-drop reordering
+
+```typescript
+{
+  $formkit: 'nuxtUIRepeater',
+  draggable: true, // Enable drag-and-drop functionality
+  // ... other props
+}
+```
+
+### `displayDragHandle` (Boolean, Optional)
+Controls whether a visual drag handle icon is displayed for each item.
+
+- **Type**: `Boolean`
+- **Default**: `false`
+- **Usage**: Set to `true` to show a visual drag handle indicator
+
+```typescript
+{
+  $formkit: 'nuxtUIRepeater',
+  displayDragHandle: true, // Show visual drag handle
+  // ... other props
+}
+```
+
+### `dragHandleIconName` (String, Optional)
+Customizes the icon used for the drag handle.
+
+- **Type**: `String`
+- **Default**: `'i-lucide-grip-vertical'`
+- **Usage**: Provide any valid Nuxt UI icon name
+
+```typescript
+{
+  $formkit: 'nuxtUIRepeater',
+  displayDragHandle: true,
+  dragHandleIconName: 'i-lucide-grip-horizontal', // Custom drag icon
+  // ... other props
+}
+```
+
+### `dragHandleClass` (String, Optional)
+Adds custom CSS classes to the drag handle wrapper.
+
+- **Type**: `String`
+- **Default**: `'formkit-repeater-drag-handle'` (always applied)
+- **Usage**: Provide additional CSS classes for styling
+
+```typescript
+{
+  $formkit: 'nuxtUIRepeater',
+  displayDragHandle: true,
+  dragHandleClass: 'my-custom-handle-class',
+  // ... other props
+}
+```
+
+## Usage Examples
+
+### Drag-and-Drop with Visual Handle
+```typescript
+{
+  $formkit: 'nuxtUIRepeater',
+  name: 'items',
+  draggable: true,
+  displayDragHandle: true,
+  dragHandleIconName: 'i-lucide-grip-vertical',
+  children: [
+    // ... item fields
+  ]
+}
+```
+
+### Drag-and-Drop without Visual Handle
+Items are draggable by clicking anywhere on the item.
+
+```typescript
+{
+  $formkit: 'nuxtUIRepeater',
+  name: 'items',
+  draggable: true,
+  displayDragHandle: false, // or omit this property
+  children: [
+    // ... item fields
+  ]
+}
+```
+
+### Visual Handle Only (No Drag Functionality)
+Display a handle for visual indication without enabling drag functionality.
+
+```typescript
+{
+  $formkit: 'nuxtUIRepeater',
+  name: 'items',
+  draggable: false, // or omit this property
+  displayDragHandle: true,
+  children: [
+    // ... item fields
+  ]
+}
+```
+
+### No Drag Functionality (Default)
+```typescript
+{
+  $formkit: 'nuxtUIRepeater',
+  name: 'items',
+  // draggable defaults to false
+  // displayDragHandle defaults to false
+  children: [
+    // ... item fields
+  ]
+}
+```
+
+## Key Differences
+
+| Property | Controls | Default |
+|----------|----------|---------|
+| `draggable` | Whether items can be dragged/reordered | `false` |
+| `displayDragHandle` | Whether to show visual drag handle icon | `false` |
+
+**Important**: These properties are independent:
+- You can enable `draggable` without showing a handle (entire item is draggable)
+- You can show a handle without enabling drag functionality (visual only)
+- Both must be `true` for the typical drag-and-drop with handle experience
+
+## Technical Notes
+
+- The drag handle uses Nuxt UI's `UIcon` component for consistent icon rendering
+- Drag functionality is implemented using native HTML5 drag-and-drop events
+- The `draggable` attribute on DOM elements is controlled by the `draggable` property, not `displayDragHandle`
+
+---
+
 <!-- https://sfxcode.github.io/nuxt-ui-formkit/components/multi-step.md -->
 
 # Multi-Step
@@ -4151,21 +4916,16 @@ Unlike most other input components, both require the `createMultiStepPlugin()` p
 
 ## Setup
 
+Turn the plugin on in the module options:
+
 ```typescript
-// formkit.config.ts
-import type { DefaultConfigOptions } from '@formkit/vue'
-import { nuxtUIInputs } from '@sfxcode/nuxt-ui-formkit/definitions'
-import { createMultiStepPlugin } from '@sfxcode/nuxt-ui-formkit/plugins'
-
-const config: DefaultConfigOptions = {
-  inputs: { ...nuxtUIInputs },
-  plugins: [
-    createMultiStepPlugin(),
-  ],
-}
-
-export default config
+// nuxt.config.ts
+export default defineNuxtConfig({
+  nuxtUiFormkit: { multiStep: true },
+})
 ```
+
+That registers `createMultiStepPlugin()` next to the inputs the module already registers. With `autoRegister: false`, use `createNuxtUiFormkitConfig({ multiStep: true })` in your `formkit.config.ts`, or add `createMultiStepPlugin()` (from `@sfxcode/nuxt-ui-formkit/plugins`) to your own `plugins` array.
 
 ## Basic Usage
 
@@ -4270,9 +5030,9 @@ wizard?.previous()
 
 ## Validation Gating
 
-With `allow-incomplete="false"`, clicking "Next" (or a tab, or calling `goTo`/`next` programmatically) on a step with invalid fields triggers that step's validation messages and blocks the transition until the fields validate. Leave `allowIncomplete` unset (or `true`) to let users move freely between steps regardless of validation state.
+With `:allow-incomplete="false"` (bound: a plain `allow-incomplete="false"` is the string `'false'`, which counts as true), clicking "Next" (or a tab, or calling `goTo`/`next` programmatically) on a step with invalid fields triggers that step's validation messages and blocks the transition until the fields validate. Leave `allowIncomplete` unset (or `true`) to let users move freely between steps regardless of validation state.
 
-With `allow-incomplete="false"`, the current step's own "Next" button and any not-yet-visited tab are also proactively `disabled` while the current step is invalid, rather than left clickable-but-inert — both re-enable automatically once the current step's fields validate. Already-visited tabs (including the active one) always stay enabled, since moving backward is never gated.
+With `:allow-incomplete="false"`, the current step's own "Next" button and any not-yet-visited tab are also proactively `disabled` while the current step is invalid, rather than left clickable-but-inert — both re-enable automatically once the current step's fields validate. Already-visited tabs (including the active one) always stay enabled, since moving backward is never gated.
 
 ## Next Steps
 
@@ -4804,7 +5564,7 @@ const schema = [
 
 ### submitLabel
 - **Type:** `String`
-- **Default:** `'Save'`
+- **Default:** the localized "Save" (Nuxt UI locale; English, German, French)
 - **Description:** Label text for the submit button.
 
 ```vue
@@ -4840,7 +5600,7 @@ const schema = [
 
 ### resetLabel
 - **Type:** `String`
-- **Default:** `'Reset'`
+- **Default:** the localized "Reset" (Nuxt UI locale; English, German, French)
 - **Description:** Label text for the reset button.
 
 ```vue
@@ -5821,6 +6581,73 @@ Every call to `useFormKitEditorSchema()` generates its own unique internal ids f
 
 ---
 
+<!-- https://sfxcode.github.io/nuxt-ui-formkit/api/public-api.md -->
+
+
+# Public API
+
+From 2.0 the module follows semantic versioning for the surface listed on this page: a **patch** or **minor** release never removes or changes the behavior of anything here; a **major** one may. Everything not listed is internal and can change in any release, even if you can technically reach it.
+
+A test (`test/public-api.test.ts`) holds the lists below, so a name cannot become public or disappear by accident.
+
+## Module options
+
+Set under `nuxtUiFormkit` in `nuxt.config.ts`. Names, defaults and meaning are covered by semantic versioning; see [Installation](/getting-started/installation#module-options) for each.
+
+| Option | Default |
+| --- | --- |
+| `autoRegister` | `true` |
+| `localeSync` | `true` |
+| `locales` | `['en']` |
+| `inputs` | `{}` |
+| `plugins` | `[]` |
+| `autoAnimate` | `false` |
+| `iconLoader` | `false` |
+| `multiStep` | `false` |
+| `formPrefix` | `true` |
+| `tailwindSource` | `true` (see [Styling](/getting-started/styling)) |
+| `diagnostics` | `true` (see [Known Limitations](/getting-started/known-limitations)) |
+
+## Components
+
+Registered globally by the module: `FUDataEdit`, `FUDataView`, `FUDataDebug`, `FUAutoForm`.
+
+## FormKit types
+
+The `nuxtUI*` input and output types (and their `form*` aliases), with the props documented on the [Inputs](/components/inputs), [Outputs](/components/outputs), [Repeater](/components/repeater) and [Multi-Step](/components/multi-step) pages. The `FU*` input and output components behind them are not imported directly; use the FormKit types.
+
+## Auto-imported composables
+
+Available in your app without an import:
+
+| Composable | Types |
+| --- | --- |
+| `useFormKitForm` | `UseFormKitFormOptions` |
+| `useFormKitOverlay` | `FormKitOverlayEditOptions`, `FormKitOverlayAutoOptions` |
+| `useFormKitAutoForm`, `inferFormSchema`, `inferFormSchemaFromValibot`, `inferFormSchemaFromZod` | `AutoFormOverride`, `AutoFormOverrides` |
+| `useFormKitEditor` | |
+| `useFormKitEditorSchema` | |
+| `useFormKitSchema` | |
+
+The other composables in the source (`useFormKitRepeater`, `useFormKitMultiStep`, `useFormKitListboxTransfer`, ...) belong to the repeater, multi-step and transfer-list implementations and are not auto-imported.
+
+## Package subpaths
+
+| Import | Exports |
+| --- | --- |
+| `@sfxcode/nuxt-ui-formkit/formkit` | everything from `/definitions` and `/plugins`, plus `createNuxtUiFormkitConfig` |
+| `@sfxcode/nuxt-ui-formkit/definitions` | `nuxtUIInputs`, `nuxtUIOutputs`, `formInputs`, `formOutputs`, and one `nuxtUI<Type>Definition` for every registered type |
+| `@sfxcode/nuxt-ui-formkit/plugins` | `addNuxtAsteriskPlugin`, `createAutoAnimatePlugin`, `createAutosavePlugin`, `createMultiStepPlugin` |
+| `@sfxcode/nuxt-ui-formkit/utils` | `mergeFormValue`, `diffFormValue`, `isSameFormValue`, `nullGroupsToObjects`, `emptyGroupsToNull`, `schemaGroupPaths`, `createXhrUploader`, `extendFormkitLocale`, `fileRules`, `fileRuleMessages`, `formatFileSize`, `parseFileSize` |
+
+The package root exports only the Nuxt module. Types exported next to these: `NullGroupPaths`, `FormValueChanges`, `FileUploader`, `FileUploadContext`, `XhrUploaderOptions` (`/utils`), `AutoAnimateTargets`, `AutosaveOptions` (`/plugins`).
+
+## Not public
+
+Reachable or visible, but not covered: `useFormKitInput` and `useFormKitOutput` (the shared helpers of the wrapped components), the color and duration converters, the schema inference internals, the CSS classes and DOM structure the components render, and the messages the module prints. Building your own input on top of these is not supported yet; if you need one of them, open an issue so it can be made public deliberately.
+
+---
+
 <!-- https://sfxcode.github.io/nuxt-ui-formkit/api/utilities.md -->
 
 # Utilities
@@ -5828,44 +6655,13 @@ Every call to `useFormKitEditorSchema()` generates its own unique internal ids f
 
 ## Composables
 
-### useFormKitInput
-
-Helper composable for binding FormKit context to Nuxt UI input props.
-
-```typescript
-import { useFormKitInput } from '@sfxcode/nuxt-ui-formkit'
-
-const props = useFormKitInput(context, {
-  color: 'primary',
-  size: 'md'
-})
-```
-
-**Parameters:**
-- `context` - FormKit node context
-- `defaults` - Default props for the component
-
-**Returns:** Reactive props object with FormKit bindings
-
-### useFormKitOutput
-
-Helper composable for output components.
-
-```typescript
-import { useFormKitOutput } from '@sfxcode/nuxt-ui-formkit'
-
-const props = useFormKitOutput(context, {
-  color: 'neutral'
-})
-```
+The composables below are **auto-imported** by the module (see [Public API](/api/public-api#auto-imported-composables)): use them in components, pages and composables without an import. The package root exports only the module itself.
 
 ### useFormKitForm
 
 Helper composable for driving a `<FormKit type="form">` from outside code - submit, reset, errors, and (optionally) [Standard Schema](/components/standard-schema) validation.
 
 ```typescript
-import { useFormKitForm } from '@sfxcode/nuxt-ui-formkit'
-
 const { submit, reset, isValid, isSubmitted, isDirty, changes, hasErrors, isLoading, error } = useFormKitForm('my-form', {
   standardSchema: registrationSchema, // optional - see /components/standard-schema
 })
@@ -5912,15 +6708,13 @@ import { createAutosavePlugin } from '@sfxcode/nuxt-ui-formkit/plugins'
 Opens [`FUDataEdit`](/components/data-edit) or [`FUAutoForm`](/components/auto-form) in a `UModal`/`USlideover` via Nuxt UI's `useOverlay` - see [the full guide](/components/overlay) for details.
 
 ```typescript
-import { useFormKitOverlay } from '@sfxcode/nuxt-ui-formkit'
-
 const overlay = useFormKitOverlay()
 
 const result = await overlay.edit({ data, schema, title }) // hand-written schema
 const inferred = await overlay.auto({ data, title }) // schema inferred via FUAutoForm
 ```
 
-**Parameters (`edit`):** `data`, `schema`, `title` *(optional)*, `as` *(optional, `'modal' | 'slideover'`, default `'modal'`)*
+**Parameters (`edit`):** `data`, `schema`, `title` *(optional)*, `as` *(optional, `'modal' | 'slideover'`, default `'modal'`)*, `confirmDiscard` *(optional, default `false`: ask before unsaved edits are discarded on Cancel/Esc/backdrop/X)*
 
 **Parameters (`auto`):** `data`/`valibotSchema`/`zodSchema`/`overrides` *(optional)*, `title` *(optional)*, `as` *(optional)*
 
@@ -5931,8 +6725,6 @@ const inferred = await overlay.auto({ data, title }) // schema inferred via FUAu
 Schema builder utilities for creating FormKit schemas programmatically.
 
 ```typescript
-import { useFormKitSchema } from '@sfxcode/nuxt-ui-formkit'
-
 const { addList, addElement, addListGroup, addComponent } = useFormKitSchema()
 
 const schema = [
@@ -5952,14 +6744,13 @@ const schema = [
 - `addGroup(name, children, render, formKitAttrs)` - Add a FormKit group
 - `addList(name, children, dynamic, render, formKitAttrs)` - Add a FormKit list
 - `addListGroup(children, render, formKitAttrs)` - Add a repeating list group
+- `addElementsInOuterDiv(children, innerClass, outerClass, label, help, render)` - Wrap elements in FormKit's outer/label/help chrome, for a hand-built section that should look like an input
 
 ### useFormKitEditor / useFormKitEditorSchema
 
 Builds a form that edits the properties of another FormKit schema node (type, label, validation, options, ...) and converts its data back into a real `{ $formkit: ... }` node - see [the full guide](/components/input-editor) for details.
 
 ```typescript
-import { useFormKitEditor, useFormKitEditorSchema } from '@sfxcode/nuxt-ui-formkit'
-
 const { schemaToEditorData, editorDataToSchema } = useFormKitEditor()
 const { editorSchema } = useFormKitEditorSchema() // pass `false` to lock the field type
 
@@ -6016,101 +6807,17 @@ Display component for read-only data presentation.
 Development tool for debugging form data and state.
 
 ```vue
-<FUDataDebug
-  :data="formData"
-  :show-json="true"
-/>
+<FUDataDebug :data="formData" header="Form data" />
 ```
 
 **Props:**
-- `data` - Data object to debug
-- `showJson` - Display formatted JSON (default: true)
+- `data` - Data object to show as formatted JSON (a "no data" text when empty, translated)
+- `header` - Title of the collapsible (default `'Debug Data'`)
+- `textClass` - Classes of the `<pre>` (default `'text-xs'`)
 
-## Type Definitions
-
-### FormKit Schema Types
-
-```typescript
-import type { FormKitSchemaNode } from '@formkit/core'
-
-// Schema node definition
-interface SchemaNode {
-  $formkit?: string
-  $el?: string
-  $cmp?: string
-  name?: string
-  label?: string
-  validation?: string
-  children?: SchemaNode[]
-  if?: string
-  attrs?: Record<string, any>
-  props?: Record<string, any>
-}
-```
-
-### Component Props Types
-
-```typescript
-// Input component props
-interface NuxtUIInputProps {
-  name: string
-  label?: string
-  help?: string
-  placeholder?: string
-  validation?: string
-  disabled?: boolean
-  required?: boolean
-  inputType?: 'text' | 'email' | 'password' | 'url' | 'tel' | 'number' | 'search'
-  leadingIcon?: string
-  trailingIcon?: string
-  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
-  color?: string
-}
-
-// Output component props
-interface NuxtUIOutputProps {
-  name: string
-  label?: string
-  help?: string
-  color?: string
-  size?: string
-  leadingIcon?: string
-  trailingIcon?: string
-}
-```
+The default slot renders above the JSON, for extra debug output.
 
 ## Utilities
-
-### Color Conversion
-
-Convert between color formats (hex, rgb, hsl).
-
-```typescript
-import { hexToRgb, rgbToHex, hslToRgb } from '@sfxcode/nuxt-ui-formkit'
-
-// Convert hex to RGB
-const rgb = hexToRgb('#ff0000') // { r: 255, g: 0, b: 0 }
-
-// Convert RGB to hex
-const hex = rgbToHex(255, 0, 0) // '#ff0000'
-
-// Convert HSL to RGB
-const rgb2 = hslToRgb(0, 100, 50) // { r: 255, g: 0, b: 0 }
-```
-
-### Duration Conversion
-
-Convert time durations between formats.
-
-```typescript
-import { parseDuration, formatDuration } from '@sfxcode/nuxt-ui-formkit'
-
-// Parse duration string
-const seconds = parseDuration('1h 30m') // 5400
-
-// Format seconds to readable string
-const formatted = formatDuration(5400) // '1h 30m'
-```
 
 ### Form Values
 
@@ -6144,7 +6851,75 @@ const { value, paths } = nullGroupsToObjects(record, schema) // null groups beco
 const saved = emptyGroupsToNull(formValue, paths) // still-empty groups become null again
 ```
 
+### Localization: `extendFormkitLocale`
+
+Adds or changes this module's own strings (Save, Cancel, the repeater buttons, ...) for a Nuxt UI locale object. Nuxt UI's `extendLocale` cannot take them, because its message type is closed.
+
+```typescript
+import { extendFormkitLocale } from '@sfxcode/nuxt-ui-formkit/utils'
+import { es } from '@nuxt/ui/locale'
+
+const locale = extendFormkitLocale(es, { save: 'Guardar', cancel: 'Cancelar' })
+```
+
+```vue
+<UApp :locale="locale"><NuxtPage /></UApp>
+```
+
+Signature: `extendFormkitLocale(locale, messages)` returns a copy of `locale` with `messages.formkit` merged (earlier extensions are kept, the input is not changed). The built-in languages are English, German and French. All keys, with their English text (`{name}` is a placeholder):
+
+| Key | English |
+| --- | --- |
+| `save`, `cancel`, `reset` | Save, Cancel, Reset |
+| `discardPrompt`, `keepEditing`, `discard` | Discard unsaved changes?, Keep editing, Discard |
+| `yes`, `no` | Yes, No |
+| `noData`, `uploadFailed` | No data available, Upload failed |
+| `validationFailed` | Validation failed: {message} |
+| `addItem`, `moveUp`, `moveDown`, `removeItem`, `duplicateItem`, `addItemBelow` | Add Item, Move up, Move down, Remove item, Duplicate item, Add item below |
+| `dragToReorder`, `dragHandleHint`, `movedTo` | Drag to reorder, Use the up and down arrow keys to reorder, Moved to position {position} of {total} |
+| `moveSelectedToTarget`, `moveAllToTarget`, `moveSelectedToSource`, `moveAllToSource` | Move selected to target, Move all to target, Move selected to source, Move all to source |
+| `editor*` | the labels of the form builder's editor schema (`editorFieldType`, `editorValidationRules`, ...) |
+
+A prop such as `submitLabel` or `removeLabel` still wins over the translated default.
+
+### File rules
+
+`fileRules` are FormKit validation rules for file inputs; the module registers them (with `fileRuleMessages` in English, German and French) when `autoRegister` is on. Use them in `validation`:
+
+```vue
+<FormKit type="nuxtUIFileUpload" name="docs" validation="maxFileSize:5MB|minFileSize:10kb|maxFiles:3" />
+```
+
+| Rule | Meaning |
+| --- | --- |
+| `maxFileSize:5MB` | every file is at most this big (`b`, `kb`, `mb`, `gb` suffix, or plain bytes) |
+| `minFileSize:10kb` | every file is at least this big |
+| `maxFiles:3` | at most this many files |
+
+Helpers from `@sfxcode/nuxt-ui-formkit/utils`: `parseFileSize('5MB')` returns the bytes (`NaN` when invalid), `formatFileSize(5242880)` returns `'5 MB'`, `fileRules` and `fileRuleMessages` are the objects to merge into your own `rules` and `messages` when you wire FormKit by hand (`autoRegister: false`). An invalid limit does not disable a rule: it rejects every file and logs one warning.
+
+### Uploading: `createXhrUploader`
+
+A ready-made uploader for `nuxtUIFileUpload`'s `upload` prop: it POSTs each file as multipart form data with `XMLHttpRequest` (`fetch` cannot report upload progress).
+
+```typescript
+import { createXhrUploader } from '@sfxcode/nuxt-ui-formkit/utils'
+
+const upload = createXhrUploader('/api/files', {
+  method: 'POST', // default
+  fieldName: 'file', // multipart field name, default 'file'
+  headers: { Authorization: `Bearer ${token}` },
+  withCredentials: false, // default
+})
+```
+
+It resolves with the parsed JSON body (or the raw text when it is not JSON) and rejects on a network error, a non-2xx status or an abort. Write your own `FileUploader` for anything else: `(file, { onProgress, signal }) => Promise<unknown>`; call `onProgress(0-100)` and stop when `signal` aborts. See [FileUpload](/components/inputs#nuxtuifileupload).
+
 ## External Module Usage
+
+::: info Only with `autoRegister: false`
+With the default (`autoRegister: true`) the module registers everything below for you; see [Installation](/getting-started/installation#formkit-configuration). The following is for wiring FormKit by hand. Prefer `createNuxtUiFormkitConfig()`, which also adds the asterisk plugin, the file rules and the `form` names.
+:::
 
 ### Import Definitions
 
@@ -6188,11 +6963,14 @@ export default defineFormKitConfig({
 `createNuxtUiFormkitConfig()` registers the `form` names unless you pass `{ formPrefix: false }`. When you wire the inputs yourself, spread `formInputs` and `formOutputs` next to `nuxtUIInputs` and `nuxtUIOutputs`.
 
 **From `@sfxcode/nuxt-ui-formkit/definitions`:**
-- Individual component definitions (e.g., `nuxtUIInputDefinition`, `nuxtUISelectDefinition`)
+- Individual component definitions (e.g., `nuxtUIInputDefinition`, `nuxtUISelectDefinition`, `nuxtUIRepeaterDefinition`)
 
 **From `@sfxcode/nuxt-ui-formkit/utils`:**
 - `mergeFormValue`, `diffFormValue`, `isSameFormValue` - see [Form Values](#form-values)
 - `nullGroupsToObjects`, `emptyGroupsToNull`, `schemaGroupPaths` - the null-group mapping
+- `extendFormkitLocale` - see [Localization](#localization-extendformkitlocale)
+- `fileRules`, `fileRuleMessages`, `parseFileSize`, `formatFileSize` - see [File rules](#file-rules)
+- `createXhrUploader` - see [Uploading](#uploading-createxhruploader)
 
 **From `@sfxcode/nuxt-ui-formkit/plugins`:**
 - FormKit plugins (e.g., `addNuxtAsteriskPlugin`, `createAutosavePlugin`)
@@ -6206,6 +6984,8 @@ export default defineFormKitConfig({
 - Import only needed definitions in external modules
 - Use `FUDataDebug` during development
 :::
+
+The full list of what is public, and what is not, is on [Public API](/api/public-api).
 
 ## Next Steps
 
