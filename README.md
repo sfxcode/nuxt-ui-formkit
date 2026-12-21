@@ -80,6 +80,16 @@ See [Public API](https://sfxcode.github.io/nuxt-ui-formkit/api/public-api) for w
 ⚙️ **Zero-config setup** - Inputs, outputs, the asterisk plugin and the file rules are registered by the module; your own `formkit.config.ts` is merged over them
 - `createNuxtUiFormkitConfig` - Assembles all `nuxtUIXxx` inputs/outputs and this module's plugins into `{ inputs, plugins }` you spread into your own config when you turn `autoRegister` off
 
+🌍 **Localization** - Validation messages and the module's own strings (Save, Cancel, Add Item, ...) follow Nuxt UI's locale, in English, German and French
+- `locales: ['en', 'de', 'fr']` - the languages your app switches between; no `formkit.config.ts`, no `locale` to keep in step
+- `extendFormkitLocale(locale, { save: '...' })` - change or add the module's own strings
+
+🧩 **Your own inputs and plugins** - Registered by path in `nuxt.config.ts`, next to the module's
+- `inputs: { counter: '~/formkit/counter' }` - a custom input or output definition (default export)
+- `plugins: ['~/formkit/trimPlugin']` - a FormKit plugin (default export)
+- `autoAnimate: true` - animate repeaters and forms with `@formkit/auto-animate`
+- See [Custom Inputs and Plugins](https://sfxcode.github.io/nuxt-ui-formkit/getting-started/customizing) for working samples
+
 🔧 **Composables & Utilities** - Reusable form logic
 - `useFormKitSchema` - Schema-based form generation with element builders
 - `useFormKitForm` - Submit/reset/error-management wrapper for a form's imperative APIs, callable from outside the form
@@ -126,6 +136,22 @@ export default defineNuxtConfig({
 ```
 
 That's it, no `formkit.config.ts` needed: the inputs are registered for you. You can now use FormKit Nuxt UI components in your Nuxt app ✨
+
+Common settings are module options (all optional):
+
+```typescript
+export default defineNuxtConfig({
+  nuxtUiFormkit: {
+    locales: ['en', 'de', 'fr'], // validation messages follow the Nuxt UI locale
+    autoAnimate: true, // animate repeaters and forms
+    inputs: { temperature: '~/formkit/temperature' }, // your own definitions, by path
+    plugins: ['~/formkit/helpPlugin'], // your own FormKit plugins, by path
+    multiStep: true, // nuxtUIMultiStep / nuxtUIStep
+  },
+})
+```
+
+Every option is listed in the [installation guide](https://sfxcode.github.io/nuxt-ui-formkit/getting-started/installation#module-options). Something not working? See [Troubleshooting](https://sfxcode.github.io/nuxt-ui-formkit/getting-started/troubleshooting); to test your forms, see [Testing](https://sfxcode.github.io/nuxt-ui-formkit/getting-started/testing).
 
 Upgrading from 1.x? See the [migration guide](https://sfxcode.github.io/nuxt-ui-formkit/getting-started/migration-2.0).
 
@@ -406,7 +432,7 @@ The playground includes comprehensive examples for all components:
 
 ## Requirements
 
-- Node.js 22.12+
+- Node.js 22.12+ (CI runs on 22.13, 22 and 24)
 - Nuxt 4.x (`>=4.0.0`)
 - Vue 3.5+
 - @nuxt/ui 4.13.1+ (some features need newer releases: `PinInput` slot types 4.9+, `ProgressGroup` 4.11+)
