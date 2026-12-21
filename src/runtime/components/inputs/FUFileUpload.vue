@@ -5,6 +5,7 @@ import type { FileUploader } from '../../utils/uploadFile'
 import { createMessage } from '@formkit/core'
 import { computed, onBeforeUnmount, reactive, watch } from 'vue'
 import { formatFileSize } from '../../utils/fileRules'
+import { error as logError } from '../../utils/log'
 import { useFormKitInput } from '../../utils/useFormKitInput'
 
 export interface FormKitFileUploadProps {
@@ -64,19 +65,40 @@ function selectedFiles(): File[] {
   return (Array.isArray(v) ? v : [v]).filter((f): f is File => f instanceof File)
 }
 
+const isUploading = () => entryList.value.some(e => e.state === 'uploading')
+
+function markUploading(): void {
+  const node = props.context.node
+  // One slot per node: if FormKit's own rule validation holds it right now, the
+  // `message-removed` listener below puts ours back when that one goes.
+  if (!node.store[UPLOAD_KEY])
+    node.store.set(createMessage({ type: 'state', blocking: true, visible: false, value: true, key: UPLOAD_KEY, meta: { source: UPLOAD_SOURCE } }))
+}
+
 // FormKit's submit awaits the `validating` state message (see
 // useFormKitStandardSchema), so setting it while uploads run makes submit wait.
+//
+// The key is shared with FormKit's rule validation, which sets it on every
+// revalidation (picking a file triggers one whenever the input has a
+// `validation` prop) and removes it unconditionally when the rules finish. That
+// removal would drop ours too, so re-assert it while an upload is still running.
+const removedReceipt = props.context.node.on('message-removed', ({ payload }) => {
+  if (payload.key === UPLOAD_KEY && payload.meta.source !== UPLOAD_SOURCE && isUploading())
+    markUploading()
+})
+
 function syncBlocking(): void {
   const node = props.context.node
-  const busy = entryList.value.some(e => e.state === 'uploading')
-  if (busy && !node.store[UPLOAD_KEY])
-    node.store.set(createMessage({ type: 'state', blocking: true, visible: false, value: true, key: UPLOAD_KEY, meta: { source: UPLOAD_SOURCE } }))
-  else if (!busy && node.store[UPLOAD_KEY]?.meta.source === UPLOAD_SOURCE)
+  if (isUploading())
+    markUploading()
+  else if (node.store[UPLOAD_KEY]?.meta.source === UPLOAD_SOURCE)
     node.store.remove(UPLOAD_KEY)
 
+  // Not `type: 'validation'`: FormKit drops every validation-type message when
+  // the `validation` prop changes, which would let a failed file submit.
   const failed = entryList.value.find(e => e.state === 'error')
   if (failed)
-    node.store.set(createMessage({ type: 'validation', blocking: true, visible: true, value: `${failed.file.name}: ${failed.error}`, key: 'uploadFailed' }))
+    node.store.set(createMessage({ type: 'error', blocking: true, visible: true, value: `${failed.file.name}: ${failed.error}`, key: 'uploadFailed' }))
   else
     node.store.remove('uploadFailed')
 }
@@ -88,19 +110,34 @@ async function start(file: File): Promise<void> {
   const entry = reactive<UploadEntry>({ file, percent: 0, state: 'uploading', controller: new AbortController() })
   entries.set(file, entry)
   syncBlocking()
+  // The file was removed (or the input unmounted) while this upload ran, whether or
+  // not the uploader honoured the signal: its outcome no longer counts.
+  const isStale = () => entry.controller.signal.aborted || entries.get(file) !== entry
+  let result: unknown
   try {
-    const result = await upload(file, { onProgress: p => entry.percent = p, signal: entry.controller.signal })
-    entry.percent = 100
-    entry.state = 'done'
-    props.context.uploadDone?.(file, result)
+    result = await upload(file, { onProgress: p => entry.percent = p, signal: entry.controller.signal })
   }
   catch (e) {
-    if (entry.controller.signal.aborted)
+    if (isStale())
       return
     entry.state = 'error'
     entry.error = e instanceof Error ? e.message : 'Upload failed'
+    syncBlocking()
+    return
   }
+  if (isStale())
+    return
+  entry.percent = 100
+  entry.state = 'done'
   syncBlocking()
+  // Outside the try above: a throwing consumer callback must not turn a
+  // successful upload into a failed one.
+  try {
+    props.context.uploadDone?.(file, result)
+  }
+  catch (e) {
+    logError('uploadDone threw:', e)
+  }
 }
 
 watch(() => selectedFiles(), (files) => {
@@ -115,6 +152,7 @@ watch(() => selectedFiles(), (files) => {
 }, { immediate: true })
 
 onBeforeUnmount(() => {
+  props.context.node.off(removedReceipt)
   entries.forEach(e => e.controller.abort())
   entries.clear()
   syncBlocking()
