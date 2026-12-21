@@ -86,11 +86,15 @@ function normalizeHex(hex: string): string {
   return `#${cleaned.substring(0, 6)}`
 }
 
+// Argument separator (comma or CSS4 whitespace) and optional alpha (`, a` or `/ a`).
+const SEP = '(?:\\s*,\\s*|\\s+)'
+const ALPHA = '(?:\\s*[,/]\\s*[\\d.]+%?)?'
+
 /**
  * Converts RGB/RGBA to hex
  */
 function rgbToHex(rgb: string): string {
-  const match = rgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*[\d.]+)?\)/i)
+  const match = rgb.match(new RegExp(`rgba?\\(\\s*(\\d+)${SEP}(\\d+)${SEP}(\\d+)${ALPHA}\\s*\\)`, 'i'))
   if (!match)
     return '#000000'
 
@@ -105,11 +109,11 @@ function rgbToHex(rgb: string): string {
  * Converts HSL/HSLA to hex
  */
 function hslToHex(hsl: string): string {
-  const match = hsl.match(/hsla?\((\d+),\s*([\d.]+)%,\s*([\d.]+)%(?:,\s*[\d.]+)?\)/)
+  const match = hsl.match(new RegExp(`hsla?\\(\\s*(\\d+(?:\\.\\d+)?)(?:deg)?${SEP}([\\d.]+)%${SEP}([\\d.]+)%${ALPHA}\\s*\\)`, 'i'))
   if (!match)
     return '#000000'
 
-  const h = Number.parseInt(match[1]!, 10) / 360
+  const h = Number.parseFloat(match[1]!) / 360
   const s = Number.parseFloat(match[2]!) / 100
   const l = Number.parseFloat(match[3]!) / 100
 
@@ -147,7 +151,7 @@ function hslToHex(hsl: string): string {
  * Converts CMYK to hex
  */
 function cmykToHex(cmyk: string): string {
-  const match = cmyk.match(/cmyk\(([\d.]+)%?,\s*([\d.]+)%?,\s*([\d.]+)%?,\s*([\d.]+)%?\)/)
+  const match = cmyk.match(new RegExp(`cmyk\\(\\s*([\\d.]+)%?${SEP}([\\d.]+)%?${SEP}([\\d.]+)%?${SEP}([\\d.]+)%?\\s*\\)`, 'i'))
   if (!match)
     return '#000000'
 
@@ -167,7 +171,7 @@ function cmykToHex(cmyk: string): string {
  * Converts LAB to hex
  */
 function labToHex(lab: string): string {
-  const match = lab.match(/lab\(([\d.]+)%?,\s*([-\d.]+),\s*([-\d.]+)\)/)
+  const match = lab.match(new RegExp(`lab\\(\\s*([\\d.]+)%?${SEP}([-\\d.]+)${SEP}([-\\d.]+)${ALPHA}\\s*\\)`, 'i'))
   if (!match)
     return '#000000'
 

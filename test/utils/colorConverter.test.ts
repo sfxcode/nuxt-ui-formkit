@@ -253,3 +253,42 @@ describe('convertColorToHex', () => {
     })
   })
 })
+
+describe('convertColorToHex - case, decimals and space-separated syntax', () => {
+  it('accepts upper/mixed-case function names', () => {
+    expect(convertColorToHex('HSL(210,50%,50%)')).toBe(convertColorToHex('hsl(210,50%,50%)'))
+    expect(convertColorToHex('HSL(210,50%,50%)')).not.toBe('#000000')
+    expect(convertColorToHex('Hsla(0, 100%, 50%, 0.5)')).toBe('#ff0000')
+    expect(convertColorToHex('CMYK(0%, 100%, 100%, 0%)')).toBe('#ff0000')
+    expect(convertColorToHex('LAB(50, 0, 0)')).toBe(convertColorToHex('lab(50, 0, 0)'))
+    expect(convertColorToHex('LAB(50, 0, 0)')).not.toBe('#000000')
+  })
+
+  it('accepts a decimal hue', () => {
+    const result = convertColorToHex('hsl(210.5, 50%, 50%)')
+    expect(result).not.toBe('#000000')
+    expect(result).toMatch(/^#[0-9a-f]{6}$/)
+  })
+
+  it('accepts space-separated rgb', () => {
+    expect(convertColorToHex('rgb(255 0 0)')).toBe('#ff0000')
+    expect(convertColorToHex('rgb(255 0 0 / 0.5)')).toBe('#ff0000')
+    expect(convertColorToHex('rgba(0 128 255 / 50%)')).toBe('#0080ff')
+  })
+
+  it('accepts space-separated hsl', () => {
+    expect(convertColorToHex('hsl(210 50% 50%)')).toBe(convertColorToHex('hsl(210, 50%, 50%)'))
+    expect(convertColorToHex('hsl(210 50% 50%)')).not.toBe('#000000')
+    expect(convertColorToHex('hsl(0 100% 50% / 0.5)')).toBe('#ff0000')
+  })
+
+  it('accepts space-separated cmyk and lab', () => {
+    expect(convertColorToHex('cmyk(0% 100% 100% 0%)')).toBe('#ff0000')
+    expect(convertColorToHex('lab(50 0 0)')).toBe(convertColorToHex('lab(50, 0, 0)'))
+  })
+
+  it('still returns black for malformed input', () => {
+    expect(convertColorToHex('hsl(abc)')).toBe('#000000')
+    expect(convertColorToHex('rgb(255 0)')).toBe('#000000')
+  })
+})
