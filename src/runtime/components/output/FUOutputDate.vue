@@ -3,7 +3,9 @@ import type { FormKitFrameworkContext } from '@formkit/core'
 import type { PropType } from 'vue'
 import { computed } from 'vue'
 import type { FormKitOutputUi } from '../../utils/useFormKitOutput'
+import { toDateValue } from '../../utils/dateValueConversion'
 import { useFormKitOutput } from '../../utils/useFormKitOutput'
+import { useHydrationSafeTimeZone } from '../../utils/useHydrationSafeTimeZone'
 import type { FormKitIconProps, FUIconTooltip } from './FUIcon.vue'
 import FUIcon from './FUIcon.vue'
 
@@ -33,12 +35,25 @@ const props = defineProps({
   },
 })
 
+const timeZone = useHydrationSafeTimeZone(() => undefined)
+
 const dateValue = computed(() => {
   const value = props.context._value
   if (!value) return undefined
 
   try {
-    const date = value instanceof Date ? value : new Date(value)
+    let date: Date
+    if (value instanceof Date) {
+      date = value
+    }
+    else {
+      // Date-only strings and CalendarDate have no instant: render them at local midnight
+      // instead of the UTC midnight `new Date('2024-01-15')` gives (the previous day west of UTC).
+      const dateValue = typeof value === 'string' || typeof value === 'object'
+        ? toDateValue(value, { timeZone: timeZone.value, granularity: 'second' })
+        : undefined
+      date = dateValue ? dateValue.toDate(timeZone.value) : new Date(value)
+    }
     return Number.isNaN(date.getTime()) ? undefined : date
   }
   catch {
@@ -68,6 +83,7 @@ const { containerClass, iconClass, leadingIconName, trailingIconName, leadingToo
       :date-style="context.dateStyle ?? 'medium'"
       :time-style="context.timeStyle"
       :locale="context.locale"
+      :time-zone="timeZone"
       :relative="context.relative"
     />
     <span v-else>{{ context._value }}</span>
