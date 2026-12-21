@@ -135,7 +135,7 @@ export default defineNuxtConfig({
 })
 ```
 
-That's it, no `formkit.config.ts` needed: the inputs are registered for you. You can now use FormKit Nuxt UI components in your Nuxt app ✨
+That's it. **You do not need a `formkit.config.ts` anymore**: the module registers the inputs, outputs, plugins and file rules with FormKit for you. Languages, auto-animate, your own input definitions and your own plugins are module options below. A `formkit.config.ts` is only for what a module option cannot hold, such as custom validation `rules` and `messages`. You can now use FormKit Nuxt UI components in your Nuxt app ✨
 
 Common settings are module options (all optional):
 

@@ -9,6 +9,8 @@ The module registers its own inputs, outputs and plugins with FormKit. Yours go 
 
 ## Where configuration lives
 
+In most projects **everything is a module option and you need no `formkit.config.ts`**. The file is only for FormKit settings that cannot be written in `nuxt.config.ts`, mainly your own validation `rules` and `messages`.
+
 | What | Where | Why |
 | --- | --- | --- |
 | Languages, auto-animate, locale sync, diagnostics | `nuxtUiFormkit` options in `nuxt.config.ts` | plain values |

@@ -10,7 +10,7 @@ description: What changes from 1.x to 2.0, with before and after for each breaki
 ## Checklist
 
 1. Node.js 22.12 or newer.
-2. Delete the `formkit.config.ts` boilerplate (optional, but it is what 2.0 is for).
+2. Delete the `formkit.config.ts` boilerplate (optional, but it is what 2.0 is for). In most projects you need no `formkit.config.ts` at all now: languages, auto-animate, your own inputs and plugins are [module options](/getting-started/customizing).
 3. If you import a composable that was auto-imported but is internal now, import it explicitly or stop using it.
 4. Know that validation messages and the module's own labels now follow Nuxt UI's locale.
 

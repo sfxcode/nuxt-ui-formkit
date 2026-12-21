@@ -76,7 +76,7 @@ export default defineNuxtConfig({
 
 ## FormKit Configuration
 
-Nothing is required: the module registers every `nuxtUIXxx` input and output (and its `form` name), the asterisk plugin for required fields and the file rules with FormKit. The common settings are module options (above): `locales`, `autoAnimate` and `iconLoader`. Add a `formkit.config.ts` in your project root only for what is yours - your own inputs, plugins, rules and messages, or locales that are not in `@formkit/i18n`. It is merged over the module's, so you add to it instead of replacing it:
+**You do not need a `formkit.config.ts` in most projects.** Nothing is required: the module registers every `nuxtUIXxx` input and output (and its `form` name), the asterisk plugin for required fields and the file rules with FormKit. The common settings are module options (above): `locales`, `autoAnimate` and `iconLoader`. Add a `formkit.config.ts` in your project root only for what is yours - your own inputs, plugins, rules and messages, or locales that are not in `@formkit/i18n`. It is merged over the module's, so you add to it instead of replacing it:
 
 ```typescript [formkit.config.ts]
 import type { DefaultConfigOptions } from '@formkit/vue'
