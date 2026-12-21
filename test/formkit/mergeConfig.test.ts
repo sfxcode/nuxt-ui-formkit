@@ -92,3 +92,25 @@ describe('mergeFormkitConfig multi-step', () => {
     expect(mergeFormkitConfig({ plugins: [a] }, { plugins: [b] }).plugins).toEqual(expect.arrayContaining([a, b]))
   })
 })
+
+describe('mergeFormkitConfig module options', () => {
+  it('merges the module\'s locales with the consumer\'s and lists them for the sync', () => {
+    const merged = mergeFormkitConfig({ locales: { de: {} as never } }, { locales: { fr: {} as never } })
+    expect(Object.keys(merged.locales!)).toEqual(['de', 'fr'])
+    expect((merged.config as Record<string, unknown>).nuxtUiFormkitLocales).toEqual(['en', 'de', 'fr'])
+  })
+
+  it('keeps the module\'s iconLoader unless the consumer sets one', () => {
+    const noLoader = () => undefined
+    expect(mergeFormkitConfig({ iconLoader: noLoader }, {}).iconLoader).toBe(noLoader)
+    const own = () => 'x'
+    expect(mergeFormkitConfig({ iconLoader: noLoader }, { iconLoader: own }).iconLoader).toBe(own)
+  })
+
+  it('keeps one auto-animate plugin, the consumer\'s', () => {
+    const make = () => function autoAnimatePlugin() {} as never
+    const theirs = make()
+    const plugins = mergeFormkitConfig({ plugins: [make()] }, { plugins: [theirs] }).plugins!
+    expect(plugins.filter(plugin => (plugin as { name?: string }).name === 'autoAnimatePlugin')).toEqual([theirs])
+  })
+})

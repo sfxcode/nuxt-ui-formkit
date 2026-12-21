@@ -101,6 +101,7 @@
     "@comark/vue": "^0.10.1",
     "@formkit/addons": "^2.10.0",
     "@formkit/auto-animate": "^0.11.0",
+    "@formkit/i18n": "^2.10.0",
     "@standard-schema/spec": "^1.1.0",
     "dompurify": "^3.5.2"
   },

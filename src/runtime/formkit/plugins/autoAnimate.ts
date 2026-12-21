@@ -95,7 +95,8 @@ function observeUntilRendered(): void {
  * arguments, that does not stack animations on an element after inputs are added to it.
  */
 export function createAutoAnimatePlugin(options: Partial<AutoAnimateOptions> = {}, targets: AutoAnimateTargets = {}) {
-  return (node: FormKitNode): void => {
+  // Named so `mergeFormkitConfig` can tell two of them apart from other plugins and keep the consumer's.
+  return function autoAnimatePlugin(node: FormKitNode): void {
     const ownKeys = new Set<string>()
     const setOptions = (key: string, value: Partial<AutoAnimateOptions>) => {
       ownKeys.add(key)

@@ -29,6 +29,35 @@ describe('formkitConfigSource', () => {
   })
 })
 
+describe('formkitConfigSource module options', () => {
+  const extra = {
+    i18n: { path: '/pkg/i18n.mjs', locales: ['en', 'de', 'zh-CN'] },
+    autoAnimate: { path: '/pkg/autoAnimate', options: { duration: 250 }, targets: { form: ['form'] } },
+    noIconLoader: true,
+  }
+
+  it('registers the listed locales (en is built in), a loader-less icon setup and the auto-animate plugin', () => {
+    const source = formkitConfigSource({ ...paths, options: {}, ...extra })
+    expect(source).toContain('import { locales as i18nLocales } from "/pkg/i18n.mjs"')
+    expect(source).toContain('["de","zh-CN"].map(name => [name, i18nLocales[name]])')
+    expect(source).not.toContain('"en"')
+    expect(source).toContain('iconLoader: () => undefined')
+    expect(source).toContain('createAutoAnimatePlugin({"duration":250}, {"form":["form"]})')
+  })
+
+  it('adds nothing when no option asks for it', () => {
+    const source = formkitConfigSource({ ...paths, options: {}, i18n: { path: '/pkg/i18n.mjs', locales: ['en'] } })
+    expect(source).not.toContain('i18n')
+    expect(source).not.toContain('iconLoader')
+    expect(source).not.toContain('AutoAnimate')
+  })
+
+  it('is valid module code with everything on', () => {
+    const source = formkitConfigSource({ ...paths, userConfig: '/app/c.ts', options: {}, ...extra })
+    expect(() => new Function(source.replace(/^import .*$/gm, '').replace('export default', 'return'))).not.toThrow()
+  })
+})
+
 describe('formkitConfigPassthroughSource', () => {
   it('hands the consumer config straight through, or an empty one', () => {
     expect(formkitConfigPassthroughSource('/app/formkit.config.ts')).toBe('import userConfig from "/app/formkit.config.ts"\nexport default userConfig\n')

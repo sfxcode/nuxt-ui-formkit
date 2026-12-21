@@ -37,7 +37,12 @@ export default defineNuxtConfig({
     },
   },
 
-  // Registers createMultiStepPlugin() for nuxtUIMultiStep/nuxtUIStep; the rest is registered by `autoRegister`.
-  nuxtUiFormkit: { multiStep: true },
+  // No formkit.config.ts: everything the playground needs is a module option. The inputs, asterisk plugin and file
+  // rules come with `autoRegister`; the active locale follows Nuxt UI's (`localeSync`, see the switcher in app.vue).
+  nuxtUiFormkit: {
+    multiStep: true,
+    locales: ['en', 'de', 'fr'],
+    autoAnimate: true,
+  },
 
 })

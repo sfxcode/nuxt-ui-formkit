@@ -65,7 +65,7 @@ export function useLocaleSync() {
     }
     if (!next) {
       if (code && code !== 'en')
-        warnOnce(`locale-missing:${code}`, `Nuxt UI's locale is "${code}" but FormKit has no matching locale, so validation messages keep "${config.locale ?? 'en'}". Register it in formkit.config: \`locales: { ${code.split(/[-_]/)[0]} }\` from '@formkit/i18n'.`)
+        warnOnce(`locale-missing:${code}`, `Nuxt UI's locale is "${code}" but FormKit has no matching locale, so validation messages keep "${config.locale ?? 'en'}". Add "${code.split(/[-_]/)[0]}" to nuxtUiFormkit.locales in nuxt.config.ts.`)
       return
     }
     if (config.locale !== next)

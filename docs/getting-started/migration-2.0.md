@@ -44,7 +44,7 @@ export default defineNuxtConfig({
 })
 ```
 
-Keep a `formkit.config.ts` only for what is yours (locales, your own inputs, plugins, rules, messages): it is merged over the module's, so your entries are added and win on a name clash. See [Installation](/getting-started/installation#formkit-configuration).
+`locales`, `autoAnimate` and `iconLoader` are module options too. FormKit's own icon loader (which fetches icons from a CDN) is **off** by default now, since the module renders Nuxt UI icons: set `iconLoader: true` to keep it. Keep a `formkit.config.ts` only for what is yours (locales, your own inputs, plugins, rules, messages): it is merged over the module's, so your entries are added and win on a name clash. See [Installation](/getting-started/installation#formkit-configuration).
 
 **Existing configs keep working.** A config that still calls `createNuxtUiFormkitConfig()` gets the same inputs and the asterisk plugin once, not twice, and a `createMultiStepPlugin()` in your config replaces the module's (so use either `multiStep: true` or your own plugin, with your options). What does change: a config that registered only a **subset** of the inputs now has all of them.
 
@@ -62,7 +62,7 @@ They are implementation details of the components and have no import path (the p
 
 ## Locale
 
-**Validation messages follow Nuxt UI's locale.** Set `locale` on `UApp` and FormKit's messages switch with it, provided the language is registered in your FormKit `locales`. If your `formkit.config.ts` sets `locale`, FormKit stays on it and the sync does nothing, so remove that line to opt in. Opt out with `nuxtUiFormkit: { localeSync: false }`. Details: [Localization](/getting-started/installation#localization).
+**Validation messages follow Nuxt UI's locale.** Set `locale` on `UApp` and FormKit's messages switch with it, provided the language is listed in `nuxtUiFormkit.locales`. If your `formkit.config.ts` sets `locale`, FormKit stays on it and the sync does nothing, so remove that line to opt in. Opt out with `nuxtUiFormkit: { localeSync: false }`. Details: [Localization](/getting-started/installation#localization).
 
 **The module's own strings are translated** (English, German, French): Save, Cancel, Reset, the discard prompt, Yes/No, the repeater buttons, the editor schema labels. If your app runs under a German or French Nuxt UI locale and showed the English words before, they change now. Props such as `submitLabel` still win; to add a language or change a string, use `extendFormkitLocale(locale, { save: '…' })` from `@sfxcode/nuxt-ui-formkit/utils`.
 

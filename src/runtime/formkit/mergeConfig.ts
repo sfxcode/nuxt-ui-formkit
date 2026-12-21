@@ -22,28 +22,37 @@ export function mergeMessages(base: Messages = {}, extra: DefaultConfigOptions['
  * runs once), their `messages` merge per locale and section, and every other key is theirs.
  */
 type Plugin = NonNullable<DefaultConfigOptions['plugins']>[number]
-const isMultiStep = (plugin: Plugin) => typeof plugin === 'function' && plugin.name === 'multiStepPlugin'
+// Plugins that must not run twice, by the name of the function their factory returns.
+const SINGLE_INSTANCE = new Set(['multiStepPlugin', 'autoAnimatePlugin'])
 
 /**
- * Two `createMultiStepPlugin()` instances would each add every step, so steps appear twice. They are different
- * functions, so the dedupe above cannot see it: keep the last one, the consumer's (it may carry their options).
+ * Two `createMultiStepPlugin()` instances would each add every step and two auto-animate plugins would stack
+ * animations. They are different functions, so the dedupe by reference cannot see it: keep the last of each
+ * kind, the consumer's (it may carry their options).
  */
-function dedupeMultiStep(plugins: Plugin[]): Plugin[] {
-  const last = plugins.findLastIndex(isMultiStep)
-  return plugins.filter((plugin, index) => !isMultiStep(plugin) || index === last)
+function dedupeSingleInstance(plugins: Plugin[]): Plugin[] {
+  const last = new Map<string, number>()
+  plugins.forEach((plugin, index) => {
+    if (typeof plugin === 'function' && SINGLE_INSTANCE.has(plugin.name))
+      last.set(plugin.name, index)
+  })
+  return plugins.filter((plugin, index) => typeof plugin !== 'function' || !SINGLE_INSTANCE.has(plugin.name) || last.get(plugin.name) === index)
 }
 
 export function mergeFormkitConfig(ours: DefaultConfigOptions, theirs: DefaultConfigOptions = {}): DefaultConfigOptions {
   return {
+    ...ours,
     ...theirs,
+    locales: { ...ours.locales, ...theirs.locales },
     inputs: { ...ours.inputs, ...theirs.inputs },
-    plugins: dedupeMultiStep([...new Set([localeSyncPlugin, ...(ours.plugins ?? []), ...(theirs.plugins ?? [])])]),
+    plugins: dedupeSingleInstance([...new Set([localeSyncPlugin, ...(ours.plugins ?? []), ...(theirs.plugins ?? [])])]),
     rules: { ...ours.rules, ...theirs.rules },
     messages: mergeMessages(ours.messages, theirs.messages),
     // FormKit's i18n plugin keeps its registry to itself; the locale sync needs to know what it can switch to.
     config: {
+      ...ours.config,
       ...theirs.config,
-      [availableLocalesKey]: [...new Set(['en', ...Object.keys(theirs.locales ?? {})])],
+      [availableLocalesKey]: [...new Set(['en', ...Object.keys(ours.locales ?? {}), ...Object.keys(theirs.locales ?? {})])],
     },
   }
 }

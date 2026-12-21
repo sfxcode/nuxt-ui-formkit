@@ -1,7 +1,8 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import type { Nuxt } from '@nuxt/schema'
-import { defineNuxtModule, addPlugin, createResolver, addComponent, addImports } from '@nuxt/kit'
+import { fileURLToPath } from 'node:url'
+import { defineNuxtModule, addPlugin, createResolver, addComponent, addImports, useLogger } from '@nuxt/kit'
 
 import { formkitConfigPassthroughSource, formkitConfigSource } from './formkit-config-source'
 import { publicImports } from './public-api'
@@ -30,6 +31,25 @@ export interface ModuleOptions {
    * @default true
    */
   autoRegister?: boolean
+  /**
+   * The languages FormKit knows, by their `@formkit/i18n` name (`['en', 'de', 'fr']`, `'zh-CN'`). English is always
+   * there. Your own `formkit.config.ts` can add more (`locales`), and they are merged. Needs `autoRegister`.
+   * @default ['en']
+   */
+  locales?: string[]
+  /**
+   * Register `createAutoAnimatePlugin()`: `true` animates the outer and inner sections of every input, forms and the
+   * repeater list (250ms, ease-in-out); pass `{ options, targets }` for your own arguments (as for the function).
+   * Needs `autoRegister`; a `createAutoAnimatePlugin(...)` in your own `formkit.config.ts` replaces it.
+   * @default false
+   */
+  autoAnimate?: boolean | { options?: Record<string, unknown>, targets?: Record<string, string[]> }
+  /**
+   * Keep FormKit's own icon loader (it fetches its icons from a CDN). Off by default: this module renders Nuxt UI
+   * icons. Needs `autoRegister`.
+   * @default false
+   */
+  iconLoader?: boolean
   /**
    * Make FormKit's locale follow Nuxt UI's (the `locale` of `UApp`), so validation messages change language with
    * the rest of the UI. The matching locale must be registered in your FormKit config (`locales`); a `locale` set
@@ -82,6 +102,9 @@ export default defineNuxtModule<ModuleOptions>({
     diagnostics: true,
     autoRegister: true,
     localeSync: true,
+    locales: ['en'],
+    autoAnimate: false,
+    iconLoader: false,
     multiStep: false,
     formPrefix: true,
   },
@@ -114,6 +137,16 @@ export default defineNuxtModule<ModuleOptions>({
       _nuxt.hook('app:templates', passthrough)
     }
     if (options.autoRegister) {
+      // `@formkit/i18n` is a dependency of this module, so it resolves from here whatever the consumer hoists.
+      const i18nPath = fileURLToPath(import.meta.resolve('@formkit/i18n'))
+      const wanted = (options.locales ?? []).filter(name => name !== 'en')
+      if (wanted.length) {
+        void import(i18nPath).then(({ locales }: { locales: Record<string, unknown> }) => {
+          const unknown = wanted.filter(name => !(name in locales))
+          if (unknown.length)
+            useLogger('nuxt-ui-formkit').warn(`nuxtUiFormkit.locales: unknown @formkit/i18n locale(s) ${unknown.map(name => `"${name}"`).join(', ')}, skipped. Known: ${Object.keys(locales).join(', ')}.`)
+        })
+      }
       const write = () => {
         const file = generatedConfigPath(_nuxt as ModuleNuxt)
         mkdirSync(dirname(file), { recursive: true })
@@ -122,6 +155,17 @@ export default defineNuxtModule<ModuleOptions>({
           mergePath: resolver.resolve('./runtime/formkit/mergeConfig'),
           userConfig: userConfigPaths.get(_nuxt),
           options: { multiStep: options.multiStep, formPrefix: options.formPrefix },
+          i18n: { path: i18nPath, locales: options.locales ?? [] },
+          autoAnimate: options.autoAnimate
+            ? {
+                path: resolver.resolve('./runtime/formkit/plugins/autoAnimate'),
+                options: { duration: 250, easing: 'ease-in-out', ...(typeof options.autoAnimate === 'object' ? options.autoAnimate.options : {}) },
+                targets: typeof options.autoAnimate === 'object' && options.autoAnimate.targets
+                  ? options.autoAnimate.targets
+                  : { global: ['outer', 'inner'], form: ['form'], nuxtUIRepeater: ['input'] },
+              }
+            : undefined,
+          noIconLoader: !options.iconLoader,
         }))
       }
       write()
