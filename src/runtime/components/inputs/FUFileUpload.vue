@@ -1,4 +1,5 @@
 <script setup lang='ts'>
+import { useFormkitLocale } from '../../utils/frameworkLocale'
 import type { FormKitFrameworkContext } from '@formkit/core'
 import type { PropType } from 'vue'
 import type { FileUploader } from '../../utils/uploadFile'
@@ -123,7 +124,7 @@ async function start(file: File): Promise<void> {
     if (isStale())
       return
     entry.state = 'error'
-    entry.error = e instanceof Error ? e.message : 'Upload failed'
+    entry.error = e instanceof Error ? e.message : t('uploadFailed')
     syncBlocking()
     return
   }
@@ -165,6 +166,7 @@ onBeforeUnmount(() => {
 // the hidden native `<input type="file">`, not a documented public
 // contract. A future `@nuxt/ui` upgrade changing that internal detail is
 // the expected failure mode if this ever silently regresses.
+const { t } = useFormkitLocale()
 </script>
 
 <template>

@@ -182,7 +182,7 @@ export default { locales: { en, de, fr } }
 - **Your own `locale` wins.** If `formkit.config.ts` sets `locale`, FormKit stays on it and the sync does nothing (a development warning tells you when Nuxt UI's locale differs). `en` is always registered; `locale: 'en'` pins English.
 - **Opt out** with `nuxtUiFormkit: { localeSync: false }`. The sync needs `autoRegister`, and it runs from the wrapped inputs, so it applies once a `nuxtUI` input is on the page.
 - **The rule messages of this module** (`maxFileSize`, `minFileSize`, `maxFiles`) exist in English, German and French. For another language add them to `messages` in `formkit.config.ts`, per locale, like FormKit's own.
-- **Not covered:** the English-only labels of the components (Save, Cancel, Add Item, ...) are props; see [Known Limitations](/getting-started/known-limitations#localization).
+- **The module's own strings** (Save, Cancel, Reset, the discard prompt, Yes/No, the repeater's buttons) follow the same Nuxt UI locale in English, German and French. Extend or change them with `extendLocale` under the `formkit` namespace; see [Known Limitations](/getting-started/known-limitations#localization).
 
 ## Verify Installation
 

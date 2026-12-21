@@ -1,4 +1,5 @@
 <script setup lang='ts'>
+import { useFormkitLocale } from '../utils/frameworkLocale'
 import type { FormKitSchemaDefinition } from '@formkit/core'
 import type { PropType } from 'vue'
 import { getNode } from '@formkit/core'
@@ -60,6 +61,7 @@ function handleSaved(savedData: unknown) {
 function handleCancel() {
   requestClose()
 }
+const { t } = useFormkitLocale()
 </script>
 
 <template>
@@ -80,11 +82,11 @@ function handleCancel() {
         <template #submit>
           <UButton
             type="submit"
-            label="Save"
+            :label="t('save')"
           />
           <UButton
             type="button"
-            label="Cancel"
+            :label="t('cancel')"
             color="neutral"
             variant="outline"
             @click="handleCancel"
@@ -115,11 +117,11 @@ function handleCancel() {
         <template #submit>
           <UButton
             type="submit"
-            label="Save"
+            :label="t('save')"
           />
           <UButton
             type="button"
-            label="Cancel"
+            :label="t('cancel')"
             color="neutral"
             variant="outline"
             @click="handleCancel"

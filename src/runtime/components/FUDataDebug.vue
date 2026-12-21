@@ -1,4 +1,6 @@
 <script setup lang='ts'>
+import { useFormkitLocale } from '../utils/frameworkLocale'
+
 defineProps({
   data: {
     type: Object,
@@ -13,6 +15,7 @@ defineProps({
     default: 'text-xs',
   },
 })
+const { t } = useFormkitLocale()
 </script>
 
 <template>
@@ -35,7 +38,7 @@ defineProps({
             v-if="data"
             :class="textClass"
           >{{ data }}</pre>
-          <span v-else>No Data available</span>
+          <span v-else>{{ t('noData') }}</span>
         </template>
       </UCollapsible>
     </client-only>

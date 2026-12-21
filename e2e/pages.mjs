@@ -47,6 +47,8 @@ const explicitPages = [
         assert.ok(!/is required|at most/i.test(all), `no English left, got: ${all}`)
       })
 
+      await poll(() => page.locator('#locale-validation').textContent(), text => assert.ok(text.includes('Eintrag hinzufügen'), 'German Add Item button'))
+
       await switchTo('fr')
       await poll(messages, (texts) => {
         const all = texts.join(' | ')
@@ -54,6 +56,8 @@ const explicitPages = [
         assert.ok(/fichiers/.test(all), `French maxFiles message, got: ${all}`)
         assert.ok(!/is required|erforderlich|at most/i.test(all), `no other language left, got: ${all}`)
       })
+
+      await poll(() => page.locator('#locale-validation').textContent(), text => assert.ok(text.includes('Ajouter un élément'), 'French Add Item button'))
 
       await switchTo('en')
       await poll(messages, texts => assert.ok(/is required/i.test(texts.join(' | ')), 'back to English'))

@@ -1,4 +1,5 @@
 <script setup lang='ts'>
+import { useFormkitLocale } from '../../utils/frameworkLocale'
 import type { FormKitFrameworkContext } from '@formkit/core'
 import { computed } from 'vue'
 import type { FormKitOutputUi } from '../../utils/useFormKitOutput'
@@ -35,13 +36,14 @@ const props = defineProps({
   },
 })
 
+const { t } = useFormkitLocale()
 const booleanValue = computed(() => Boolean(props.context._value))
 
 const displayValue = computed(() => {
   if (booleanValue.value) {
-    return props.context.trueValue ?? 'Yes'
+    return props.context.trueValue ?? t('yes')
   }
-  return props.context.falseValue ?? 'No'
+  return props.context.falseValue ?? t('no')
 })
 
 const booleanIcon = computed(() => {

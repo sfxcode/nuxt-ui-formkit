@@ -56,6 +56,7 @@ const files = ref([new File(['x'], 'a.txt')])
         name="rows"
         label="Rows"
         :value="rows"
+        :always-display-insert-button="true"
       >
         <FormKit
           type="nuxtUIInput"

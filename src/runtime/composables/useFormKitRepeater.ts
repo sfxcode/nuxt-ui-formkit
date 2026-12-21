@@ -1,6 +1,7 @@
 import type { FormKitNode } from '@formkit/core'
-import { nextTick, ref } from 'vue'
+import { getCurrentInstance, nextTick, ref, watch } from 'vue'
 import { clonePlain } from '../utils/clonePlain'
+import { useFormkitLocale } from '../utils/frameworkLocale'
 
 export function useFormKitRepeater() {
   function addRepeaterHandler(node: FormKitNode): void {
@@ -58,17 +59,20 @@ export function useFormKitRepeater() {
         // matching `prop:*` event. Seeding once with `??=` would lose the default when a
         // prop is later set back to `undefined`. `node.props` is a plain FormKit Proxy,
         // so the events are the only trigger; the results land on the reactive context.
-        // Icon-only buttons need accessible names; English defaults, overridable per prop.
-        const labelDefaults = {
-          moveUpLabel: 'Move up',
-          moveDownLabel: 'Move down',
-          removeLabel: 'Remove item',
-          cloneLabel: 'Duplicate item',
-          addBelowLabel: 'Add item below',
-          dragHandleLabel: 'Drag to reorder',
-          dragHandleHint: 'Use the up and down arrow keys to reorder',
-          movedAnnouncement: 'Moved to position {position} of {total}',
-        }
+        // Icon-only buttons need accessible names. The defaults follow the Nuxt UI locale (en/de/fr built in,
+        // extendable through `messages.formkit`); each is overridable per prop.
+        const { t, code } = useFormkitLocale()
+        const labelDefaults = (): Record<string, string> => ({
+          insertButtonLabel: t('addItem'),
+          moveUpLabel: t('moveUp'),
+          moveDownLabel: t('moveDown'),
+          removeLabel: t('removeItem'),
+          cloneLabel: t('duplicateItem'),
+          addBelowLabel: t('addItemBelow'),
+          dragHandleLabel: t('dragToReorder'),
+          dragHandleHint: t('dragHandleHint'),
+          movedAnnouncement: t('movedTo', { position: '{position}', total: '{total}' }),
+        })
         const syncDerivedOptions = (): void => {
           const context = node.context
           if (!context)
@@ -80,7 +84,7 @@ export function useFormKitRepeater() {
           // omits an undefined prop, so nothing renders as a literal or empty value.
           context.buttonVariant = props.buttonVariant || 'ghost'
           context.buttonGroupClass = props.buttonGroupClass ?? 'flex items-center gap-1 shrink-0'
-          for (const [key, fallback] of Object.entries(labelDefaults))
+          for (const [key, fallback] of Object.entries(labelDefaults()))
             context[key] = props[key] ?? fallback
           context.renderMoveButtons = !hideMoveButtons
           context.draggable = !!props.draggable
@@ -95,8 +99,11 @@ export function useFormKitRepeater() {
           context.repeaterValidation = [['length', context.minItems, context.maxItems]]
         }
         syncDerivedOptions()
+        // A locale switch re-derives the default labels (bound to this component's scope, so it ends with it).
+        if (getCurrentInstance())
+          watch(code, syncDerivedOptions)
         for (const prop of ['minItems', 'maxItems', 'hideButtonGroup', 'hideMoveButtons', 'listClass', 'listItemClass', 'dragHandleClass',
-          'buttonVariant', 'buttonGroupClass', 'draggable', 'displayDragHandle', 'dragHandleIconName', ...Object.keys(labelDefaults)])
+          'buttonVariant', 'buttonGroupClass', 'draggable', 'displayDragHandle', 'dragHandleIconName', ...Object.keys(labelDefaults())])
           node.on(`prop:${prop}`, syncDerivedOptions)
 
         // The drag handle is a tab stop only while the repeater is usable.
@@ -189,7 +196,7 @@ export function useFormKitRepeater() {
           const move = (event.key === 'ArrowUp' ? moveNodeUp : moveNodeDown)
           move(parentNode, index)()
           if (node.context) {
-            node.context.announcement = String(node.props.movedAnnouncement ?? labelDefaults.movedAnnouncement)
+            node.context.announcement = String(node.props.movedAnnouncement ?? labelDefaults().movedAnnouncement)
               .replace('{position}', String(target + 1))
               .replace('{total}', String(length))
           }

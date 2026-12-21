@@ -1,4 +1,5 @@
 <script setup lang='ts'>
+import { useFormkitLocale } from '../utils/frameworkLocale'
 import type { FormKitSchemaDefinition } from '@formkit/core'
 import type { StandardSchemaV1 } from '@standard-schema/spec'
 import type { PropType } from 'vue'
@@ -18,6 +19,7 @@ import type { Columns } from '../utils/columnsClass'
 import { COLUMNS_CLASS, columnsFormClass, columnsSpanClass } from '../utils/columnsClass'
 import FUDataDebug from './FUDataDebug.vue'
 
+const { t } = useFormkitLocale()
 const props = defineProps({
   // Without one, each instance gets its own (`useId`, so SSR-stable): the id
   // keys FormKit's global registry, which two forms must not share.
@@ -67,7 +69,7 @@ const props = defineProps({
   },
   submitLabel: {
     type: String,
-    default: 'Save',
+    default: undefined,
   },
   submitIcon: {
     type: String,
@@ -83,7 +85,7 @@ const props = defineProps({
   },
   resetLabel: {
     type: String,
-    default: 'Reset',
+    default: undefined,
   },
   resetClass: {
     type: String,
@@ -273,7 +275,7 @@ function handleReset() {
           <UButton
             :icon="submitIcon"
             type="submit"
-            :label="submitLabel"
+            :label="submitLabel ?? t('save')"
             :class="submitClass"
             :color="buttonColor(submitSeverity)"
           />
@@ -281,7 +283,7 @@ function handleReset() {
             v-if="showReset"
             type="reset"
             :icon="resetIcon"
-            :label="resetLabel"
+            :label="resetLabel ?? t('reset')"
             :class="resetClass"
             :color="buttonColor(resetSeverity)"
             variant="outline"
