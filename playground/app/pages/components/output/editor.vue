@@ -26,7 +26,7 @@ const schema = [
 </script>
 
 <template>
-  <div class="p-6 max-w-3xl">
+  <div class="p-6 max-w-6xl">
     <FUDataView
       :schema="schema"
       :data="{}"
@@ -40,10 +40,14 @@ const schema = [
       :items="contentTypes"
       class="w-fit min-w-48 mb-4"
     />
-    <div :key="contentType">
+    <div
+      :key="contentType"
+      class="grid gap-6 md:grid-cols-2 items-start"
+    >
       <FUDataEdit
         v-model="liveData"
         :schema="liveEditor"
+        debug-data
       />
       <FUDataView
         :schema="liveOutput"
