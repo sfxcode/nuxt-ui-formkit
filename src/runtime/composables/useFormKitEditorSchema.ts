@@ -1,4 +1,5 @@
 import { getCurrentInstance } from 'vue'
+import { useFormkitLocale } from '../utils/frameworkLocale'
 import { useFormKitSchema } from './useFormKitSchema'
 import { useFormKitEditor } from './useFormKitEditor.ts'
 
@@ -47,6 +48,7 @@ function nextInstanceNumber(): number {
 }
 
 export function useFormKitEditorSchema(isChangeTypePossible: boolean = true) {
+  const { t } = useFormkitLocale()
   const { addElement } = useFormKitSchema()
   const { inputNames, outputNames, inputNamesWithOptions, inputNamesWithLegend } = useFormKitEditor()
 
@@ -88,22 +90,22 @@ export function useFormKitEditorSchema(isChangeTypePossible: boolean = true) {
     return names.map(name => ({ label: kind ? `${name} (${kind})` : name, value: name }))
   }
 
-  const fieldTypeOptions = [...typeOptions(inputNames), ...typeOptions(outputNames, 'output')]
+  const fieldTypeOptions = [...typeOptions(inputNames), ...typeOptions(outputNames, t('editorOutput'))]
 
   const sectionOptions = [
-    { label: 'Base', value: 'base' },
-    { label: 'Display', value: 'display' },
-    { label: 'Style', value: 'style' },
-    { label: 'Validation', value: 'validation' },
-    { label: 'Options', value: 'options' },
-    { label: 'Attributes', value: 'attrs' },
+    { label: t('editorBase'), value: 'base' },
+    { label: t('editorDisplay'), value: 'display' },
+    { label: t('editorStyle'), value: 'style' },
+    { label: t('editorValidation'), value: 'validation' },
+    { label: t('editorOptions'), value: 'options' },
+    { label: t('editorAttributes'), value: 'attrs' },
   ]
 
   const validationVisibilityOptions = [
-    { label: 'Blur', value: 'blur' },
-    { label: 'Live', value: 'live' },
-    { label: 'Dirty', value: 'dirty' },
-    { label: 'Submit', value: 'submit' },
+    { label: t('editorVisibilityBlur'), value: 'blur' },
+    { label: t('editorVisibilityLive'), value: 'live' },
+    { label: t('editorVisibilityDirty'), value: 'dirty' },
+    { label: t('editorVisibilitySubmit'), value: 'submit' },
   ]
 
   function editorSchema(typeOptionsOverride: { label: string, value: string }[] = fieldTypeOptions) {
@@ -125,7 +127,7 @@ export function useFormKitEditorSchema(isChangeTypePossible: boolean = true) {
         id: dollarFormkitId,
         name: '_dollar_formkit',
         disabled: !isChangeTypePossible,
-        label: 'Field Type',
+        label: t('editorFieldType'),
         value: 'nuxtUIInput',
         // Without `valueKey`, nuxtUISelectMenu's model value is the whole
         // `{ label, value }` option object rather than just its `value` -
@@ -139,7 +141,7 @@ export function useFormKitEditorSchema(isChangeTypePossible: boolean = true) {
       {
         $formkit: 'nuxtUIInput',
         name: 'name',
-        label: 'Field Name',
+        label: t('editorFieldName'),
         validation: 'required',
         validationVisibility: 'live',
         key: 'schema_name',
@@ -151,7 +153,7 @@ export function useFormKitEditorSchema(isChangeTypePossible: boolean = true) {
         // needs to be globally unique per mount, `name` doesn't.
         id: sectionId,
         name: 'section',
-        legend: 'Properties',
+        legend: t('editorProperties'),
         options: sectionOptions,
         orientation: 'horizontal',
         // Nuxt UI's horizontal RadioGroup fieldset is `flex flex-row` with no
@@ -168,7 +170,7 @@ export function useFormKitEditorSchema(isChangeTypePossible: boolean = true) {
         $formkit: 'nuxtUIInput',
         if: `${ifSection('base')} && ${notLegendTypeIf}`,
         name: 'label',
-        label: 'Field Label',
+        label: t('editorFieldLabel'),
         key: 'schema_label',
         preserve: true,
       },
@@ -176,7 +178,7 @@ export function useFormKitEditorSchema(isChangeTypePossible: boolean = true) {
         $formkit: 'nuxtUIInput',
         if: `${ifSection('base')} && ${legendTypeIf}`,
         name: 'legend',
-        label: 'Field Legend',
+        label: t('editorFieldLegend'),
         key: 'schema_legend',
         preserve: true,
       },
@@ -184,7 +186,7 @@ export function useFormKitEditorSchema(isChangeTypePossible: boolean = true) {
         $formkit: 'nuxtUIInput',
         if: ifSection('base'),
         name: 'help',
-        label: 'Help Text',
+        label: t('editorHelpText'),
         key: 'schema_help',
         preserve: true,
       },
@@ -192,7 +194,7 @@ export function useFormKitEditorSchema(isChangeTypePossible: boolean = true) {
         $formkit: 'nuxtUIInput',
         if: ifSection('base'),
         name: 'value',
-        label: 'Default Value',
+        label: t('editorDefaultValue'),
         key: 'schema_value',
         preserve: true,
       },
@@ -200,7 +202,7 @@ export function useFormKitEditorSchema(isChangeTypePossible: boolean = true) {
         $formkit: 'nuxtUIInput',
         if: ifSection('base'),
         name: 'id',
-        label: 'Field ID',
+        label: t('editorFieldId'),
         key: 'schema_id',
         preserve: true,
       },
@@ -208,8 +210,8 @@ export function useFormKitEditorSchema(isChangeTypePossible: boolean = true) {
         $formkit: 'nuxtUIInput',
         if: ifSection('base'),
         name: 'key',
-        label: 'Schema Key',
-        help: 'Forces FormKit to re-render this node when the key changes.',
+        label: t('editorSchemaKey'),
+        help: t('editorSchemaKeyHelp'),
         key: 'schema_key',
         preserve: true,
       },
@@ -217,7 +219,7 @@ export function useFormKitEditorSchema(isChangeTypePossible: boolean = true) {
         $formkit: 'nuxtUICheckbox',
         if: ifSection('base'),
         name: 'preserve',
-        label: 'Preserve value when hidden',
+        label: t('editorPreserveValue'),
         key: 'schema_preserve',
         value: false,
         preserve: true,
@@ -228,7 +230,7 @@ export function useFormKitEditorSchema(isChangeTypePossible: boolean = true) {
         $formkit: 'nuxtUIInput',
         if: ifSection('display'),
         name: 'class',
-        label: 'CSS Class',
+        label: t('editorCssClass'),
         key: 'schema_class',
         preserve: true,
       },
@@ -236,7 +238,7 @@ export function useFormKitEditorSchema(isChangeTypePossible: boolean = true) {
         $formkit: 'nuxtUIInput',
         if: ifSection('display'),
         name: 'if',
-        label: 'Render Condition (if-expression)',
+        label: t('editorRenderCondition'),
         help: 'e.g. $get(otherField).value === true',
         key: 'schema_if',
         preserve: true,
@@ -245,7 +247,7 @@ export function useFormKitEditorSchema(isChangeTypePossible: boolean = true) {
         $formkit: 'nuxtUICheckbox',
         if: ifSection('display'),
         name: 'disabled',
-        label: 'Disabled',
+        label: t('editorDisabled'),
         key: 'schema_disabled',
         value: false,
         preserve: true,
@@ -254,7 +256,7 @@ export function useFormKitEditorSchema(isChangeTypePossible: boolean = true) {
         $formkit: 'nuxtUICheckbox',
         if: ifSection('display'),
         name: 'readonly',
-        label: 'Read Only',
+        label: t('editorReadOnly'),
         key: 'schema_readonly',
         value: false,
         preserve: true,
@@ -265,7 +267,7 @@ export function useFormKitEditorSchema(isChangeTypePossible: boolean = true) {
         $formkit: 'nuxtUIInput',
         if: ifSection('style'),
         name: 'outerClass',
-        label: 'Outer Class',
+        label: t('editorOuterClass'),
         key: 'schema_outerClass',
         preserve: true,
       },
@@ -273,7 +275,7 @@ export function useFormKitEditorSchema(isChangeTypePossible: boolean = true) {
         $formkit: 'nuxtUIInput',
         if: ifSection('style'),
         name: 'wrapperClass',
-        label: 'Wrapper Class',
+        label: t('editorWrapperClass'),
         key: 'schema_wrapperClass',
         preserve: true,
       },
@@ -281,7 +283,7 @@ export function useFormKitEditorSchema(isChangeTypePossible: boolean = true) {
         $formkit: 'nuxtUIInput',
         if: ifSection('style'),
         name: 'innerClass',
-        label: 'Inner Class',
+        label: t('editorInnerClass'),
         key: 'schema_innerClass',
         preserve: true,
       },
@@ -291,7 +293,7 @@ export function useFormKitEditorSchema(isChangeTypePossible: boolean = true) {
         $formkit: 'nuxtUIInput',
         if: ifSection('validation'),
         name: 'validation',
-        label: 'Validation Rules',
+        label: t('editorValidationRules'),
         help: 'e.g. required|email',
         key: 'schema_validation',
         preserve: true,
@@ -300,7 +302,7 @@ export function useFormKitEditorSchema(isChangeTypePossible: boolean = true) {
         $formkit: 'nuxtUISelect',
         if: ifSection('validation'),
         name: 'validationVisibility',
-        label: 'Validation Visibility',
+        label: t('editorValidationVisibility'),
         options: validationVisibilityOptions,
         key: 'schema_validationVisibility',
         preserve: true,
@@ -309,7 +311,7 @@ export function useFormKitEditorSchema(isChangeTypePossible: boolean = true) {
         $formkit: 'nuxtUIInput',
         if: ifSection('validation'),
         name: 'validationLabel',
-        label: 'Validation Label',
+        label: t('editorValidationLabel'),
         key: 'schema_validationLabel',
         preserve: true,
       },
@@ -326,9 +328,9 @@ export function useFormKitEditorSchema(isChangeTypePossible: boolean = true) {
         $formkit: 'nuxtUIRepeater',
         if: `${ifSection('options')} && ${optionsCapableIf}`,
         name: 'options',
-        label: 'Options',
-        help: 'Shown to the user as label, submitted as value.',
-        insertButtonLabel: 'Add Option',
+        label: t('editorOptions'),
+        help: t('editorOptionsHelp'),
+        insertButtonLabel: t('editorAddOption'),
         alwaysDisplayInsertButton: true,
         displayDeleteButton: true,
         draggable: true,
@@ -347,13 +349,13 @@ export function useFormKitEditorSchema(isChangeTypePossible: boolean = true) {
         children: [
           {
             $formkit: 'nuxtUIInput',
-            label: 'Label',
+            label: t('editorLabel'),
             name: 'label',
             outerClass: 'w-48',
           },
           {
             $formkit: 'nuxtUIInput',
-            label: 'Value',
+            label: t('editorValue'),
             name: 'value',
             outerClass: 'w-48',
           },
@@ -365,9 +367,9 @@ export function useFormKitEditorSchema(isChangeTypePossible: boolean = true) {
         $formkit: 'nuxtUIRepeater',
         if: ifSection('attrs'),
         name: 'attrs',
-        label: 'Extra Properties',
-        help: 'Any additional schema property this field type supports (e.g. rows, min, max, icon).',
-        insertButtonLabel: 'Add Property',
+        label: t('editorExtraProperties'),
+        help: t('editorExtraPropertiesHelp'),
+        insertButtonLabel: t('editorAddProperty'),
         alwaysDisplayInsertButton: true,
         displayDeleteButton: true,
         draggable: true,
@@ -386,13 +388,13 @@ export function useFormKitEditorSchema(isChangeTypePossible: boolean = true) {
         children: [
           {
             $formkit: 'nuxtUIInput',
-            label: 'Property',
+            label: t('editorProperty'),
             name: 'attrKey',
             outerClass: 'w-48',
           },
           {
             $formkit: 'nuxtUIInput',
-            label: 'Value',
+            label: t('editorValue'),
             name: 'attrValue',
             outerClass: 'w-48',
           },
