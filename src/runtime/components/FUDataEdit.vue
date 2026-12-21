@@ -13,6 +13,8 @@ import { attachStandardSchema } from '../composables/useFormKitStandardSchema'
 import type { NullGroupPaths } from '../utils/nullGroups'
 import { emptyGroupsToNull, nullGroupsToObjects } from '../utils/nullGroups'
 import { withNodeKeys } from '../utils/withNodeKeys'
+import type { Columns } from '../utils/columnsClass'
+import { COLUMNS_CLASS, columnsFormClass, columnsSpanClass } from '../utils/columnsClass'
 import FUDataDebug from './FUDataDebug.vue'
 
 const props = defineProps({
@@ -90,6 +92,12 @@ const props = defineProps({
     type: String,
     default: '',
   },
+  // Opt-in responsive grid (1-4 columns), answering to this component's width.
+  columns: {
+    type: Number as PropType<Columns>,
+    default: undefined,
+    validator: (value: number) => value in COLUMNS_CLASS,
+  },
   debugData: {
     type: Boolean,
     default: false,
@@ -100,6 +108,10 @@ const props = defineProps({
   },
 })
 const emit = defineEmits(['dataSaved', 'onReset'])
+
+const gridFormClass = computed(() => [columnsFormClass(props.columns), props.formClass].filter(Boolean).join(' '))
+const spanClass = computed(() => columnsSpanClass(props.columns))
+const gridActionsClass = computed(() => [spanClass.value, props.actionsClass].filter(Boolean).join(' '))
 
 const generatedId = `formkit-form-${useId()}`
 const formId = props.id || generatedId
@@ -219,15 +231,19 @@ function handleReset() {
 </script>
 
 <template>
-  <div class="formkit-data-edit">
+  <div
+    class="formkit-data-edit"
+    :class="{ '@container': columns }"
+  >
     <FormKit
       :id="formId"
       :model-value="formValue"
       :dirty-behavior="dirtyBehavior"
       :name="autosave ? (id || 'formkit_form') : undefined"
       :plugins="autosavePlugins"
-      :form-class="formClass"
-      :actions-class="actionsClass"
+      :form-class="gridFormClass"
+      :actions-class="gridActionsClass"
+      :messages-class="spanClass"
       type="form"
       @update:model-value="onFormInput"
       @submit="handleSave"
@@ -242,7 +258,10 @@ function handleReset() {
       </template>
       <template #messages>
         <slot name="messages">
-          <FormKitMessages class="p-formkit-data-edit-messages" />
+          <FormKitMessages
+            class="p-formkit-data-edit-messages"
+            :class="spanClass"
+          />
         </slot>
       </template>
       <template #submit>

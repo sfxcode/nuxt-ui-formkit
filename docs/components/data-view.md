@@ -88,6 +88,15 @@ const schema = [
 <FUDataView form-class="space-y-4 p-6 bg-gray-50 rounded-lg" />
 ```
 
+### columns
+- **Type:** `1 | 2 | 3 | 4`
+- **Default:** `undefined` (no grid; layout is left to `formClass`)
+- **Description:** Lays the fields out in a responsive grid driven by container queries, so the column count follows the component's own width rather than the window's. See [FUDataEdit `columns`](./data-edit.md#columns).
+
+```vue
+<FUDataView :columns="3" />
+```
+
 ### debugData
 - **Type:** `Boolean`
 - **Default:** `false`

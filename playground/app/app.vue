@@ -248,6 +248,12 @@ const items = ref<NavigationMenuItem[]>([
         to: '/form/without-schema',
       },
       {
+        label: 'Responsive Columns',
+        icon: 'i-lucide-columns-3',
+        description: 'FUDataEdit and FUDataView in 1-4 columns that follow the component\'s own width.',
+        to: '/components/data-edit-columns',
+      },
+      {
         label: 'Slot Usage',
         icon: 'i-lucide-layers',
         description: 'Examples of using slots to customize FormKit components with Nuxt UI.',

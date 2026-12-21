@@ -272,7 +272,7 @@ const outputData = ref({
           <FUDataView
             :data="outputData"
             :schema="outputSchema"
-            form-class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3"
+            :columns="2"
           />
         </UCard>
       </div>

@@ -5,6 +5,8 @@ import { FormKitSchema } from '@formkit/vue'
 import FuDataDebug from './FUDataDebug.vue'
 import { computed, watch } from 'vue'
 import { withNodeKeys } from '../utils/withNodeKeys'
+import type { Columns } from '../utils/columnsClass'
+import { COLUMNS_CLASS, columnsFormClass, columnsSpanClass } from '../utils/columnsClass'
 
 const props = defineProps({
   data: {
@@ -19,6 +21,12 @@ const props = defineProps({
     type: String,
     default: '',
   },
+  // Opt-in responsive grid (1-4 columns), answering to this component's width.
+  columns: {
+    type: Number as PropType<Columns>,
+    default: undefined,
+    validator: (value: number) => value in COLUMNS_CLASS,
+  },
   debugData: {
     type: Boolean,
     default: false,
@@ -28,6 +36,9 @@ const props = defineProps({
     default: false,
   },
 })
+
+const gridFormClass = computed(() => [columnsFormClass(props.columns), props.formClass].filter(Boolean).join(' '))
+const messagesClass = computed(() => columnsSpanClass(props.columns))
 
 const formData = defineModel<Record<string, unknown>>()
 
@@ -52,11 +63,15 @@ const keyedSchema = computed(() => withNodeKeys(props.schema))
 </script>
 
 <template>
-  <div class="formkit-data-view">
+  <div
+    class="formkit-data-view"
+    :class="{ '@container': columns }"
+  >
     <FormKit
       v-model="formData"
       :actions="false"
-      :form-class="formClass"
+      :form-class="gridFormClass"
+      :messages-class="messagesClass"
       type="form"
     >
       <FormKitSchema
