@@ -176,6 +176,12 @@ const items = ref<NavigationMenuItem[]>([
         to: '/components/output/date',
       },
       {
+        label: 'OutputEditor',
+        icon: 'i-lucide-notebook-text',
+        description: 'Read-only markdown, sanitized HTML or JSON output for editor content.',
+        to: '/components/output/editor',
+      },
+      {
         label: 'OutputLink',
         icon: 'i-lucide-link',
         description: 'Link display with internal/external URL support.',

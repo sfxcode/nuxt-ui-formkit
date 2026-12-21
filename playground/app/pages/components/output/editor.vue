@@ -4,6 +4,16 @@ const html = '<h2>Release notes</h2><p>Supports <strong>bold</strong>, <em>itali
 const markdown = '# Release notes\n\n<img src=x onerror="window.__xss = true">\n\nSupports **bold**, *italic* and [links](https://nuxt.com).\n\n- one\n- two\n\n```ts\nconst a = 1\n```'
 const json = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello' }] }] }
 
+const liveData = ref({})
+const contentType = ref('markdown')
+const contentTypes = ['markdown', 'html', 'json']
+const liveEditor = computed(() => [
+  { $formkit: 'nuxtUIEditor', name: 'content', label: 'Editor', contentType: contentType.value, toolbar: true },
+])
+const liveOutput = computed(() => [
+  { $formkit: 'nuxtUIOutputEditor', name: 'content', label: 'Output', contentType: contentType.value },
+])
+
 const schema = [
   { $formkit: 'nuxtUIOutputEditor', name: 'md', label: 'Markdown', contentType: 'markdown', value: markdown },
   { $formkit: 'nuxtUIOutputEditor', name: 'html', label: 'HTML', contentType: 'html', value: html },
@@ -17,5 +27,24 @@ const schema = [
       :schema="schema"
       :data="{}"
     />
+
+    <h2 class="text-lg font-bold mt-8 mb-2">
+      Live: editor to output
+    </h2>
+    <USelect
+      v-model="contentType"
+      :items="contentTypes"
+      class="w-fit min-w-48 mb-4"
+    />
+    <div :key="contentType">
+      <FUDataEdit
+        v-model="liveData"
+        :schema="liveEditor"
+      />
+      <FUDataView
+        :schema="liveOutput"
+        :data="liveData"
+      />
+    </div>
   </div>
 </template>
