@@ -142,7 +142,7 @@ const schema = reactive([
     minItems: 1,
     maxItems: 6,
     buttonSize: 'xs',
-    listItemClass: 'relative bg-gray-50 dark:bg-gray-800/50 rounded-lg p-6 pr-14 mb-4 space-y-4',
+    listItemClass: 'relative bg-elevated/50 border border-default rounded-lg p-6 pr-14 mb-4 space-y-4',
     buttonGroupClass: 'absolute top-4 right-4 flex gap-1',
     newItem: createDefaultRoom(),
     outerClass: 'mb-6',
@@ -274,7 +274,7 @@ const schema = reactive([
 
   // Cancellation policy
   addElement('div', [], {
-    class: 'bg-gray-50 dark:bg-gray-800/50 rounded-lg p-4',
+    class: 'bg-elevated/50 border border-default rounded-lg p-4',
   }, true, {
     children: [
       {

@@ -149,6 +149,18 @@ Customize the "Add Item" button:
 />
 ```
 
+### Defaults
+
+Class props are applied only when unset; they replace the default rather than adding to it (plain strings, no tailwind-merge).
+
+| Prop | Default |
+|---|---|
+| `list-class` | `flex flex-col gap-2` |
+| `list-item-class` | `flex items-start gap-2` |
+| `button-group-class` | `flex items-center gap-1 shrink-0` |
+
+`button-group-item-class` is applied to each button itself. There is no wrapper element around the buttons, so a class that used to style the wrapper now styles the `UButton`.
+
 ### Button Styling
 
 ```vue
@@ -495,14 +507,12 @@ Classes such as `bg-gray-50 dark:bg-gray-800` look off against the Nuxt UI theme
 
 ### Drop-target feedback
 
-While dragging, the hovered item gets the class `formkit-repeater-drop-target`. Style it with theme variables so it works in both colour modes:
+While dragging, the hovered item gets the class `formkit-repeater-drop-target`. The highlight (`ring-2 ring-primary bg-primary/10`) is built in and works in both colour modes. To change it, override that class with theme variables:
 
 ```css
 :deep(.formkit-repeater-drop-target) {
   border-color: var(--ui-primary);
   background-color: color-mix(in oklab, var(--ui-primary) 12%, transparent);
-  transform: scale(1.02);
-  transition: all 0.2s ease;
 }
 ```
 

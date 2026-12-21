@@ -221,14 +221,6 @@ const prioritySchema = [
 </template>
 
 <style scoped>
-/* Drag target visual feedback. Theme variables, so it also works in dark mode. */
-:deep(.formkit-repeater-drop-target) {
-  border-color: var(--ui-primary);
-  background-color: color-mix(in oklab, var(--ui-primary) 12%, transparent);
-  transform: scale(1.02);
-  transition: all 0.2s ease;
-}
-
 /* Drag handle hover effect */
 :deep(.formkit-repeater-drag-handle:hover) {
   transform: scale(1.1);

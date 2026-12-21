@@ -54,7 +54,8 @@ export function useFormKitRepeater() {
         node.context.renderDragHandle = !!node.context.displayDragHandle
         node.context.dragHandleIconName = node.context.dragHandleIconName || 'i-lucide-grip-vertical'
         node.context.internalDragHandleClass = node.context.dragHandleClass ? `formkit-repeater-drag-handle ${node.context.dragHandleClass}` : 'formkit-repeater-drag-handle'
-        node.context.internalListItemClass = node.context.listItemClass ? `formkit-item ${node.context.listItemClass}` : 'formkit-item'
+        node.context.internalListItemClass = `formkit-item ${node.context.listItemClass ?? 'flex items-start gap-2'}`
+        node.context.buttonGroupClass ??= 'flex items-center gap-1 shrink-0'
         node.context.internalListId = `formkit-items-${instanceId}`
 
         // These derive from props that may change after creation (a reactive
@@ -66,7 +67,7 @@ export function useFormKitRepeater() {
             return
           const { minItems, maxItems, hideButtonGroup, listClass } = node.props as Record<string, unknown>
           context.renderButtons = !hideButtonGroup
-          context.internalListClass = listClass ? `formkit-items ${listClass}` : 'formkit-items'
+          context.internalListClass = `formkit-items ${listClass ?? 'flex flex-col gap-2'}`
           context.minItems = minItems !== undefined && minItems !== null ? minItems : 0
           context.maxItems = maxItems !== undefined && maxItems !== null ? maxItems : Number.POSITIVE_INFINITY
           context.repeaterValidation = [['length', context.minItems, context.maxItems]]
@@ -77,7 +78,7 @@ export function useFormKitRepeater() {
 
         node.context.getListItemClass = (index: number): string => {
           if (dragOverIndex === index && dragStartIndex !== index)
-            return `${node.context?.internalListItemClass} formkit-repeater-drop-target`
+            return `${node.context?.internalListItemClass} formkit-repeater-drop-target ring-2 ring-primary bg-primary/10`
           return node.context?.internalListItemClass?.toString() ?? ''
         }
 

@@ -6,10 +6,11 @@ import { useFormKitSchema } from '../../composables/useFormKitSchema'
 const { addList, addElement, addListGroup, addComponent } = useFormKitSchema()
 const { addRepeaterHandler } = useFormKitRepeater()
 
-function addButtonGroup(buttonGroupClass: string = '', buttonGroupItemClass: string = '', buttonSize: string, render: string = 'true') {
+function addButtonGroup(buttonGroupClass: string, buttonGroupItemClass: string, buttonSize: string, render: string = 'true') {
   const addActionButtonComponent = (onClick: string = '', icon: string = '', color: string = '', render: string = 'true', disabled: string = 'false', ariaLabel: string = ''): FormKitSchemaNode => {
     // Icon-only buttons have no text, so they need an explicit accessible name.
-    return addElement('div', [addComponent('UButton', { 'onClick': onClick, icon, color, disabled, 'size': buttonSize, 'aria-label': ariaLabel })], { class: buttonGroupItemClass }, render)
+    // buttonGroupItemClass lands on the button itself (no wrapper element).
+    return addComponent('UButton', { 'onClick': onClick, icon, color, disabled, 'size': buttonSize, 'class': buttonGroupItemClass, 'aria-label': ariaLabel }, render)
   }
 
   return addElement('div', [

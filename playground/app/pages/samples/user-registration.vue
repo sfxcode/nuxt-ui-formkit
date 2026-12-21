@@ -246,8 +246,7 @@ const schema = reactive([
     displayDeleteButton: true,
     hideMoveButtons: true,
     buttonSize: 'xs',
-    listItemClass: 'flex gap-4 items-center bg-gray-50 dark:bg-gray-800/50 rounded-lg p-4 mb-3',
-    buttonGroupClass: 'flex items-center gap-1 shrink-0',
+    listItemClass: 'flex gap-4 items-center bg-elevated/50 border border-default rounded-lg p-4 mb-3',
     newItem: createDefaultAddress(),
     outerClass: 'mb-6',
     children: [
@@ -285,7 +284,7 @@ const schema = reactive([
   }),
 
   addElement('div', [], {
-    class: 'bg-gray-50 dark:bg-gray-800/50 rounded-lg p-4 space-y-3',
+    class: 'bg-elevated/50 border border-default rounded-lg p-4 space-y-3',
   }, true, {
     children: [
       {
