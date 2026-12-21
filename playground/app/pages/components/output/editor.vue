@@ -7,6 +7,10 @@ const json = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'te
 const liveData = ref({})
 const contentType = ref('markdown')
 const contentTypes = ['markdown', 'html', 'json']
+// A value stored in one format is meaningless to another, so start clean on switch.
+watch(contentType, () => {
+  liveData.value = {}
+})
 const liveEditor = computed(() => [
   { $formkit: 'nuxtUIEditor', name: 'content', label: 'Editor', contentType: contentType.value, toolbar: true },
 ])
