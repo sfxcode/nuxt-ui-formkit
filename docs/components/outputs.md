@@ -13,6 +13,22 @@ Output components render data in read-only mode with beautiful formatting. Perfe
 
 ## Text Outputs
 
+### nuxtUIOutputEditor
+
+Read-only counterpart of `nuxtUIEditor`. Renders the editor's stored value by `contentType`:
+
+- `markdown` (default): rendered with [Comark](https://comark.dev) (`@comark/vue`)
+- `html`: sanitized with DOMPurify (`sanitizeOptions` overrides its config), then rendered in a read-only editor. On the server it renders empty and fills in on the client
+- `json`: pretty-printed in a `<pre>` (use `jsonIndent` to change the 2-space indent)
+
+```typescript
+const schema = [
+  { $formkit: 'nuxtUIOutputEditor', name: 'body', label: 'Body', contentType: 'markdown' }
+]
+```
+
+For markdown, `markdownOptions`, `markdownPlugins` and `markdownComponents` are passed to Comark.
+
 ### nuxtUIOutputText
 
 Display text with style customization and icons.

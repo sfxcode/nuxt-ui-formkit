@@ -1,6 +1,6 @@
 import { nuxtUICalendarDefinition, nuxtUICheckboxDefinition, nuxtUICheckboxGroupDefinition, nuxtUIColorPickerDefinition, nuxtUIEditorDefinition, nuxtUIFileUploadDefinition, nuxtUIInputDateDefinition, nuxtUIInputDefinition, nuxtUIInputMenuDefinition, nuxtUIInputNumberDefinition, nuxtUIInputRatingDefinition, nuxtUIInputTagsDefinition, nuxtUIInputTimeDefinition, nuxtUIListboxDefinition, nuxtUIPinInputDefinition, nuxtUIRadioGroupDefinition, nuxtUISelectDefinition, nuxtUISelectMenuDefinition, nuxtUISliderDefinition, nuxtUISwitchDefinition, nuxtUITextareaDefinition, nuxtUIToggleDefinition, nuxtUIToggleGroupDefinition, nuxtUITreeDefinition } from './input'
 import { nuxtUIMultiStepDefinition, nuxtUIStepDefinition } from './multiStep'
-import { nuxtUIOutputAvatarDefinition, nuxtUIOutputBadgeDefinition, nuxtUIOutputBooleanDefinition, nuxtUIOutputDateDefinition, nuxtUIOutputLinkDefinition, nuxtUIOutputListDefinition, nuxtUIOutputNumberDefinition, nuxtUIOutputProgressDefinition, nuxtUIOutputProgressGroupDefinition, nuxtUIOutputRatingDefinition, nuxtUIOutputTextDefinition, nuxtUIOutputUserDefinition } from './output'
+import { nuxtUIOutputAvatarDefinition, nuxtUIOutputEditorDefinition, nuxtUIOutputBadgeDefinition, nuxtUIOutputBooleanDefinition, nuxtUIOutputDateDefinition, nuxtUIOutputLinkDefinition, nuxtUIOutputListDefinition, nuxtUIOutputNumberDefinition, nuxtUIOutputProgressDefinition, nuxtUIOutputProgressGroupDefinition, nuxtUIOutputRatingDefinition, nuxtUIOutputTextDefinition, nuxtUIOutputUserDefinition } from './output'
 import { renamePrefix } from './prefix'
 import { nuxtUIRepeaterDefinition } from './repeater'
 
@@ -50,6 +50,7 @@ export const nuxtUIOutputs = {
   nuxtUIOutputProgress: nuxtUIOutputProgressDefinition,
   nuxtUIOutputProgressGroup: nuxtUIOutputProgressGroupDefinition,
   nuxtUIOutputRating: nuxtUIOutputRatingDefinition,
+  nuxtUIOutputEditor: nuxtUIOutputEditorDefinition,
   nuxtUIOutputText: nuxtUIOutputTextDefinition,
   nuxtUIOutputUser: nuxtUIOutputUserDefinition,
 }

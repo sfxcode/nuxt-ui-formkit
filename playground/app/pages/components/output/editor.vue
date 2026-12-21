@@ -1,0 +1,21 @@
+<!-- eslint-disable vue/multi-word-component-names -->
+<script setup>
+const html = '<h2>Release notes</h2><p>Supports <strong>bold</strong>, <em>italic</em> and <a href="https://nuxt.com">links</a>.</p><script>window.__xss = true<' + '/script><img src="x" onerror="window.__xss = true">'
+const markdown = '# Release notes\n\n<img src=x onerror="window.__xss = true">\n\nSupports **bold**, *italic* and [links](https://nuxt.com).\n\n- one\n- two\n\n```ts\nconst a = 1\n```'
+const json = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello' }] }] }
+
+const schema = [
+  { $formkit: 'nuxtUIOutputEditor', name: 'md', label: 'Markdown', contentType: 'markdown', value: markdown },
+  { $formkit: 'nuxtUIOutputEditor', name: 'html', label: 'HTML', contentType: 'html', value: html },
+  { $formkit: 'nuxtUIOutputEditor', name: 'json', label: 'JSON', contentType: 'json', value: json },
+]
+</script>
+
+<template>
+  <div class="p-6 max-w-3xl">
+    <FUDataView
+      :schema="schema"
+      :data="{}"
+    />
+  </div>
+</template>

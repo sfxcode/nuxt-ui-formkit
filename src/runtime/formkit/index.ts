@@ -136,6 +136,9 @@ type NuxtUIInputProps = {
     options?: NuxtUIOptions
   }
   // Output Components
+  nuxtUIOutputEditor: {
+    type: 'nuxtUIOutputEditor'
+  }
   nuxtUIOutputText: {
     type: 'nuxtUIOutputText'
   }
