@@ -47,7 +47,10 @@ const reader: SchemaReader<ValibotLikeSchema> = {
       schema = schema.wrapped
     }
     // Only the outermost wrapper's default counts; an inner one is never read.
-    return { schema, required, defaultValue: entry.default }
+    // valibot stores it as a value or a factory function (resolved like getDefault).
+    const raw: unknown = entry.default
+    const defaultValue = typeof raw === 'function' ? (raw as (...args: unknown[]) => unknown)(undefined, undefined) : raw
+    return { schema, required, defaultValue }
   },
   type: schema => schema.type,
   rules: schema => rulesFromPipe(schema),

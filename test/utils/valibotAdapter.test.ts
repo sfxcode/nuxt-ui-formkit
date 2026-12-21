@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import * as v from 'valibot'
 import type { ValibotLikeSchema } from '../../src/runtime/composables/useFormKitAutoForm'
+import { blankValueFromIR } from '../../src/runtime/utils/schemaInference'
 import { valibotToIR } from '../../src/runtime/utils/valibotAdapter'
 
 const toIR = (schema: unknown) => valibotToIR(schema as ValibotLikeSchema)
@@ -46,10 +47,19 @@ describe('valibotToIR wrappers and defaults', () => {
     }
   })
 
-  it('reads the default from the outermost wrapper only', () => {
+  it('resolves a function default by calling it', () => {
+    expect(toIR(v.optional(v.string(), () => 'y')).default).toBe('y')
+    expect(toIR(v.nullish(v.number(), () => 3)).default).toBe(3)
+  })
+
+  it('ignores an inner wrapper default (pinned behavior)', () => {
+    expect(toIR(v.nullable(v.optional(v.string(), 'inner'))).default).toBeUndefined()
+    expect(toIR(v.nullable(v.optional(v.string(), 'inner'))).required).toBe(false)
+  })
+
+  it('reads the default from the outermost wrapper first', () => {
     expect(toIR(v.optional(v.string(), 'x')).default).toBe('x')
     expect(toIR(v.nullish(v.number(), 7)).default).toBe(7)
-    expect(toIR(v.nullable(v.optional(v.string(), 'inner'))).default).toBeUndefined()
     expect(toIR(v.optional(v.nullable(v.string()), 'outer')).default).toBe('outer')
   })
 
@@ -145,5 +155,12 @@ describe('exact length (plan 22)', () => {
   it('keeps the tightest bound when combined with min/max length', () => {
     expect(toIR(v.pipe(v.string(), v.minLength(5), v.minLength(2), v.maxLength(8), v.maxLength(9))).rules).toEqual({ minLength: 5, maxLength: 8 })
     expect(toIR(v.pipe(v.string(), v.minLength(1), v.length(4))).rules).toEqual({ minLength: 4, maxLength: 4 })
+  })
+})
+
+describe('valibot function defaults in blank repeater items', () => {
+  it('never puts a function into the blank value', () => {
+    const ir = toIR(v.object({ name: v.optional(v.string(), () => 'y'), n: v.nullish(v.number(), () => 4) }))
+    expect(blankValueFromIR(ir)).toEqual({ name: 'y', n: 4 })
   })
 })

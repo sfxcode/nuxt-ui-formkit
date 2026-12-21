@@ -1,4 +1,5 @@
 import type { SchemaIR } from './schemaIR'
+import { clonePlain } from './clonePlain'
 import { isRepeaterItem } from './schemaIR'
 
 // Inference written once against the library-neutral `SchemaIR`, so the
@@ -57,7 +58,7 @@ export function validationFromIR(ir: SchemaIR): string | undefined {
 // start empty but keep the inferred key shape.
 export function blankValueFromIR(ir: SchemaIR): unknown {
   if (ir.default !== undefined) {
-    return ir.default
+    return clonePlain(ir.default)
   }
   switch (ir.kind) {
     case 'string':

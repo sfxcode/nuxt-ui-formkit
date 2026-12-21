@@ -45,6 +45,13 @@ describe('blankValueFromIR', () => {
     expect(blankValueFromIR(ir('date', { default: null }))).toBeNull()
   })
 
+  it('returns a fresh copy of an object default per call', () => {
+    const node = ir('object', { default: { tags: ['a'] } })
+    const a = blankValueFromIR(node) as { tags: string[] }
+    a.tags.push('b')
+    expect(blankValueFromIR(node)).toEqual({ tags: ['a'] })
+  })
+
   it('blanks an object from its shape, or to {} without one', () => {
     expect(blankValueFromIR(ir('object', { shape: { city: ir('string'), zip: ir('number', { default: 9 }) } }))).toEqual({ city: '', zip: 9 })
     expect(blankValueFromIR(ir('object'))).toEqual({})
