@@ -44,7 +44,7 @@ export default defineNuxtConfig({
 })
 ```
 
-`locales`, `autoAnimate`, `iconLoader` and your own definitions (`inputs`, by path) are module options too. FormKit's own icon loader (which fetches icons from a CDN) is **off** by default now, since the module renders Nuxt UI icons: set `iconLoader: true` to keep it. Keep a `formkit.config.ts` only for what is yours (locales, your own inputs, plugins, rules, messages): it is merged over the module's, so your entries are added and win on a name clash. See [Installation](/getting-started/installation#formkit-configuration).
+`locales`, `autoAnimate`, `iconLoader` and your own definitions (`inputs` and `plugins`, by path) are module options too. FormKit's own icon loader (which fetches icons from a CDN) is **off** by default now, since the module renders Nuxt UI icons: set `iconLoader: true` to keep it. Keep a `formkit.config.ts` only for what is yours (locales, your own inputs, plugins, rules, messages): it is merged over the module's, so your entries are added and win on a name clash. See [Installation](/getting-started/installation#formkit-configuration).
 
 **Existing configs keep working.** A config that still calls `createNuxtUiFormkitConfig()` gets the same inputs and the asterisk plugin once, not twice, and a `createMultiStepPlugin()` in your config replaces the module's (so use either `multiStep: true` or your own plugin, with your options). What does change: a config that registered only a **subset** of the inputs now has all of them.
 

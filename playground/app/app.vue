@@ -321,6 +321,12 @@ const items = ref<NavigationMenuItem[]>([
         to: '/form/standard-schema',
       },
       {
+        label: 'Custom Output Type',
+        icon: 'i-lucide-thermometer',
+        description: 'Your own input/output definition registered by path with the nuxtUiFormkit.inputs module option.',
+        to: '/form/custom-output',
+      },
+      {
         label: 'Autosave',
         icon: 'i-lucide-save',
         description: 'FUDataEdit\'s autosave prop persists a draft to localStorage and restores it on the next mount.',

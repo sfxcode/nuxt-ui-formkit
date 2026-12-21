@@ -9,7 +9,8 @@ import { FormKit } from '@formkit/vue'
     </h1>
     <p class="text-muted mb-8">
       <code>temperature</code> is not part of the module. It is registered with
-      <code>nuxtUiFormkit.inputs: { temperature: '~/formkit/temperature' }</code> in nuxt.config.ts.
+      <code>nuxtUiFormkit.inputs: { temperature: '~/formkit/temperature' }</code> in nuxt.config.ts, and the help text under the first one comes from an own plugin registered with
+      <code>nuxtUiFormkit.plugins: ['~/formkit/helpPlugin']</code>.
     </p>
     <FormKit
       id="custom-output"

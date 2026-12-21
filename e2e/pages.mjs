@@ -31,6 +31,8 @@ const explicitPages = [
     async checks(page) {
       const badges = () => page.locator('[data-testid="temperature"]').allInnerTexts()
       await poll(badges, texts => assert.deepEqual(texts.map(text => text.trim()), ['21 °C', '180 °C']))
+      // The own plugin (nuxtUiFormkit.plugins) adds the help text.
+      await poll(() => page.locator('#custom-output').textContent(), text => assert.ok(text.includes('Help text added by an own plugin.'), 'help text from the own plugin'))
     },
   },
   {

@@ -53,6 +53,13 @@ describe('formkitConfigSource module options', () => {
     expect(() => new Function(source.replace(/^import .*$/gm, '').replace('export default', 'return'))).not.toThrow()
   })
 
+  it('appends your own plugins after the module\'s, with auto-animate', () => {
+    const source = formkitConfigSource({ ...paths, options: {}, plugins: ['/app/a.ts', '/app/b.ts'], autoAnimate: extra.autoAnimate })
+    expect(source).toContain('import ownPlugin0 from "/app/a.ts"')
+    expect(source).toContain('plugins: [...(ours.plugins ?? []), createAutoAnimatePlugin({"duration":250}, {"form":["form"]}), ownPlugin0, ownPlugin1]')
+    expect(() => new Function(source.replace(/^import .*$/gm, '').replace('export default', 'return'))).not.toThrow()
+  })
+
   it('adds nothing when no option asks for it', () => {
     const source = formkitConfigSource({ ...paths, options: {}, i18n: { path: '/pkg/i18n.mjs', locales: ['en'] } })
     expect(source).not.toContain('i18n')

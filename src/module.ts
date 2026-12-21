@@ -46,6 +46,14 @@ export interface ModuleOptions {
    */
   inputs?: Record<string, string>
   /**
+   * Your own FormKit plugins: paths of modules (aliases like `~` work) whose default export is the plugin function,
+   * `export default createAutoAnimatePlugin(...)` or `export default (node) => { ... }`. They run after the module's
+   * own plugins. Needs `autoRegister`.
+   * @example { plugins: ['~/formkit/myPlugin'] }
+   * @default []
+   */
+  plugins?: string[]
+  /**
    * Register `createAutoAnimatePlugin()`: `true` animates the outer and inner sections of every input, forms and the
    * repeater list (250ms, ease-in-out); pass `{ options, targets }` for your own arguments (as for the function).
    * Needs `autoRegister`; a `createAutoAnimatePlugin(...)` in your own `formkit.config.ts` replaces it.
@@ -113,6 +121,7 @@ export default defineNuxtModule<ModuleOptions>({
     locales: ['en'],
     autoAnimate: false,
     inputs: {},
+    plugins: [],
     iconLoader: false,
     multiStep: false,
     formPrefix: true,
@@ -157,6 +166,7 @@ export default defineNuxtModule<ModuleOptions>({
         })
       }
       const ownInputs = Object.fromEntries(await Promise.all(Object.entries(options.inputs ?? {}).map(async ([name, path]) => [name, await resolvePath(path)])))
+      const ownPlugins = await Promise.all((options.plugins ?? []).map(path => resolvePath(path)))
       const write = () => {
         const file = generatedConfigPath(_nuxt as ModuleNuxt)
         mkdirSync(dirname(file), { recursive: true })
@@ -177,6 +187,7 @@ export default defineNuxtModule<ModuleOptions>({
             : undefined,
           noIconLoader: !options.iconLoader,
           inputs: ownInputs,
+          plugins: ownPlugins,
         }))
       }
       write()

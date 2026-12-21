@@ -15,6 +15,8 @@ export interface FormkitConfigSourceOptions {
   autoAnimate?: { path: string, options: Record<string, unknown>, targets: Record<string, string[]> }
   /** Your own input and output definitions: type name -> absolute path of a module whose default export is the definition. */
   inputs?: Record<string, string>
+  /** Your own FormKit plugins: absolute paths of modules whose default export is the plugin function. */
+  plugins?: string[]
   /** Turn FormKit's own icon loader off (this module uses Nuxt UI icons). */
   noIconLoader?: boolean
 }
@@ -27,7 +29,7 @@ export function formkitConfigPassthroughSource(userConfig?: string): string {
   return userConfig ? `import userConfig from ${specifier(userConfig)}\nexport default userConfig\n` : 'export default {}\n'
 }
 
-export function formkitConfigSource({ helperPath, mergePath, userConfig, options, i18n, autoAnimate, noIconLoader, inputs }: FormkitConfigSourceOptions): string {
+export function formkitConfigSource({ helperPath, mergePath, userConfig, options, i18n, autoAnimate, noIconLoader, inputs, plugins }: FormkitConfigSourceOptions): string {
   const locales = i18n?.locales.filter(name => name !== 'en') ?? []
   const base = `createNuxtUiFormkitConfig(${JSON.stringify(options)})`
   const inputEntries = Object.entries(inputs ?? {})
@@ -36,11 +38,16 @@ export function formkitConfigSource({ helperPath, mergePath, userConfig, options
     locales.length ? `locales: Object.fromEntries(${JSON.stringify(locales)}.map(name => [name, i18nLocales[name]]).filter(([, locale]) => locale))` : '',
     noIconLoader ? 'iconLoader: () => undefined' : '',
   ].filter(Boolean)
-  const ours = extras.length || autoAnimate
-    ? `(() => {\n    const ours = ${base}\n    return { ...ours, ${[...extras, autoAnimate ? `plugins: [...(ours.plugins ?? []), createAutoAnimatePlugin(${JSON.stringify(autoAnimate.options)}, ${JSON.stringify(autoAnimate.targets)})]` : ''].filter(Boolean).join(', ')} }\n  })()`
+  const pluginExpressions = [
+    autoAnimate ? `createAutoAnimatePlugin(${JSON.stringify(autoAnimate.options)}, ${JSON.stringify(autoAnimate.targets)})` : '',
+    ...(plugins ?? []).map((_, index) => `ownPlugin${index}`),
+  ].filter(Boolean)
+  const ours = extras.length || pluginExpressions.length
+    ? `(() => {\n    const ours = ${base}\n    return { ...ours, ${[...extras, pluginExpressions.length ? `plugins: [...(ours.plugins ?? []), ${pluginExpressions.join(', ')}]` : ''].filter(Boolean).join(', ')} }\n  })()`
     : base
   return [
     ...inputEntries.map(([, path], index) => `import ownInput${index} from ${specifier(path)}`),
+    ...(plugins ?? []).map((path, index) => `import ownPlugin${index} from ${specifier(path)}`),
     locales.length && i18n ? `import { locales as i18nLocales } from ${specifier(i18n.path)}` : '',
     autoAnimate ? `import { createAutoAnimatePlugin } from ${specifier(autoAnimate.path)}` : '',
     `import { createNuxtUiFormkitConfig } from ${specifier(helperPath)}`,
