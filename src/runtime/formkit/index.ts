@@ -181,6 +181,8 @@ type NuxtUIInputSlots<Props extends FormKitInputs<Props>> = {
   nuxtUICalendar: MergeSlots<FormKitBaseSlots<Props>, CalendarSlots>
   nuxtUICheckbox: MergeSlots<FormKitBaseSlots<Props>, CheckboxSlots>
   nuxtUICheckboxGroup: MergeSlots<FormKitBaseSlots<Props>, CheckboxGroupSlots>
+  // FUColorPicker and FUSlider forward no slots of their own, only the FormKit base slots.
+  nuxtUIColorPicker: FormKitBaseSlots<Props>
   nuxtUIEditor: MergeSlots<FormKitBaseSlots<Props>, EditorSlots>
   nuxtUIFileUpload: MergeSlots<FormKitBaseSlots<Props>, FileUploadSlots>
   nuxtUIInput: MergeSlots<FormKitBaseSlots<Props>, InputSlots>
@@ -197,6 +199,7 @@ type NuxtUIInputSlots<Props extends FormKitInputs<Props>> = {
   nuxtUIRepeater: FormKitBaseSlots<Props>
   nuxtUISelect: MergeSlots<FormKitBaseSlots<Props>, SelectSlots>
   nuxtUISelectMenu: MergeSlots<FormKitBaseSlots<Props>, SelectMenuSlots>
+  nuxtUISlider: FormKitBaseSlots<Props>
   nuxtUIStep: MergeSlots<FormKitBaseSlots<Props>, FormKitStepSlots<Props>>
   nuxtUISwitch: MergeSlots<FormKitBaseSlots<Props>, SwitchSlots>
   nuxtUITextarea: MergeSlots<FormKitBaseSlots<Props>, TextareaSlots>

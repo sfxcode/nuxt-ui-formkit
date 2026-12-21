@@ -178,3 +178,12 @@ describe('form prefix types', () => {
     expectTypeOf<FormKitInputSlots<any>['formRepeater']>().toEqualTypeOf<FormKitInputSlots<any>['nuxtUIRepeater']>()
   })
 })
+
+describe('slot typings for inputs without their own slots', () => {
+  it('types the color picker and slider, and their form aliases', () => {
+    expectTypeOf<FormKitInputSlots<any>['nuxtUIColorPicker']>().not.toBeAny()
+    expectTypeOf<FormKitInputSlots<any>['nuxtUISlider']>().not.toBeAny()
+    expectTypeOf<FormKitInputSlots<any>['formColorPicker']>().toEqualTypeOf<FormKitInputSlots<any>['nuxtUIColorPicker']>()
+    expectTypeOf<FormKitInputSlots<any>['formSlider']>().toEqualTypeOf<FormKitInputSlots<any>['nuxtUISlider']>()
+  })
+})

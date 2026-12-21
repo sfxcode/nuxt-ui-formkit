@@ -26,3 +26,20 @@ describe('useFormKitEditor editorDataToCode', () => {
     expect(new Function(`return ${code}`)().options).toEqual([{ label: 'A', value: 'a' }])
   })
 })
+
+describe('useFormKitEditor attrs round trip', () => {
+  it('keeps a schema node\'s own attrs object', () => {
+    const { schemaToEditorData, editorDataToSchema } = useFormKitEditor()
+    const node = { $formkit: 'nuxtUIInput', name: 'a', attrs: { 'data-test': 'x' } }
+    expect(editorDataToSchema(schemaToEditorData(node))).toMatchObject(node)
+  })
+
+  it('keeps attrs alongside the editor key/value list without leaking the parked key', () => {
+    const { schemaToEditorData, editorDataToSchema } = useFormKitEditor()
+    const data = { ...schemaToEditorData({ $formkit: 'nuxtUIInput', name: 'a', attrs: { id: 'z' } }), attrs: [{ attrKey: 'min', attrValue: '5' }] }
+    const schema = editorDataToSchema(data)
+    expect(schema.attrs).toEqual({ id: 'z' })
+    expect(schema.min).toBe(5)
+    expect(schema._schemaAttrs).toBeUndefined()
+  })
+})

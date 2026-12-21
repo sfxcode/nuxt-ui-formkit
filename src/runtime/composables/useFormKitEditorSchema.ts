@@ -74,10 +74,15 @@ export function useFormKitEditorSchema(isChangeTypePossible: boolean = true) {
     return names.map(name => `$get(${dollarFormkitId}).value !== '${name}'`).join(' && ')
   }
 
-  const optionsCapableIf = `(${ifAnyType(inputNamesWithOptions)})`
-  const notOptionsCapableIf = `(${ifNoneType(inputNamesWithOptions)})`
-  const legendTypeIf = `(${ifAnyType(inputNamesWithLegend)})`
-  const notLegendTypeIf = `(${ifNoneType(inputNamesWithLegend)})`
+  // Nodes may use the `form` alias of a type (`formRadioGroup`), which has to behave like its `nuxtUI` name.
+  function withAliases(names: string[]) {
+    return names.flatMap(name => [name, name.replace(/^nuxtUI/, 'form')])
+  }
+
+  const optionsCapableIf = `(${ifAnyType(withAliases(inputNamesWithOptions))})`
+  const notOptionsCapableIf = `(${ifNoneType(withAliases(inputNamesWithOptions))})`
+  const legendTypeIf = `(${ifAnyType(withAliases(inputNamesWithLegend))})`
+  const notLegendTypeIf = `(${ifNoneType(withAliases(inputNamesWithLegend))})`
 
   function typeOptions(names: string[], kind?: string) {
     return names.map(name => ({ label: kind ? `${name} (${kind})` : name, value: name }))

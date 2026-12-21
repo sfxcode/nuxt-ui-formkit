@@ -9,12 +9,10 @@ const inputsDir = resolve(currentDir, '../src/runtime/components/inputs')
 const outputsDir = resolve(currentDir, '../src/runtime/components/output')
 const formkitIndexSource = readFileSync(resolve(currentDir, '../src/runtime/formkit/index.ts'), 'utf-8')
 
-// These NuxtUI components don't export a dedicated `*Slots` type (confirmed against
-// @nuxt/ui's own .d.ts files, not assumed), so there's nothing to augment
-// FormKitInputSlots with for them. nuxtUIRepeater is schema-based (definitions/repeater.ts)
-// with no wrapped Nuxt UI component, but still gets a minimal FormKitBaseSlots-only entry -
-// it is not an exception here.
-const NO_SLOTS_TYPE = ['nuxtUIColorPicker', 'nuxtUISlider']
+// Inputs allowed to have no FormKitInputSlots entry (their Nuxt UI component exports no `*Slots`
+// type to augment with). Empty now: nuxtUIColorPicker and nuxtUISlider, and the schema-based
+// nuxtUIRepeater, have a minimal FormKitBaseSlots-only entry. Adding a name here is a deliberate exception.
+const NO_SLOTS_TYPE: string[] = []
 
 function vueFileToInputKey(fileName: string): string {
   return fileName.replace(/^FU/, 'nuxtUI').replace(/\.vue$/, '')

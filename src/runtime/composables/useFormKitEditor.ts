@@ -4,6 +4,8 @@ type EditorData = Record<string, unknown> & {
   _dollar_formkit?: string
   $formkit?: string
   attrs?: { attrKey?: string, attrValue?: unknown }[]
+  // The node's own FormKit `attrs` object; `attrs` above is taken by the editor's key/value list.
+  _schemaAttrs?: Record<string, unknown>
   options?: unknown[]
   label?: unknown
   legend?: unknown
@@ -89,8 +91,13 @@ export function useFormKitEditor() {
     const wrapperClass = data.wrapperClass ? String(data.wrapperClass).trim() : undefined
     const innerClass = data.innerClass ? String(data.innerClass).trim() : undefined
 
+    const schemaAttrs = data._schemaAttrs && typeof data._schemaAttrs === 'object' && !Array.isArray(data._schemaAttrs)
+      ? data._schemaAttrs
+      : undefined
+
     const undefinedObject = {
-      attrs: undefined,
+      attrs: schemaAttrs,
+      _schemaAttrs: undefined,
       schemaResultFormKey: undefined,
       _dollar_formkit: undefined,
       section: undefined,
@@ -179,7 +186,14 @@ export function useFormKitEditor() {
     if (!schema)
       return {}
 
-    return { ...schema, _dollar_formkit: schema.$formkit as string | undefined }
+    const { attrs, ...rest } = schema
+    // A real FormKit `attrs` object can't live under `attrs` (the editor's key/value list); park it for the way back.
+    const isAttrsObject = attrs && typeof attrs === 'object' && !Array.isArray(attrs)
+    return {
+      ...rest,
+      _dollar_formkit: schema.$formkit as string | undefined,
+      ...(isAttrsObject ? { _schemaAttrs: attrs as Record<string, unknown> } : {}),
+    }
   }
 
   return {
