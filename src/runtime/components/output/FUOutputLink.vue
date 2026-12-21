@@ -62,7 +62,7 @@ const linkRel = computed(() => {
   return tokens.length ? tokens.join(' ') : undefined
 })
 
-const { containerClass, iconClass, leadingIconName, trailingIconName, leadingTooltip, trailingTooltip } = useFormKitOutput(props.context)
+const { containerClass, iconClass, leadingIconName, trailingIconName, leadingTooltip, trailingTooltip, onLeadingIconClick, onTrailingIconClick } = useFormKitOutput(props.context)
 </script>
 
 <template>
@@ -76,7 +76,7 @@ const { containerClass, iconClass, leadingIconName, trailingIconName, leadingToo
       :name="leadingIconName as string"
       :class="iconClass"
       :tooltip="leadingTooltip"
-      :on-click="context?.onLeadingIconClicked"
+      :on-click="onLeadingIconClick"
     />
     <!-- Container classes/style are applied once, on the wrapper above. -->
     <ULink
@@ -100,7 +100,7 @@ const { containerClass, iconClass, leadingIconName, trailingIconName, leadingToo
       :name="trailingIconName as string"
       :class="iconClass"
       :tooltip="trailingTooltip"
-      :on-click="context?.onTrailingIconClicked"
+      :on-click="onTrailingIconClick"
     />
   </div>
 </template>

@@ -72,3 +72,31 @@ describe('FUOutputText icon tooltip props', () => {
     expect(icon.attributes('data-state')).toBe('closed')
   })
 })
+
+describe('FUOutputText onIconClicked fallback', () => {
+  it('renders a button for icon + leading/trailing and calls onIconClicked on click', async () => {
+    for (const side of ['leading', 'trailing'] as const) {
+      let clicks = 0
+      const wrapper = await mountSuspended(FormKit, {
+        props: {
+          type: 'nuxtUIOutputText',
+          id: 'icon-click-' + side,
+          modelValue: 'Hello world',
+          icon: 'i-heroicons-check-circle',
+          [side]: true,
+          onIconClicked: () => { clicks++ },
+        },
+        global: {
+          plugins: [[plugin, defaultConfig({ inputs: { nuxtUIOutputText: nuxtUIOutputTextDefinition } })]],
+        },
+      })
+      await settle()
+
+      const button = wrapper.find('button')
+      expect(button.exists()).toBe(true)
+      await button.trigger('click')
+      expect(clicks).toBe(1)
+      wrapper.unmount()
+    }
+  })
+})

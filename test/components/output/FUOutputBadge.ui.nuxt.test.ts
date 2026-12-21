@@ -77,3 +77,31 @@ describe('FUOutputBadge variant mapping', () => {
     expect(subtleClasses).not.toBe(softClasses)
   })
 })
+
+describe('FUOutputBadge onIconClicked fallback', () => {
+  it('renders a button for icon + leading/trailing and calls onIconClicked on click', async () => {
+    for (const side of ['leading', 'trailing'] as const) {
+      let clicks = 0
+      const wrapper = await mountSuspended(FormKit, {
+        props: {
+          type: 'nuxtUIOutputBadge',
+          id: 'icon-click-' + side,
+          modelValue: 'Hello',
+          icon: 'i-heroicons-check-circle',
+          [side]: true,
+          onIconClicked: () => { clicks++ },
+        },
+        global: {
+          plugins: [[plugin, defaultConfig({ inputs: { nuxtUIOutputBadge: nuxtUIOutputBadgeDefinition } })]],
+        },
+      })
+      await settle()
+
+      const button = wrapper.find('button')
+      expect(button.exists()).toBe(true)
+      await button.trigger('click')
+      expect(clicks).toBe(1)
+      wrapper.unmount()
+    }
+  })
+})

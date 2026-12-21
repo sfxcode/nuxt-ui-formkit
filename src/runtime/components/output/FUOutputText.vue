@@ -113,7 +113,7 @@ const colorStyle = computed(() => {
   return ' '
 })
 
-const { containerClass, iconClass, leadingIconName, trailingIconName, leadingTooltip, trailingTooltip } = useFormKitOutput(props.context)
+const { containerClass, iconClass, leadingIconName, trailingIconName, leadingTooltip, trailingTooltip, onLeadingIconClick, onTrailingIconClick } = useFormKitOutput(props.context)
 </script>
 
 <template>
@@ -128,7 +128,7 @@ const { containerClass, iconClass, leadingIconName, trailingIconName, leadingToo
       :class="iconClass"
       :style="colorStyle"
       :tooltip="leadingTooltip"
-      :on-click="context?.onLeadingIconClicked"
+      :on-click="onLeadingIconClick"
     />
 
     <!-- Link output types (email, url, tel) -->
@@ -153,7 +153,7 @@ const { containerClass, iconClass, leadingIconName, trailingIconName, leadingToo
       :class="iconClass"
       :style="colorStyle"
       :tooltip="trailingTooltip"
-      :on-click="context?.onTrailingIconClicked"
+      :on-click="onTrailingIconClick"
     />
   </div>
 </template>

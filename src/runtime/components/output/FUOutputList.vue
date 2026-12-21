@@ -97,7 +97,7 @@ const badgeVariant = computed(() => {
   return variant
 })
 
-const { containerClass, iconClass, leadingIconName, trailingIconName, leadingTooltip, trailingTooltip, ui } = useFormKitOutput(props.context)
+const { containerClass, iconClass, leadingIconName, trailingIconName, leadingTooltip, trailingTooltip, onLeadingIconClick, onTrailingIconClick, ui } = useFormKitOutput(props.context)
 </script>
 
 <template>
@@ -111,7 +111,7 @@ const { containerClass, iconClass, leadingIconName, trailingIconName, leadingToo
       :name="leadingIconName as string"
       :class="iconClass"
       :tooltip="leadingTooltip"
-      :on-click="context?.onLeadingIconClicked"
+      :on-click="onLeadingIconClick"
     />
 
     <!-- Inline list with separators (comma, semicolon, pipe, dash) -->
@@ -193,7 +193,7 @@ const { containerClass, iconClass, leadingIconName, trailingIconName, leadingToo
       :name="trailingIconName as string"
       :class="iconClass"
       :tooltip="trailingTooltip"
-      :on-click="context?.onTrailingIconClicked"
+      :on-click="onTrailingIconClick"
     />
   </div>
 </template>

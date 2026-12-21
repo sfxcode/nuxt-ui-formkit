@@ -52,7 +52,7 @@ const props = defineProps({
 // to `context._value` unmodified (see phase 8's mount check).
 const userValue = computed(() => props.context._value as FormKitOutputUserValue | undefined)
 
-const { containerClass, iconClass, leadingIconName, trailingIconName, leadingTooltip, trailingTooltip, ui } = useFormKitOutput(props.context)
+const { containerClass, iconClass, leadingIconName, trailingIconName, leadingTooltip, trailingTooltip, onLeadingIconClick, onTrailingIconClick, ui } = useFormKitOutput(props.context)
 </script>
 
 <template>
@@ -66,7 +66,7 @@ const { containerClass, iconClass, leadingIconName, trailingIconName, leadingToo
       :name="leadingIconName as string"
       :class="iconClass"
       :tooltip="leadingTooltip"
-      :on-click="context?.onLeadingIconClicked"
+      :on-click="onLeadingIconClick"
     />
 
     <UUser
@@ -84,7 +84,7 @@ const { containerClass, iconClass, leadingIconName, trailingIconName, leadingToo
       :name="trailingIconName as string"
       :class="iconClass"
       :tooltip="trailingTooltip"
-      :on-click="context?.onTrailingIconClicked"
+      :on-click="onTrailingIconClick"
     />
   </div>
 </template>

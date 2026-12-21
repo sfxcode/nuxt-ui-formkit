@@ -132,6 +132,21 @@ export function useFormKitOutput(context: FormKitFrameworkContext) {
     return trailingIconTooltip || (trailing && iconTooltip) || undefined
   })
 
+  // `onIconClicked` is the shared handler: it applies to whichever side `leading`/`trailing` selects.
+  const onLeadingIconClick = computed<(() => void) | undefined>(() => {
+    const handler = context.onLeadingIconClicked as (() => void) | undefined
+    const leading = context.leading as boolean | undefined
+    const iconHandler = context.onIconClicked as (() => void) | undefined
+    return handler || (leading && iconHandler) || undefined
+  })
+
+  const onTrailingIconClick = computed<(() => void) | undefined>(() => {
+    const handler = context.onTrailingIconClicked as (() => void) | undefined
+    const trailing = context.trailing as boolean | undefined
+    const iconHandler = context.onIconClicked as (() => void) | undefined
+    return handler || (trailing && iconHandler) || undefined
+  })
+
   return {
     colorClass,
     sizeClass,
@@ -142,6 +157,8 @@ export function useFormKitOutput(context: FormKitFrameworkContext) {
     trailingIconName,
     leadingTooltip,
     trailingTooltip,
+    onLeadingIconClick,
+    onTrailingIconClick,
     ui,
   }
 }
