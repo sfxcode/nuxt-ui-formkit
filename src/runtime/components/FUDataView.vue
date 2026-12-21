@@ -3,7 +3,7 @@ import type { FormKitSchemaDefinition } from '@formkit/core'
 import type { PropType } from 'vue'
 import { FormKitSchema } from '@formkit/vue'
 import FuDataDebug from './FUDataDebug.vue'
-import { computed, ref, watch } from 'vue'
+import { computed, watch } from 'vue'
 import { withNodeKeys } from '../utils/withNodeKeys'
 
 const props = defineProps({
@@ -29,14 +29,7 @@ const props = defineProps({
   },
 })
 
-const formSchema = ref(props.schema)
-
 const formData = defineModel<Record<string, unknown>>()
-
-// Watch for changes to props and update internal refs
-watch(() => props.schema, (newSchema: FormKitSchemaDefinition) => {
-  formSchema.value = newSchema
-}, { deep: true })
 
 watch(() => props.data, (newData: Record<string, unknown>) => {
   if (newData && newData !== formData.value) {
@@ -47,6 +40,12 @@ watch(() => props.data, (newData: Record<string, unknown>) => {
 if (props.data) {
   formData.value = props.data
 }
+
+// FormKitSchema adds a `slots` key to the object it gets as `data`; give it its
+// own object (reading through to the form value) so the caller's stays clean.
+const schemaData = new Proxy<Record<string, unknown>>({}, {
+  get: (target, key) => key in target ? Reflect.get(target, key) : formData.value?.[key as string],
+})
 
 // Keyed per field, so a field whose type changes is rendered afresh (see `withNodeKeys`).
 const keyedSchema = computed(() => withNodeKeys(props.schema))
@@ -63,7 +62,7 @@ const keyedSchema = computed(() => withNodeKeys(props.schema))
       <FormKitSchema
         v-if="schema"
         :schema="keyedSchema"
-        :data="formData"
+        :data="schemaData"
       />
     </FormKit>
 

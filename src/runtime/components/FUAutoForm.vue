@@ -4,6 +4,7 @@ import type { PropType } from 'vue'
 import type { AutoFormOverrides, ValibotLikeSchema, ZodLikeSchema } from '../composables/useFormKitAutoForm'
 import { ref, toRaw, watch } from 'vue'
 import { inferFormSchema, inferFormSchemaFromSamples, inferFormSchemaFromValibot, inferFormSchemaFromZod } from '../composables/useFormKitAutoForm'
+import { clonePlain } from '../utils/clonePlain'
 import FUDataEdit from './FUDataEdit.vue'
 
 // All FUDataEdit props/listeners pass through via $attrs instead of being
@@ -59,6 +60,12 @@ function buildSchema(data: object | null): FormKitSchemaNode[] {
 const formSchema = ref<FormKitSchemaNode[]>(buildSchema(props.data))
 
 watch([() => props.data, () => props.overrides, () => props.valibotSchema, () => props.zodSchema], ([data]) => {
+  // `data` without v-model is the document being edited: a new row or an async
+  // load must reach the form. Compared raw, as v-model echoes come back as
+  // reactive proxies; the form's own emits never touch `props.data`, so this
+  // cannot loop.
+  if (data && !Array.isArray(data) && toRaw(data) !== toRaw(formData.value))
+    formData.value = clonePlain(toRaw(data))
   formSchema.value = buildSchema(data)
 })
 

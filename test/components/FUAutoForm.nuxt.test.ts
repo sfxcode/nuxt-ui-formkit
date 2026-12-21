@@ -2,6 +2,7 @@ import * as v from 'valibot'
 import { defaultConfig, plugin } from '@formkit/vue'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { flushPromises } from '@vue/test-utils'
+import { defineComponent, h, ref } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import FUAutoForm from '../../src/runtime/components/FUAutoForm.vue'
@@ -203,5 +204,19 @@ describe('fUAutoForm', () => {
 
     await vi.waitFor(() => expect(model.name).toBe('Anna'))
     wrapper.unmount()
+  })
+
+  it('follows the data prop when it changes without v-model', async () => {
+    const row = ref<Record<string, unknown> | null>(null)
+    const Host = defineComponent({
+      setup: () => () => h(FUAutoForm, { data: row.value as Record<string, unknown> }),
+    })
+    const wrapper = await mountSuspended(Host, {
+      global: { plugins: [[plugin, defaultConfig({ inputs })]] },
+    })
+    row.value = { name: 'Anna' }
+    await vi.waitFor(() => expect((wrapper.find('input').element as HTMLInputElement).value).toBe('Anna'))
+    row.value = { name: 'Ben' }
+    await vi.waitFor(() => expect((wrapper.find('input').element as HTMLInputElement).value).toBe('Ben'))
   })
 })
