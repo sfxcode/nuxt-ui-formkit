@@ -406,6 +406,7 @@ The playground includes comprehensive examples for all components:
 
 ## Requirements
 
+- Node.js 22.12+
 - Nuxt 4.x (`>=4.0.0`)
 - Vue 3.5+
 - @nuxt/ui 4.13.1+ (some features need newer releases: `PinInput` slot types 4.9+, `ProgressGroup` 4.11+)

@@ -11,6 +11,39 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # The supported range (package.json `engines`): the floor's major and the current LTS.
+        node: [22, 24]
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: pnpm/action-setup@v6.1.0
+
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Playground prepare
+        run: pnpm dev:prepare
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Type check
+        run: pnpm test:types
+
+      - name: Test
+        run: pnpm test
+
+  # The lowest @nuxt/ui the peer range allows (read from package.json, so the two cannot drift apart).
+  peers-lowest:
+    runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v7.0.1
@@ -25,11 +58,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Install the lowest supported @nuxt/ui
+        run: pnpm add -D "@nuxt/ui@$(node -p "require('./package.json').peerDependencies['@nuxt/ui'].replace('^', '')")"
+
       - name: Playground prepare
         run: pnpm dev:prepare
-
-      - name: Lint
-        run: pnpm lint
 
       - name: Type check
         run: pnpm test:types

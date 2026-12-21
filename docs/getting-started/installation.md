@@ -6,7 +6,7 @@ Get started with Nuxt UI FormKit by installing the module in your Nuxt applicati
 
 Before you begin, make sure you have the following installed:
 
-- **Node.js** - a version supported by Nuxt 4
+- **Node.js** 22.12 or newer
 - **Nuxt** 4.x
 - **pnpm**, **npm**, or **yarn** package manager
 
