@@ -3,6 +3,7 @@ import { createMultiStepPlugin } from '@formkit/addons'
 import { formInputs, formOutputs, nuxtUIInputs, nuxtUIOutputs } from './definitions'
 import { fileRuleMessages, fileRules } from '../utils/fileRules'
 import { addNuxtAsteriskPlugin } from './plugins'
+import { diagnosticsPlugin } from './plugins/diagnostics'
 
 export interface CreateNuxtUiFormkitConfigOptions {
   /**
@@ -70,6 +71,8 @@ export function createNuxtUiFormkitConfig(options: CreateNuxtUiFormkitConfigOpti
     plugins: [
       addNuxtAsteriskPlugin,
       ...(options.multiStep ? [createMultiStepPlugin()] : []),
+      // Dev-only warnings for silent no-ops; absent (and tree-shaken) in a production build.
+      ...(import.meta.dev || import.meta.test ? [diagnosticsPlugin] : []),
       ...(options.plugins ?? []),
     ],
   }

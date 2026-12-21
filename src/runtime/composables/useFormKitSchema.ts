@@ -1,7 +1,12 @@
 import type { FormKitSchemaAttributes, FormKitSchemaComponent, FormKitSchemaFormKit, FormKitSchemaNode } from '@formkit/core'
 
+import { getCurrentInstance } from 'vue'
+import { warnUnregisteredComponents } from '../utils/diagnostics'
+
 export function useFormKitSchema() {
+  const app = getCurrentInstance()?.appContext.app
   const addComponent = (component: string = 'UButton', props: Record<string, unknown> = {}, render: string | boolean = true, formKitAttrs: Record<string, unknown> = {}): FormKitSchemaComponent => {
+    warnUnregisteredComponents({ $cmp: component }, app)
     return {
       $cmp: component,
       if: render.toString(),

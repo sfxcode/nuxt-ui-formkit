@@ -39,8 +39,10 @@ const isServerProblem = line => SERVER_LOG_PROBLEM.test(line) && !line.includes(
 const DEFAULT_SERVER_TZ = 'Pacific/Kiritimati'
 const DEFAULT_BROWSER_TZ = 'Etc/GMT+12'
 
+// A `[nuxt-ui-formkit]` warning is one of the module's own dev diagnostics (a silent no-op made loud): the
+// playground must not trigger any.
 const isProblem = ({ kind, text }) =>
-  !IGNORED.some(pattern => pattern.test(text)) && (kind === 'error' || kind === 'pageerror' || text.startsWith('[Vue warn]'))
+  !IGNORED.some(pattern => pattern.test(text)) && (kind === 'error' || kind === 'pageerror' || text.startsWith('[Vue warn]') || text.startsWith('[nuxt-ui-formkit]'))
 
 async function runPage(browser, baseUrl, entry, server) {
   const logStart = server.getLog?.().length ?? 0

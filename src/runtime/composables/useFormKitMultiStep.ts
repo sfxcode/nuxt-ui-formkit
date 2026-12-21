@@ -3,7 +3,7 @@ import type { FormKitNode } from '@formkit/core'
 // `goTo` (see `@formkit/addons`' `declare module '@formkit/core'` block).
 import type {} from '@formkit/addons'
 import { ref, watchEffect } from 'vue'
-import { warn as logWarn } from '../utils/log'
+import { warnOnce } from '../utils/diagnostics'
 
 interface StepStatus {
   stepName?: string
@@ -120,7 +120,7 @@ export function useFormKitMultiStep() {
       // "production", so `.dev` alone made the warning untestable. Both are
       // false in a real production build.
       if ((import.meta.dev || import.meta.test) && typeof node.context.fns?.getSteps !== 'function') {
-        logWarn(`"${node.name}" is a nuxtUIMultiStep but the multi-step plugin is not registered, so its steps will not work. Use createNuxtUiFormkitConfig({ multiStep: true }) or register createMultiStepPlugin() yourself.`)
+        warnOnce('multistep-plugin', `"${node.name}" is a nuxtUIMultiStep but the multi-step plugin is not registered, so its steps will not work. Use createNuxtUiFormkitConfig({ multiStep: true }) or register createMultiStepPlugin() yourself.`)
       }
 
       // Each step's own `context` object *is* genuinely Vue-reactive (that's

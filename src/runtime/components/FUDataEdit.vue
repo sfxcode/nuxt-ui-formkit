@@ -6,7 +6,8 @@ import type { ButtonProps } from '@nuxt/ui'
 import type { AutosaveOptions } from '../formkit/plugins/autosave'
 import { resetForm } from '../utils/resetForm'
 import { FormKit, FormKitMessages, FormKitSchema, useFormKitContextById } from '@formkit/vue'
-import { computed, onScopeDispose, ref, toRaw, useId, watch } from 'vue'
+import { computed, getCurrentInstance, onScopeDispose, ref, toRaw, useId, watch } from 'vue'
+import { warnUnregisteredComponents } from '../utils/diagnostics'
 
 import { createAutosavePlugin } from '../formkit/plugins/autosave'
 import { attachStandardSchema } from '../composables/useFormKitStandardSchema'
@@ -132,6 +133,9 @@ const autosavePlugins = props.autosave
 const formSchema = ref(props.schema)
 // Keyed per field, so a field whose type changes is rendered afresh (see `withNodeKeys`).
 const keyedSchema = computed(() => withNodeKeys(formSchema.value))
+// Dev-only: a `$cmp` that is not globally registered renders as an unstyled custom element.
+const app = getCurrentInstance()?.appContext.app
+watch(formSchema, schema => warnUnregisteredComponents(schema, app), { immediate: true })
 
 const formData = defineModel<Record<string, unknown>>()
 

@@ -7,6 +7,17 @@ description: Behaviors and gaps worth knowing before building on Nuxt UI FormKit
 
 Most of these fail **silently** - no error, no warning, just a missing label or a validation message that never appears - so they're worth reading once.
 
+In development the module warns (once each, prefixed `[nuxt-ui-formkit]`) about the ones it can detect:
+
+- a plain attribute that looks like a mistyped prop (`placeholdr` -> "did you mean `placeholder`?"; props FormKit routes by name, such as `*Icon` and `*Class`, are not checked),
+- `required` on `nuxtUICheckbox`/`nuxtUISwitch` (use `accepted`),
+- a native `Date` or string given to `nuxtUIInputDate`/`nuxtUICalendar` without `valueType`,
+- a `$cmp` in a schema shown by `FUDataEdit`/`FUDataView` (or built with `useFormKitSchema().addComponent`) that is not registered globally,
+- a `nuxtUIMultiStep` without its plugin,
+- a nuxtUI input running without the asterisk plugin (typically `plugins` overridden after spreading the helper).
+
+They never run in a production build. Silence them with `nuxtUiFormkit: { diagnostics: false }`.
+
 ## Setup
 
 - **Inputs are not auto-registered.** The module only adds a plugin, the composables, and `FUDataView`/`FUDataEdit`/`FUDataDebug`/`FUAutoForm`. The `nuxtUI*` input and output types exist only once your `formkit.config.ts` registers them via [`createNuxtUiFormkitConfig()`](/getting-started/installation#formkit-configuration), and that file is only picked up if `@formkit/nuxt` is in your `modules`.

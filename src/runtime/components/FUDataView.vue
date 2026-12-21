@@ -3,7 +3,8 @@ import type { FormKitSchemaDefinition } from '@formkit/core'
 import type { PropType } from 'vue'
 import { FormKitSchema } from '@formkit/vue'
 import FuDataDebug from './FUDataDebug.vue'
-import { computed, watch } from 'vue'
+import { computed, getCurrentInstance, watch } from 'vue'
+import { warnUnregisteredComponents } from '../utils/diagnostics'
 import { withNodeKeys } from '../utils/withNodeKeys'
 import type { Columns } from '../utils/columnsClass'
 import { COLUMNS_CLASS, columnsFormClass, columnsSpanClass } from '../utils/columnsClass'
@@ -60,6 +61,9 @@ const schemaData = new Proxy<Record<string, unknown>>({}, {
 
 // Keyed per field, so a field whose type changes is rendered afresh (see `withNodeKeys`).
 const keyedSchema = computed(() => withNodeKeys(props.schema))
+// Dev-only: a `$cmp` that is not globally registered renders as an unstyled custom element.
+const app = getCurrentInstance()?.appContext.app
+watch(() => props.schema, schema => warnUnregisteredComponents(schema, app), { immediate: true })
 </script>
 
 <template>

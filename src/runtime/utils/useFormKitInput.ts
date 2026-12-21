@@ -1,5 +1,6 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import type { FormKitFrameworkContext } from '@formkit/core'
+import { warnMissingAsteriskPlugin } from './diagnostics'
 
 export function useFormKitInput(context: FormKitFrameworkContext) {
   // `context.ui` is reserved by @formkit/vue for its own internal UI-message
@@ -7,6 +8,8 @@ export function useFormKitInput(context: FormKitFrameworkContext) {
   // UI's `:ui` theming prop) - the consumer's value lands on `node.props.ui`
   // but never reaches `context.ui`. Track it separately via the `prop:ui`
   // FormKit event instead of reading the poisoned `context.ui` field.
+  warnMissingAsteriskPlugin(context?.node)
+
   const ui = ref(context?.node?.props?.ui)
   const uiReceipt = context?.node?.on?.('prop:ui', ({ payload }) => {
     ui.value = payload
