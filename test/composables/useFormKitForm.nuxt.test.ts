@@ -3,7 +3,7 @@ import { defaultConfig, FormKit, plugin, useFormKitContextById } from '@formkit/
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { PropType } from 'vue'
-import { defineComponent, h } from 'vue'
+import { defineComponent, h, ref } from 'vue'
 import { z } from 'zod'
 import { nuxtUIInputDefinition } from '../../src/runtime/formkit/definitions/input'
 import { useFormKitForm } from '../../src/runtime/composables/useFormKitForm'
@@ -346,5 +346,47 @@ describe('useFormKitForm with a standardSchema', () => {
 
     await vi.waitFor(() => expect(form.isValid.value).toBe(true))
     expect(wrapper.text()).not.toContain('Invalid email address')
+  })
+
+  it('re-attaches to a remounted form with the same id and keeps running schema validation', async () => {
+    const schema = z.object({ email: z.email() })
+    const show = ref(true)
+    const HostComponent = defineComponent({
+      setup(_, { expose }) {
+        const form = useFormKitForm('remount-form', { standardSchema: schema })
+        expose({ form })
+        return () => show.value
+          ? h(FormKit as never, { type: 'form', id: 'remount-form', key: 'a' }, {
+              default: () => h(FormKit as never, { type: 'nuxtUIInput', name: 'email', label: 'Email', value: 'bad' }),
+            })
+          : null
+      },
+    })
+    const wrapper = await mountSuspended(HostComponent, {
+      attachTo: document.body,
+      global: { plugins: [[plugin, defaultConfig({ inputs: { nuxtUIInput: nuxtUIInputDefinition } })]] },
+    })
+    try {
+      const { form } = wrapper.vm.$.exposed as unknown as { form: ReturnType<typeof useFormKitForm> }
+      await vi.waitFor(() => expect(form.isValid.value).toBe(false))
+
+      show.value = false
+      await vi.waitFor(() => expect(getNode('remount-form')).toBeUndefined())
+      show.value = true
+      await vi.waitFor(() => expect(getNode('remount-form')).toBeDefined())
+
+      // New node starts with an invalid value; schema must run against it.
+      await vi.waitFor(() => expect(form.isValid.value).toBe(false))
+      const newNode = getNode('remount-form')!
+      expect(form.isSubmitted.value).toBe(false)
+
+      await wrapper.find('input').setValue('ada@example.com')
+      await vi.waitFor(() => expect(form.isValid.value).toBe(true))
+      expect(newNode.context?.state.valid).toBe(true)
+      expect(form.changes.value.set).toEqual({ email: 'ada@example.com' })
+    }
+    finally {
+      wrapper.unmount()
+    }
   })
 })

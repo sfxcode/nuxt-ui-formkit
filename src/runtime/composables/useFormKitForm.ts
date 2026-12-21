@@ -1,8 +1,7 @@
-import type { ErrorMessages, FormKitNode } from '@formkit/core'
+import type { ErrorMessages, FormKitFrameworkContext, FormKitNode } from '@formkit/core'
 import type { StandardSchemaV1 } from '@standard-schema/spec'
-import { clearErrors, getNode, setErrors, submitForm } from '@formkit/core'
-import { useFormKitContextById } from '@formkit/vue'
-import { computed, onScopeDispose, ref } from 'vue'
+import { clearErrors, getNode, setErrors, stopWatch, submitForm, watchRegistry } from '@formkit/core'
+import { computed, onScopeDispose, ref, shallowRef } from 'vue'
 import { diffFormValue } from '../utils/formValue'
 import { resetForm } from '../utils/resetForm'
 import { attachStandardSchema } from './useFormKitStandardSchema'
@@ -19,12 +18,28 @@ export interface UseFormKitFormOptions {
 // inside a `createInput`-rendered component.
 export function useFormKitForm(id: string, options?: UseFormKitFormOptions) {
   let detachStandardSchema: (() => void) | undefined
+  const context = shallowRef<FormKitFrameworkContext | undefined>()
 
-  const context = useFormKitContextById(id, (formContext) => {
-    if (options?.standardSchema)
-      detachStandardSchema = attachStandardSchema(formContext.node, options.standardSchema)
+  // Unlike `useFormKitContextById` (which stops watching after the first
+  // node), keep following the registry for this scope's whole lifetime so a
+  // form that unmounts and remounts under the same id (`v-if`, `:key`) is
+  // re-adopted: state refs point at the new node and the Standard Schema is
+  // moved over from the dead one.
+  function adopt(node: FormKitNode | null | undefined): void {
+    detachStandardSchema?.()
+    detachStandardSchema = undefined
+    context.value = node?.context
+    if (node && options?.standardSchema)
+      detachStandardSchema = attachStandardSchema(node, options.standardSchema)
+  }
+
+  adopt(getNode(id))
+  const receipt = watchRegistry(id, ({ payload }) => adopt(payload as FormKitNode | null))
+  onScopeDispose(() => {
+    stopWatch(receipt)
+    detachStandardSchema?.()
+    detachStandardSchema = undefined
   })
-  onScopeDispose(() => detachStandardSchema?.())
 
   const isLoading = ref(false)
 
