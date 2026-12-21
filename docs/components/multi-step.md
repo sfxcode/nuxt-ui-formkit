@@ -125,9 +125,9 @@ wizard?.previous()
 
 ## Validation Gating
 
-With `allow-incomplete="false"`, clicking "Next" (or a tab, or calling `goTo`/`next` programmatically) on a step with invalid fields triggers that step's validation messages and blocks the transition until the fields validate. Leave `allowIncomplete` unset (or `true`) to let users move freely between steps regardless of validation state.
+With `:allow-incomplete="false"` (bound: a plain `allow-incomplete="false"` is the string `'false'`, which counts as true), clicking "Next" (or a tab, or calling `goTo`/`next` programmatically) on a step with invalid fields triggers that step's validation messages and blocks the transition until the fields validate. Leave `allowIncomplete` unset (or `true`) to let users move freely between steps regardless of validation state.
 
-With `allow-incomplete="false"`, the current step's own "Next" button and any not-yet-visited tab are also proactively `disabled` while the current step is invalid, rather than left clickable-but-inert — both re-enable automatically once the current step's fields validate. Already-visited tabs (including the active one) always stay enabled, since moving backward is never gated.
+With `:allow-incomplete="false"`, the current step's own "Next" button and any not-yet-visited tab are also proactively `disabled` while the current step is invalid, rather than left clickable-but-inert — both re-enable automatically once the current step's fields validate. Already-visited tabs (including the active one) always stay enabled, since moving backward is never gated.
 
 ## Next Steps
 

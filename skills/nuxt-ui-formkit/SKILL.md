@@ -12,7 +12,10 @@ Read the docs instead of guessing: https://sfxcode.github.io/nuxt-ui-formkit/llm
 ## Setup
 
 - The module registers the inputs and outputs, the asterisk plugin and the file rules with FormKit itself (`autoRegister`, on by default). No `formkit.config.ts` is needed. Keep `@formkit/nuxt` in `modules` (either order); if you leave it out the module still loads it.
-- A `formkit.config.ts` is only for your own `locales`, `inputs`, `plugins`, `rules` and `messages`; it is merged over the module's, so own plugins never drop the asterisk plugin.
+- Settings are module options under `nuxtUiFormkit` in `nuxt.config.ts`: `locales: ['en', 'de', 'fr']` (languages, `@formkit/i18n` names), `autoAnimate: true`, `inputs: { myType: '~/formkit/myType' }` and `plugins: ['~/formkit/myPlugin']` (own definitions and plugins **by path**, default export; functions cannot live in nuxt.config), `iconLoader` (off by default), `diagnostics` (dev warnings, on by default), `localeSync`.
+- A `formkit.config.ts` is only for what cannot be a module option: your own `rules` and `messages` (merged per locale over the module's). It is merged over the module's config, so own plugins never drop the asterisk plugin. **Do not set `locale` in it**: that pins FormKit and turns the Nuxt UI locale sync off.
+- **Localization:** FormKit's validation messages and the module's own strings (Save, Cancel, Add Item, ...) follow the locale of the surrounding `UApp` in English, German and French; the language must be in `nuxtUiFormkit.locales`. Change or add module strings with `extendFormkitLocale(locale, { save: '...' })` from `@sfxcode/nuxt-ui-formkit/utils`.
+- Adding or removing `formkit.config.ts`, or changing the path options, needs a dev-server restart. In development the module logs `[nuxt-ui-formkit]` warnings for silent no-ops (mistyped prop, `required` on a checkbox, unregistered `$cmp`, a `Date` without `valueType`): read them.
 - `nuxtUiFormkit: { multiStep: true }` in `nuxt.config.ts` is required for `nuxtUIMultiStep` / `nuxtUIStep`.
 - `nuxtUiFormkit: { autoRegister: false }` turns it off; then `formkit.config.ts` must use `createNuxtUiFormkitConfig({ multiStep: true, plugins: [...] })` from `@sfxcode/nuxt-ui-formkit/formkit` and its `inputs` and `plugins`. Setting `plugins` after spreading it drops the asterisk plugin.
 - Every type is also registered under the library-neutral `form` prefix (`formSelect` for `nuxtUISelect`). Same definitions, both names work. `nuxtUiFormkit: { formPrefix: false }` turns the `form` names off.
@@ -41,7 +44,7 @@ A field is `{ $formkit: 'nuxtUIInput', name, label, validation, ...props }`; hea
 
 `newItem` (every child name, empty), `alwaysDisplayInsertButton: true`, `displayDeleteButton: true`, `displayCloneButton: true`, `listItemClass: 'flex items-start gap-2'`, `buttonGroupClass: 'mt-6 flex gap-1'`, and `minItems` / `maxItems`.
 
-For animations use `createAutoAnimatePlugin` from `@sfxcode/nuxt-ui-formkit/formkit`, not the one in `@formkit/addons` (that one stacks animations after the first insert), with `nuxtUIRepeater: ['input']` as the target.
+For animations set `nuxtUiFormkit: { autoAnimate: true }`, or use `createAutoAnimatePlugin` from `@sfxcode/nuxt-ui-formkit/plugins`, not the one in `@formkit/addons` (that one stacks animations after the first insert), with `nuxtUIRepeater: ['input']` as the target.
 
 ## Styling
 
@@ -51,6 +54,7 @@ Nuxt UI inputs size to their content and do not fill their wrapper. Set `outerCl
 
 - `node.at('items.0.field')` cannot reach into a repeater.
 - `useFormKitForm(id)` is keyed on the form's `id`, and the form must be mounted.
+- A prop that is not in a type's accepted list (see its docs section) is not passed to the Nuxt UI component, it silently becomes a plain attribute.
 - Server rendering works; the editor and a multi-step's tab strip only appear after hydration.
 - Only `UButton`, `UIcon`, `UTabs`, `UStepper`, `UUser` and `UTooltip` are available as `$cmp` in a schema.
 

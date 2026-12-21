@@ -5,13 +5,13 @@ description: Composables and utility functions for building forms with Nuxt UI F
 
 ## Composables
 
+The composables below are **auto-imported** by the module (see [Public API](/api/public-api#auto-imported-composables)): use them in components, pages and composables without an import. The package root exports only the module itself.
+
 ### useFormKitForm
 
 Helper composable for driving a `<FormKit type="form">` from outside code - submit, reset, errors, and (optionally) [Standard Schema](/components/standard-schema) validation.
 
 ```typescript
-import { useFormKitForm } from '@sfxcode/nuxt-ui-formkit'
-
 const { submit, reset, isValid, isSubmitted, isDirty, changes, hasErrors, isLoading, error } = useFormKitForm('my-form', {
   standardSchema: registrationSchema, // optional - see /components/standard-schema
 })
@@ -58,15 +58,13 @@ import { createAutosavePlugin } from '@sfxcode/nuxt-ui-formkit/plugins'
 Opens [`FUDataEdit`](/components/data-edit) or [`FUAutoForm`](/components/auto-form) in a `UModal`/`USlideover` via Nuxt UI's `useOverlay` - see [the full guide](/components/overlay) for details.
 
 ```typescript
-import { useFormKitOverlay } from '@sfxcode/nuxt-ui-formkit'
-
 const overlay = useFormKitOverlay()
 
 const result = await overlay.edit({ data, schema, title }) // hand-written schema
 const inferred = await overlay.auto({ data, title }) // schema inferred via FUAutoForm
 ```
 
-**Parameters (`edit`):** `data`, `schema`, `title` *(optional)*, `as` *(optional, `'modal' | 'slideover'`, default `'modal'`)*
+**Parameters (`edit`):** `data`, `schema`, `title` *(optional)*, `as` *(optional, `'modal' | 'slideover'`, default `'modal'`)*, `confirmDiscard` *(optional, default `false`: ask before unsaved edits are discarded on Cancel/Esc/backdrop/X)*
 
 **Parameters (`auto`):** `data`/`valibotSchema`/`zodSchema`/`overrides` *(optional)*, `title` *(optional)*, `as` *(optional)*
 
@@ -77,8 +75,6 @@ const inferred = await overlay.auto({ data, title }) // schema inferred via FUAu
 Schema builder utilities for creating FormKit schemas programmatically.
 
 ```typescript
-import { useFormKitSchema } from '@sfxcode/nuxt-ui-formkit'
-
 const { addList, addElement, addListGroup, addComponent } = useFormKitSchema()
 
 const schema = [
@@ -98,14 +94,13 @@ const schema = [
 - `addGroup(name, children, render, formKitAttrs)` - Add a FormKit group
 - `addList(name, children, dynamic, render, formKitAttrs)` - Add a FormKit list
 - `addListGroup(children, render, formKitAttrs)` - Add a repeating list group
+- `addElementsInOuterDiv(children, innerClass, outerClass, label, help, render)` - Wrap elements in FormKit's outer/label/help chrome, for a hand-built section that should look like an input
 
 ### useFormKitEditor / useFormKitEditorSchema
 
 Builds a form that edits the properties of another FormKit schema node (type, label, validation, options, ...) and converts its data back into a real `{ $formkit: ... }` node - see [the full guide](/components/input-editor) for details.
 
 ```typescript
-import { useFormKitEditor, useFormKitEditorSchema } from '@sfxcode/nuxt-ui-formkit'
-
 const { schemaToEditorData, editorDataToSchema } = useFormKitEditor()
 const { editorSchema } = useFormKitEditorSchema() // pass `false` to lock the field type
 
@@ -162,15 +157,15 @@ Display component for read-only data presentation.
 Development tool for debugging form data and state.
 
 ```vue
-<FUDataDebug
-  :data="formData"
-  :show-json="true"
-/>
+<FUDataDebug :data="formData" header="Form data" />
 ```
 
 **Props:**
-- `data` - Data object to debug
-- `showJson` - Display formatted JSON (default: true)
+- `data` - Data object to show as formatted JSON (a "no data" text when empty, translated)
+- `header` - Title of the collapsible (default `'Debug Data'`)
+- `textClass` - Classes of the `<pre>` (default `'text-xs'`)
+
+The default slot renders above the JSON, for extra debug output.
 
 ## Utilities
 
@@ -206,7 +201,75 @@ const { value, paths } = nullGroupsToObjects(record, schema) // null groups beco
 const saved = emptyGroupsToNull(formValue, paths) // still-empty groups become null again
 ```
 
+### Localization: `extendFormkitLocale`
+
+Adds or changes this module's own strings (Save, Cancel, the repeater buttons, ...) for a Nuxt UI locale object. Nuxt UI's `extendLocale` cannot take them, because its message type is closed.
+
+```typescript
+import { extendFormkitLocale } from '@sfxcode/nuxt-ui-formkit/utils'
+import { es } from '@nuxt/ui/locale'
+
+const locale = extendFormkitLocale(es, { save: 'Guardar', cancel: 'Cancelar' })
+```
+
+```vue
+<UApp :locale="locale"><NuxtPage /></UApp>
+```
+
+Signature: `extendFormkitLocale(locale, messages)` returns a copy of `locale` with `messages.formkit` merged (earlier extensions are kept, the input is not changed). The built-in languages are English, German and French. All keys, with their English text (`{name}` is a placeholder):
+
+| Key | English |
+| --- | --- |
+| `save`, `cancel`, `reset` | Save, Cancel, Reset |
+| `discardPrompt`, `keepEditing`, `discard` | Discard unsaved changes?, Keep editing, Discard |
+| `yes`, `no` | Yes, No |
+| `noData`, `uploadFailed` | No data available, Upload failed |
+| `validationFailed` | Validation failed: {message} |
+| `addItem`, `moveUp`, `moveDown`, `removeItem`, `duplicateItem`, `addItemBelow` | Add Item, Move up, Move down, Remove item, Duplicate item, Add item below |
+| `dragToReorder`, `dragHandleHint`, `movedTo` | Drag to reorder, Use the up and down arrow keys to reorder, Moved to position {position} of {total} |
+| `moveSelectedToTarget`, `moveAllToTarget`, `moveSelectedToSource`, `moveAllToSource` | Move selected to target, Move all to target, Move selected to source, Move all to source |
+| `editor*` | the labels of the form builder's editor schema (`editorFieldType`, `editorValidationRules`, ...) |
+
+A prop such as `submitLabel` or `removeLabel` still wins over the translated default.
+
+### File rules
+
+`fileRules` are FormKit validation rules for file inputs; the module registers them (with `fileRuleMessages` in English, German and French) when `autoRegister` is on. Use them in `validation`:
+
+```vue
+<FormKit type="nuxtUIFileUpload" name="docs" validation="maxFileSize:5MB|minFileSize:10kb|maxFiles:3" />
+```
+
+| Rule | Meaning |
+| --- | --- |
+| `maxFileSize:5MB` | every file is at most this big (`b`, `kb`, `mb`, `gb` suffix, or plain bytes) |
+| `minFileSize:10kb` | every file is at least this big |
+| `maxFiles:3` | at most this many files |
+
+Helpers from `@sfxcode/nuxt-ui-formkit/utils`: `parseFileSize('5MB')` returns the bytes (`NaN` when invalid), `formatFileSize(5242880)` returns `'5 MB'`, `fileRules` and `fileRuleMessages` are the objects to merge into your own `rules` and `messages` when you wire FormKit by hand (`autoRegister: false`). An invalid limit does not disable a rule: it rejects every file and logs one warning.
+
+### Uploading: `createXhrUploader`
+
+A ready-made uploader for `nuxtUIFileUpload`'s `upload` prop: it POSTs each file as multipart form data with `XMLHttpRequest` (`fetch` cannot report upload progress).
+
+```typescript
+import { createXhrUploader } from '@sfxcode/nuxt-ui-formkit/utils'
+
+const upload = createXhrUploader('/api/files', {
+  method: 'POST', // default
+  fieldName: 'file', // multipart field name, default 'file'
+  headers: { Authorization: `Bearer ${token}` },
+  withCredentials: false, // default
+})
+```
+
+It resolves with the parsed JSON body (or the raw text when it is not JSON) and rejects on a network error, a non-2xx status or an abort. Write your own `FileUploader` for anything else: `(file, { onProgress, signal }) => Promise<unknown>`; call `onProgress(0-100)` and stop when `signal` aborts. See [FileUpload](/components/inputs#nuxtuifileupload).
+
 ## External Module Usage
+
+::: info Only with `autoRegister: false`
+With the default (`autoRegister: true`) the module registers everything below for you; see [Installation](/getting-started/installation#formkit-configuration). The following is for wiring FormKit by hand. Prefer `createNuxtUiFormkitConfig()`, which also adds the asterisk plugin, the file rules and the `form` names.
+:::
 
 ### Import Definitions
 
@@ -255,6 +318,9 @@ export default defineFormKitConfig({
 **From `@sfxcode/nuxt-ui-formkit/utils`:**
 - `mergeFormValue`, `diffFormValue`, `isSameFormValue` - see [Form Values](#form-values)
 - `nullGroupsToObjects`, `emptyGroupsToNull`, `schemaGroupPaths` - the null-group mapping
+- `extendFormkitLocale` - see [Localization](#localization-extendformkitlocale)
+- `fileRules`, `fileRuleMessages`, `parseFileSize`, `formatFileSize` - see [File rules](#file-rules)
+- `createXhrUploader` - see [Uploading](#uploading-createxhruploader)
 
 **From `@sfxcode/nuxt-ui-formkit/plugins`:**
 - FormKit plugins (e.g., `addNuxtAsteriskPlugin`, `createAutosavePlugin`)

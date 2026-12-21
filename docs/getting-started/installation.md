@@ -80,27 +80,18 @@ Nothing is required: the module registers every `nuxtUIXxx` input and output (an
 
 ```typescript [formkit.config.ts]
 import type { DefaultConfigOptions } from '@formkit/vue'
-import { de, en } from '@formkit/i18n'
-import { createAutoAnimatePlugin } from '@sfxcode/nuxt-ui-formkit/plugins'
-import { myInputDefinition } from './my-input'
-
 const config: DefaultConfigOptions = {
-  locales: { en, de },
-  locale: 'en',
-  // Your own input types. A name that is also one of ours (e.g. `nuxtUIInput`) replaces ours.
-  inputs: { myInput: myInputDefinition },
-  // Your own plugins run after the module's; the asterisk plugin is kept.
-  plugins: [
-    createAutoAnimatePlugin(
-      { duration: 250, easing: 'ease-in-out' },
-      { global: ['outer', 'inner'], form: ['form'], nuxtUIRepeater: ['input'] },
-    ),
-  ],
-  // `rules` and `messages` merge too (messages per locale and section); everything else is yours.
+  // Messages per locale and section, merged over the module's (and over FormKit's own).
+  messages: { de: { validation: { required: ({ name }) => `${name} ist ein Pflichtfeld.` } } },
+  // Rules merge by name too.
+  rules: { even: ({ value }) => Number(value) % 2 === 0 },
+  // Do not set `locale`: it pins FormKit to that language and turns the Nuxt UI locale sync off.
 }
 
 export default config
 ```
+
+Everything else you would put here has a module option: `nuxtUiFormkit.inputs` for your own definitions, `nuxtUiFormkit.plugins` for your own plugins, `nuxtUiFormkit.locales` for languages (below). Anything else in this file is yours (`config`, ...): your keys win over the module's. If you import `@formkit/i18n` in it yourself, install it in your app (with a strict package manager like pnpm it is not importable otherwise); the `locales` module option needs no install.
 
 ### Your own inputs, outputs and plugins
 
@@ -119,7 +110,17 @@ export default defineNuxtConfig({
 })
 ```
 
-Now `<FormKit type="temperature" />` works, in schemas too. A name that is also one of the module's (`nuxtUIOutputText`) replaces it. The playground has a working example for both (`/form/custom-output`). For TypeScript types of the new `type`, augment `FormKitInputProps` as in `playground/app/formkit/temperature.ts`. Your own **plugins** work the same way: `plugins: ['~/formkit/myPlugin']`, where the default export is the plugin function (`export default (node) => { ... }`, or `export default createAutoAnimatePlugin(...)`). They run after the module's own plugins, and a `createAutoAnimatePlugin` or `createMultiStepPlugin` of yours replaces the module's. Rules and messages still go into `formkit.config.ts`, which is merged over the module's. Adding or removing `formkit.config.ts` while the dev server is running needs a restart.
+Now `<FormKit type="temperature" />` works, in schemas too. A name that is also one of the module's (`nuxtUIOutputText`) replaces it. The playground has a working example for both (`/form/custom-output`). For TypeScript, give the new `type` its props by augmenting `FormKitInputProps`, so `<FormKit type="temperature" :warn-above="100" />` type-checks:
+
+```typescript [formkit/temperature.ts]
+import type { FormKitInputs } from '@formkit/inputs'
+
+declare module '@formkit/inputs' {
+  interface FormKitInputProps<Props extends FormKitInputs<Props>> {
+    temperature: { type: 'temperature', value?: number, unit?: string, warnAbove?: number }
+  }
+}
+```
 
 ### The `form` prefix
 
@@ -203,6 +204,7 @@ export default defineNuxtConfig({
 Do not set `locale` in a `formkit.config.ts`: it pins FormKit to that language.
 - **How a locale is picked:** the Nuxt UI locale code is matched against the `locales` you registered: exact (`de`), then ignoring case and separators (`pt-BR` finds `ptBR` or `pt_br`), then the base language (`de-AT` finds `de`). If nothing matches, FormKit keeps its current locale and, in development, a console warning says which locale to register.
 - **Your own `locale` wins.** If `formkit.config.ts` sets `locale`, FormKit stays on it and the sync does nothing (a development warning tells you when Nuxt UI's locale differs). `en` is always registered; `locale: 'en'` pins English.
+- **Unknown names:** a name in `nuxtUiFormkit.locales` that `@formkit/i18n` does not have is skipped, with a warning at build time that lists the valid ones.
 - **Opt out** with `nuxtUiFormkit: { localeSync: false }`. The sync needs `autoRegister`, and it starts from every FormKit form or input rendered under `UApp` (not from a FormKit tree outside it).
 - **The rule messages of this module** (`maxFileSize`, `minFileSize`, `maxFiles`) exist in English, German and French. For another language add them to `messages` in `formkit.config.ts`, per locale, like FormKit's own.
 - **The module's own strings** (Save, Cancel, Reset, the discard prompt, Yes/No, the repeater's buttons) follow the same Nuxt UI locale in English, German and French. Add a language or change a string with `extendFormkitLocale` from `@sfxcode/nuxt-ui-formkit/utils`; see [Known Limitations](/getting-started/known-limitations#localization).

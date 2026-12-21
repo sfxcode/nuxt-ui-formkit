@@ -264,11 +264,21 @@ When drag-and-drop is enabled:
 
 ## Auto-Animate
 
-Repeaters automatically use `@formkit/auto-animate` for smooth animations when items are added, removed, or reordered.
+Repeaters can animate with `@formkit/auto-animate` when items are added, removed, or reordered. It is **off by default**: turn it on with the `autoAnimate` module option.
 
 ### Configure Animation
 
-In your `formkit.config.ts`:
+The module option registers the plugin with sensible targets (250ms ease-in-out on the sections of every input, forms and the repeater list):
+
+```typescript [nuxt.config.ts]
+export default defineNuxtConfig({
+  nuxtUiFormkit: { autoAnimate: true },
+  // or with your own arguments:
+  // nuxtUiFormkit: { autoAnimate: { options: { duration: 400 }, targets: { nuxtUIRepeater: ['input'] } } },
+})
+```
+
+Or register it yourself in `formkit.config.ts` (it replaces the module's):
 
 ```typescript
 import { createAutoAnimatePlugin } from '@sfxcode/nuxt-ui-formkit/formkit'

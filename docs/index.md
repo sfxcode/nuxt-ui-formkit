@@ -19,11 +19,11 @@ hero:
 features:
   - icon: ✅
     title: FormKit Inputs
-    details: Complete set of 20 FormKit-wrapped Nuxt UI input components including text inputs, selects, checkboxes, date pickers, color pickers, and more.
+    details: Complete set of 24 FormKit-wrapped Nuxt UI input components including text inputs, selects, checkboxes, date pickers, color pickers, and more.
   
   - icon: 👁️
     title: Output Components
-    details: 6 display-only components for read-only data visualization with custom formatting for booleans, dates, numbers, links, lists, and text.
+    details: 13 display-only components for read-only data visualization with custom formatting for booleans, dates, numbers, links, lists, and text.
   
   - icon: 🔄
     title: Repeatable Sections
@@ -51,7 +51,7 @@ features:
   
   - icon: ⚡
     title: Auto-imports
-    details: All components and composables are automatically imported. No need for manual imports in your Nuxt application.
+    details: Components and the public composables are auto-imported, and the inputs register themselves with FormKit. No `formkit.config.ts` needed.
   
   - icon: 📦
     title: External Module Support
@@ -70,6 +70,10 @@ const formData = ref({
   email: '', 
   subscribe: false 
 })
+
+async function handleSubmit(data: typeof formData.value) {
+  await $fetch('/api/subscribe', { method: 'POST', body: data })
+}
 
 const schema = [
   {
@@ -103,7 +107,7 @@ Nuxt UI FormKit bridges the gap between FormKit's powerful form handling capabil
 ### Key Benefits
 
 - **Schema-First Approach**: Define forms as JSON objects for better maintainability and reusability
-- **Complete Component Library**: 24 input components + 12 output components + management utilities
+- **Complete Component Library**: 24 input components + 13 output components + management utilities
 - **Production Ready**: Battle-tested with TypeScript, [checked server-side rendering](/getting-started/ssr), and accessibility built-in
 - **Developer Experience**: Auto-imports, IntelliSense, and comprehensive documentation
 

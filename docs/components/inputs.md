@@ -14,6 +14,8 @@ All components are designed to work seamlessly in schemas. Template usage is als
 
 ### nuxtUIInput
 
+**Accepted props:** `inputType`, `size`, `autocomplete`, `autofocus`, `autofocusDelay`, `highlight`, `fixed`, `color`, `icon`, `avatar`, `leading`, `leadingIcon`, `trailing`, `trailingIcon`, `loading`, `loadingIcon`, `placeholder`, `list`, `max`, `maxLength`, `min`, `minLength`, `pattern`, `step`, `variant`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Text input component supporting various input types (text, email, password, url, tel, number, search).
 
 📖 Nuxt UI reference: [Input](https://ui.nuxt.com/components/input)
@@ -69,6 +71,8 @@ const schema = [
 
 ### nuxtUITextarea
 
+**Accepted props:** `color`, `size`, `variant`, `placeholder`, `autofocus`, `autofocusDelay`, `autoresize`, `autoresizeDelay`, `rows`, `maxrows`, `highlight`, `fixed`, `icon`, `avatar`, `leading`, `leadingIcon`, `trailing`, `trailingIcon`, `loading`, `loadingIcon`, `cols`, `dirname`, `maxlength`, `minlength`, `wrap`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Multi-line text input with auto-resize functionality.
 
 📖 Nuxt UI reference: [Textarea](https://ui.nuxt.com/components/textarea)
@@ -90,6 +94,8 @@ const schema = [
 ```
 
 ### nuxtUIInputNumber
+
+**Accepted props:** `placeholder`, `color`, `variant`, `size`, `highlight`, `fixed`, `orientation`, `increment`, `incrementIcon`, `incrementDisabled`, `decrement`, `decrementIcon`, `decrementDisabled`, `autofocus`, `autofocusDelay`, `min`, `max`, `step`, `stepSnapping`, `formatOptions`, `disableWheelChange`, `invertWheelChange`, `focusOnChange`, `locale`, `list`, `autocomplete`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Number input with increment/decrement buttons and formatting options.
 
@@ -121,6 +127,8 @@ const schema = [
 ## Selection Components
 
 ### nuxtUISelect
+
+**Accepted props:** `options`, `placeholder`, `color`, `variant`, `size`, `selectedIcon`, `arrow`, `portal`, `content`, `valueKey`, `labelKey`, `descriptionKey`, `defaultValue`, `multiple`, `highlight`, `fixed`, `autofocus`, `autofocusDelay`, `open`, `defaultOpen`, `autocomplete`, `icon`, `avatar`, `leading`, `leadingIcon`, `trailing`, `trailingIcon`, `loading`, `loadingIcon`, `name`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Dropdown select. It has no search - use [`nuxtUISelectMenu`](#nuxtuiselectmenu) for a searchable select.
 
@@ -174,6 +182,8 @@ const schema = [
 ```
 
 ### nuxtUISelectMenu
+
+**Accepted props:** `options`, `placeholder`, `searchInput`, `color`, `variant`, `size`, `icon`, `avatar`, `leading`, `leadingIcon`, `trailing`, `trailingIcon`, `loading`, `loadingIcon`, `selectedIcon`, `clear`, `clearIcon`, `arrow`, `portal`, `virtualize`, `content`, `by`, `valueKey`, `labelKey`, `descriptionKey`, `defaultValue`, `multiple`, `highlight`, `fixed`, `createItem`, `filterFields`, `ignoreFilter`, `autofocus`, `autofocusDelay`, `open`, `defaultOpen`, `resetSearchTermOnBlur`, `resetSearchTermOnSelect`, `resetModelValueOnClear`, `highlightOnHover`, `searchTerm`, `name`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Advanced select with grouping and multiple selection support.
 
@@ -268,6 +278,8 @@ In a template it is `@update:search-term="searchCities"` on `<FormKit>`. To show
 
 ### nuxtUIListbox
 
+**Accepted props:** `options`, `as`, `color`, `size`, `by`, `orientation`, `selectionBehavior`, `disabled`, `defaultValue`, `multiple`, `valueKey`, `labelKey`, `descriptionKey`, `loading`, `loadingIcon`, `filter`, `filterFields`, `ignoreFilter`, `selectedIcon`, `virtualize`, `highlight`, `highlightOnHover`, `autofocus`, `autofocusDelay`, `searchTerm`, `name`, `ui`, `displayMode`, `transferLeftHeaderText`, `transferRightHeaderText`, `transferAll`, `transferHeaderClass`, `transferSortIcons`, `transferItemDraggable`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Listbox for single/multiple selection with filtering, plus a two-pane "transfer" mode for moving items between an available and a selected list.
 
 📖 Nuxt UI reference: [Listbox](https://ui.nuxt.com/components/listbox)
@@ -332,6 +344,8 @@ All the single-mode props above (`options`, `multiple`, `filter`, `by`/`valueKey
 
 ### nuxtUIInputMenu
 
+**Accepted props:** `options`, `inputType`, `placeholder`, `color`, `variant`, `size`, `autofocus`, `autofocusDelay`, `trailingIcon`, `selectedIcon`, `deleteIcon`, `clear`, `clearIcon`, `arrow`, `portal`, `virtualize`, `content`, `mode`, `by`, `open`, `valueKey`, `labelKey`, `descriptionKey`, `multiple`, `highlight`, `fixed`, `createItem`, `filterFields`, `ignoreFilter`, `defaultOpen`, `resetSearchTermOnBlur`, `resetSearchTermOnSelect`, `resetModelValueOnClear`, `highlightOnHover`, `openOnClick`, `openOnFocus`, `icon`, `leading`, `leadingIcon`, `trailing`, `loading`, `loadingIcon`, `list`, `autocomplete`, `searchTerm`, `name`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Dropdown menu with searchable options.
 
 📖 Nuxt UI reference: [InputMenu](https://ui.nuxt.com/components/input-menu)
@@ -357,6 +371,8 @@ const schema = [
 - `open` - Controlled open state of the menu
 
 ### nuxtUITree
+
+**Accepted props:** `color`, `size`, `disabled`, `multiple`, `nested`, `virtualize`, `labelKey`, `trailingIcon`, `expandedIcon`, `collapsedIcon`, `expanded`, `defaultExpanded`, `selectionBehavior`, `propagateSelect`, `bubbleSelect`, `ui`, `options`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Hierarchical selection input for nested data — categories, org charts, file trees, permission trees.
 
@@ -410,6 +426,8 @@ The field's value is the **selected item only** — whatever shape you gave that
 
 ### nuxtUICheckbox
 
+**Accepted props:** `label`, `description`, `color`, `variant`, `size`, `indicator`, `icon`, `indeterminateIcon`, `trueValue`, `falseValue`, `autofocus`, `name`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Single checkbox with label and description.
 
 📖 Nuxt UI reference: [Checkbox](https://ui.nuxt.com/components/checkbox)
@@ -432,6 +450,8 @@ const schema = [
 - `trueValue` / `falseValue` - Custom values emitted for the checked / unchecked states
 
 ### nuxtUICheckboxGroup
+
+**Accepted props:** `options`, `legend`, `valueKey`, `labelKey`, `descriptionKey`, `size`, `variant`, `orientation`, `loop`, `name`, `color`, `indicator`, `icon`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Multiple checkbox selection.
 
@@ -458,6 +478,8 @@ const schema = [
 - `name` - Shared form control name for the group
 
 ### nuxtUIRadioGroup
+
+**Accepted props:** `options`, `legend`, `valueKey`, `labelKey`, `descriptionKey`, `size`, `variant`, `orientation`, `loop`, `name`, `color`, `indicator`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Radio button group for single selection.
 
@@ -495,6 +517,8 @@ const schema = [
 
 ### nuxtUISwitch
 
+**Accepted props:** `color`, `size`, `loading`, `loadingIcon`, `checkedIcon`, `uncheckedIcon`, `label`, `description`, `defaultValue`, `trueValue`, `falseValue`, `autofocus`, `name`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Toggle switch for boolean values.
 
 📖 Nuxt UI reference: [Switch](https://ui.nuxt.com/components/switch)
@@ -516,6 +540,8 @@ const schema = [
 - `trueValue` / `falseValue` - Custom values emitted for the on / off states
 
 ### nuxtUIToggle
+
+**Accepted props:** `toggleLabel`, `icon`, `leadingIcon`, `trailingIcon`, `color`, `variant`, `activeColor`, `activeVariant`, `size`, `square`, `block`, `defaultValue`, `name`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 A button that is pressed on or off, holding a boolean value. Requires `@nuxt/ui` 4.13+.
 
@@ -548,6 +574,8 @@ const schema = [
 - `activeColor` / `activeVariant` - Pressed look (Nuxt UI defaults: `primary` / `soft`)
 
 ### nuxtUIToggleGroup
+
+**Accepted props:** `options`, `multiple`, `valueKey`, `labelKey`, `orientation`, `attached`, `loop`, `rovingFocus`, `color`, `variant`, `activeColor`, `activeVariant`, `size`, `name`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 A bar of toggle buttons holding one value, or an array of values with `multiple`. Requires `@nuxt/ui` 4.13+.
 
@@ -594,6 +622,8 @@ const schema = [
 
 ### nuxtUIInputDate
 
+**Accepted props:** `defaultValue`, `color`, `variant`, `size`, `highlight`, `fixed`, `autofocus`, `autofocusDelay`, `range`, `separatorIcon`, `icon`, `avatar`, `leading`, `leadingIcon`, `trailing`, `trailingIcon`, `loading`, `loadingIcon`, `placeholder`, `defaultPlaceholder`, `hourCycle`, `step`, `granularity`, `hideTimeZone`, `maxValue`, `minValue`, `isDateUnavailable`, `ui`, `valueType`, `timeZone`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Date and time picker with range support.
 
 📖 Nuxt UI reference: [InputDate](https://ui.nuxt.com/components/input-date)
@@ -606,8 +636,7 @@ const schema = [
     $formkit: 'nuxtUIInputDate',
     name: 'eventDate',
     label: 'Event Date',
-    enableTimePicker: false,
-    placeholder: 'Select date',
+    granularity: 'day',
     validation: 'required'
   }
 ]
@@ -621,8 +650,7 @@ const schema = [
     $formkit: 'nuxtUIInputDate',
     name: 'appointment',
     label: 'Appointment',
-    enableTimePicker: true,
-    placeholder: 'Select date and time'
+    granularity: 'minute'
   }
 ]
 ```
@@ -658,6 +686,8 @@ const schema = [
 
 ### nuxtUIInputTime
 
+**Accepted props:** `color`, `variant`, `size`, `highlight`, `fixed`, `autofocus`, `autofocusDelay`, `defaultValue`, `placeholder`, `defaultPlaceholder`, `hourCycle`, `step`, `stepSnapping`, `granularity`, `hideTimeZone`, `maxValue`, `minValue`, `icon`, `avatar`, `leading`, `leadingIcon`, `trailing`, `trailingIcon`, `loading`, `loadingIcon`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Time picker with 12/24-hour format.
 
 📖 Nuxt UI reference: [InputTime](https://ui.nuxt.com/components/input-time)
@@ -676,6 +706,8 @@ const schema = [
 ```
 
 ### nuxtUIColorPicker
+
+**Accepted props:** `size`, `format`, `throttle`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Color selection with multiple format support (`hex`, `rgb`, `hsl`, `cmyk`, `lab`).
 
@@ -699,6 +731,8 @@ const schema = [
 :::
 
 ### nuxtUIInputTags
+
+**Accepted props:** `placeholder`, `maxLength`, `color`, `variant`, `size`, `autofocus`, `autofocusDelay`, `deleteIcon`, `highlight`, `fixed`, `addOnPaste`, `addOnTab`, `addOnBlur`, `duplicate`, `delimiter`, `max`, `convertValue`, `displayValue`, `icon`, `avatar`, `leading`, `leadingIcon`, `trailing`, `trailingIcon`, `loading`, `loadingIcon`, `list`, `autocomplete`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Tag input component with a custom delimiter.
 
@@ -744,6 +778,8 @@ const schema = [
 
 ### nuxtUIPinInput
 
+**Accepted props:** `color`, `variant`, `size`, `length`, `autofocus`, `autofocusDelay`, `highlight`, `fixed`, `defaultValue`, `mask`, `otp`, `separator`, `pinType`, `placeholder`, `name`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 PIN/OTP entry component.
 
 📖 Nuxt UI reference: [PinInput](https://ui.nuxt.com/components/pin-input)
@@ -768,6 +804,8 @@ const schema = [
 - `separator` - Insert a separator between inputs (index or list of indexes)
 
 ### nuxtUIInputRating
+
+**Accepted props:** `color`, `size`, `orientation`, `icon`, `emptyIcon`, `readonly`, `clearable`, `hoverable`, `length`, `step`, `defaultValue`, `name`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Star-based rating input for numeric values.
 
@@ -797,6 +835,8 @@ const schema = [
 
 ### nuxtUISlider
 
+**Accepted props:** `color`, `size`, `orientation`, `tooltip`, `defaultValue`, `name`, `inverted`, `min`, `max`, `step`, `minStepsBetweenThumbs`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Range slider for numeric values.
 
 📖 Nuxt UI reference: [Slider](https://ui.nuxt.com/components/slider)
@@ -821,6 +861,8 @@ The slider's thumb is taller than its track and overflows it, so it touches the 
 :::
 
 ### nuxtUICalendar
+
+**Accepted props:** `calendarType`, `range`, `multiple`, `color`, `variant`, `size`, `weekNumbers`, `monthControls`, `yearControls`, `viewControl`, `defaultValue`, `minValue`, `maxValue`, `isDateDisabled`, `isDateUnavailable`, `ui`, `valueType`, `timeZone`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Bare date-grid picker with day, month, and year views, supporting range and multiple selection.
 
@@ -883,6 +925,8 @@ The calendar grid fills its container by default (matching Nuxt UI's own `UCalen
 
 ### nuxtUIFileUpload
 
+**Accepted props:** `highlight`, `multiple`, `accept`, `icon`, `label`, `description`, `color`, `variant`, `size`, `layout`, `position`, `dropzone`, `interactive`, `required`, `reset`, `fileIcon`, `fileImage`, `fileDelete`, `fileDeleteIcon`, `preview`, `name`, `ui`, `upload`, `uploadDone`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
+
 Drag/drop and click-to-browse file input with previews.
 
 📖 Nuxt UI reference: [FileUpload](https://ui.nuxt.com/components/file-upload)
@@ -940,19 +984,23 @@ const schema = [
 ]
 ```
 
-Validation rules (registered by `createNuxtUiFormkitConfig()`): `maxFileSize:5MB`, `minFileSize:10kb`, `maxFiles:3`. Sizes take bytes or a `b|kb|mb|gb` suffix.
+Validation rules (registered by the module, or by `createNuxtUiFormkitConfig()` with `autoRegister: false`): `maxFileSize:5MB`, `minFileSize:10kb`, `maxFiles:3`. Sizes take bytes or a `b|kb|mb|gb` suffix.
 
-An invalid limit (`maxFileSize:5M`, `maxFileSize:1,5MB`, `maxFiles:abc`) does not disable the rule: it rejects every file and logs one warning naming the rule. Messages exist in English, German and French. To add your own rules or messages without losing these, pass them to the helper, which merges them per locale:
+An invalid limit (`maxFileSize:5M`, `maxFileSize:1,5MB`, `maxFiles:abc`) does not disable the rule: it rejects every file and logs one warning naming the rule. Messages exist in English, German and French. To add your own language or change a text, put `messages` in your `formkit.config.ts`; they are merged per locale over the module's:
 
-```typescript
-createNuxtUiFormkitConfig({
+```typescript [formkit.config.ts]
+export default {
   messages: { en: { validation: { maxFileSize: 'Too big.' } } },
-})
+}
 ```
 
-`fileRules` and `fileRuleMessages` are also exported from `@sfxcode/nuxt-ui-formkit/utils` for a config that doesn't use the helper.
+(With `autoRegister: false`, pass them to `createNuxtUiFormkitConfig({ messages })` instead.)
+
+`fileRules` and `fileRuleMessages` are exported from `@sfxcode/nuxt-ui-formkit/utils`; see [Utilities](/api/utilities#file-rules).
 
 ### nuxtUIEditor
+
+**Accepted props:** `contentType`, `starterKit`, `placeholder`, `markdown`, `image`, `mention`, `editorHandlers`, `extensions`, `autofocus`, `toolbar`, `toolbarItems`, `bubbleToolbar`, `bubbleToolbarItems`, `dragHandle`, `suggestionMenu`, `suggestionMenuItems`, `mentionItems`, `ui`. Anything else you set is not passed to the component; FormKit keeps it as a plain attribute.
 
 Tiptap-based rich text editor with a built-in formatting toolbar.
 

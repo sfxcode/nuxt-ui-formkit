@@ -306,7 +306,7 @@ const displaySchema = [
 
 ## Component Props
 
-All components support their respective Nuxt UI component props plus FormKit-specific props like `name`, `label`, `help`, `validation`, etc.
+Every input and output accepts FormKit's own props (`name`, `label`, `help`, `validation`, ...) plus the **listed** props of its Nuxt UI component. Each type's section in the docs has an "Accepted props" line; a prop that is not listed is not passed to the component (FormKit keeps it as a plain attribute, and in development the module warns about likely typos).
 
 Refer to the [Nuxt UI documentation](https://ui.nuxt.com/) for component-specific props and the [FormKit documentation](https://formkit.com/) for validation and form handling.
 
@@ -414,50 +414,31 @@ The playground includes comprehensive examples for all components:
 
 See [Known limitations](https://sfxcode.github.io/nuxt-ui-formkit/getting-started/known-limitations) for behaviors worth knowing before you build on it.
 
-## External Module Usage
+## Wiring FormKit by hand
 
-External Nuxt modules and applications can import FormKit definitions programmatically.
-
-### Import All Definitions
+With the default (`autoRegister: true`) the module registers everything. If you set `nuxtUiFormkit: { autoRegister: false }` (to register only a subset, say), use `createNuxtUiFormkitConfig()` in your `formkit.config.ts`; it adds the inputs, the asterisk plugin, the file rules and the `form` names:
 
 ```typescript
-import { nuxtUIInputs, nuxtUIOutputs } from '@sfxcode/nuxt-ui-formkit/formkit'
+import { createNuxtUiFormkitConfig } from '@sfxcode/nuxt-ui-formkit/formkit'
 
-// Use in FormKit config
-export default defineFormKitConfig({
-  inputs: {
-    ...nuxtUIInputs,
-    ...nuxtUIOutputs,
-  },
-})
+const nuxtUiFormkitConfig = createNuxtUiFormkitConfig({ multiStep: true })
+
+export default {
+  inputs: nuxtUiFormkitConfig.inputs,
+  plugins: nuxtUiFormkitConfig.plugins,
+  rules: nuxtUiFormkitConfig.rules,
+  messages: nuxtUiFormkitConfig.messages,
+}
 ```
 
-### Import Individual Definitions
+### Available import paths
 
-```typescript
-import { 
-  nuxtUICheckboxDefinition,
-  nuxtUIInputDefinition,
-  nuxtUIListboxDefinition,
-  nuxtUISelectDefinition 
-} from '@sfxcode/nuxt-ui-formkit/definitions'
+- `@sfxcode/nuxt-ui-formkit/formkit` - everything from `/definitions` and `/plugins`, plus `createNuxtUiFormkitConfig` and the type augmentation
+- `@sfxcode/nuxt-ui-formkit/definitions` - individual definitions (`nuxtUIInputDefinition`, ...) and the `nuxtUIInputs` / `nuxtUIOutputs` maps
+- `@sfxcode/nuxt-ui-formkit/plugins` - FormKit plugins
+- `@sfxcode/nuxt-ui-formkit/utils` - pure helpers (form values, file rules, uploader, `extendFormkitLocale`)
 
-export default defineFormKitConfig({
-  inputs: {
-    nuxtUICheckbox: nuxtUICheckboxDefinition,
-    nuxtUIInput: nuxtUIInputDefinition,
-    nuxtUIListbox: nuxtUIListboxDefinition,
-    nuxtUISelect: nuxtUISelectDefinition,
-  },
-})
-```
-
-### Available Import Paths
-
-- `@sfxcode/nuxt-ui-formkit/formkit` - All definitions + type augmentation
-- `@sfxcode/nuxt-ui-formkit/definitions` - Definition objects only
-
-For detailed usage examples, see [EXTERNAL_USAGE.md](./EXTERNAL_USAGE.md).
+See [Utilities](https://sfxcode.github.io/nuxt-ui-formkit/api/utilities) and [Public API](https://sfxcode.github.io/nuxt-ui-formkit/api/public-api).
 
 ## Contributing
 

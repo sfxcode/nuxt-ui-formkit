@@ -50,7 +50,7 @@ export default defineNuxtConfig({
 
 **Opt out** with `nuxtUiFormkit: { autoRegister: false }`: nothing is generated and your `formkit.config.ts` is the only config, exactly as in 1.x. Set it under `nuxtUiFormkit` in `nuxt.config.ts`. As an inline module option it also works for your `formkit.config.ts`, but an inline `configFile` of `@formkit/nuxt` itself is not seen: set that one in `nuxt.config.ts` (`formkit: { configFile }`).
 
-Things to know: adding or removing `formkit.config.ts` while the dev server runs needs a restart, and your config file is found with the extensions Nuxt resolves (`.mjs .js .cjs .mts .ts .cts`), and keep `@formkit/nuxt` in `modules` (the module loads it if you forget).
+Things to know: adding or removing `formkit.config.ts` while the dev server runs needs a restart, and your config file is found with the extensions Nuxt resolves (`.mjs .js .cjs .mts .ts .cts .tsx .jsx`), and keep `@formkit/nuxt` in `modules` (the module loads it if you forget).
 
 ## A defined public API
 

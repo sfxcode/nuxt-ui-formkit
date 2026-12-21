@@ -11,7 +11,21 @@ A test (`test/public-api.test.ts`) holds the lists below, so a name cannot becom
 
 ## Module options
 
-Set under `nuxtUiFormkit` in `nuxt.config.ts`: `autoRegister`, `localeSync`, `multiStep`, `formPrefix` (see [Installation](/getting-started/installation#module-options)), `tailwindSource` (see [Styling](/getting-started/styling)) and `diagnostics` (see [Known Limitations](/getting-started/known-limitations)).
+Set under `nuxtUiFormkit` in `nuxt.config.ts`. Names, defaults and meaning are covered by semantic versioning; see [Installation](/getting-started/installation#module-options) for each.
+
+| Option | Default |
+| --- | --- |
+| `autoRegister` | `true` |
+| `localeSync` | `true` |
+| `locales` | `['en']` |
+| `inputs` | `{}` |
+| `plugins` | `[]` |
+| `autoAnimate` | `false` |
+| `iconLoader` | `false` |
+| `multiStep` | `false` |
+| `formPrefix` | `true` |
+| `tailwindSource` | `true` (see [Styling](/getting-started/styling)) |
+| `diagnostics` | `true` (see [Known Limitations](/getting-started/known-limitations)) |
 
 ## Components
 
@@ -45,7 +59,7 @@ The other composables in the source (`useFormKitRepeater`, `useFormKitMultiStep`
 | `@sfxcode/nuxt-ui-formkit/plugins` | `addNuxtAsteriskPlugin`, `createAutoAnimatePlugin`, `createAutosavePlugin`, `createMultiStepPlugin` |
 | `@sfxcode/nuxt-ui-formkit/utils` | `mergeFormValue`, `diffFormValue`, `isSameFormValue`, `nullGroupsToObjects`, `emptyGroupsToNull`, `schemaGroupPaths`, `createXhrUploader`, `extendFormkitLocale`, `fileRules`, `fileRuleMessages`, `formatFileSize`, `parseFileSize` |
 
-The package root exports only the Nuxt module.
+The package root exports only the Nuxt module. Types exported next to these: `NullGroupPaths`, `FormValueChanges`, `FileUploader`, `FileUploadContext`, `XhrUploaderOptions` (`/utils`), `AutoAnimateTargets`, `AutosaveOptions` (`/plugins`).
 
 ## Not public
 
