@@ -1,5 +1,7 @@
 # Repeater Drag & Drop Configuration
 
+Part of the [Repeater](/components/repeater) docs: the reference for the drag props and how they combine.
+
 The repeater component supports drag-and-drop functionality with visual drag handles. These features are controlled through separate properties for maximum flexibility.
 
 ## Properties
