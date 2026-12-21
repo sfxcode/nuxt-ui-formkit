@@ -31,6 +31,8 @@ describe('nuxtUIFileUploadDefinition', () => {
       'preview',
       'name',
       'ui',
+      'upload',
+      'uploadDone',
     ])
   })
 
