@@ -6,11 +6,11 @@ import { useFormKitSchema } from '../../composables/useFormKitSchema'
 const { addList, addElement, addListGroup, addComponent } = useFormKitSchema()
 const { addRepeaterHandler } = useFormKitRepeater()
 
-function addButtonGroup(buttonGroupClass: string, buttonGroupItemClass: string, buttonSize: string, render: string = 'true') {
+function addButtonGroup(buttonGroupClass: string, buttonGroupItemClass: string, buttonSize: string, buttonVariant: string, render: string = 'true') {
   const addActionButtonComponent = (onClick: string = '', icon: string = '', color: string = '', render: string = 'true', disabled: string = 'false', ariaLabel: string = ''): FormKitSchemaNode => {
     // Icon-only buttons have no text, so they need an explicit accessible name.
     // buttonGroupItemClass lands on the button itself (no wrapper element).
-    return addComponent('UButton', { 'onClick': onClick, icon, color, disabled, 'size': buttonSize, 'class': buttonGroupItemClass, 'aria-label': ariaLabel }, render)
+    return addComponent('UButton', { 'onClick': onClick, icon, color, disabled, 'size': buttonSize, 'variant': buttonVariant, 'class': buttonGroupItemClass, 'aria-label': ariaLabel }, render)
   }
 
   return addElement('div', [
@@ -34,6 +34,9 @@ function addDragHandle(handleClass: string = '', iconName: string = '', render: 
   ], {
     'class': handleClass,
     'aria-label': 'Drag to reorder',
+    'role': 'button',
+    'tabindex': 0,
+    'onKeydown': '$handleDragHandleKeydown($node.parent, $index)',
   }, render)
 }
 
@@ -56,7 +59,7 @@ export const nuxtUIRepeaterDefinition: FormKitTypeDefinition = createInput(
           // FormKit's schema compiler accepts it at runtime as a slot
           // passthrough - cast rather than widen the shared `FormKitSchemaNode` type.
           { children: '$slots.default' } as FormKitSchemaNode,
-          addButtonGroup('$buttonGroupClass', '$buttonGroupItemClass', '$buttonSize', '$renderButtons'),
+          addButtonGroup('$buttonGroupClass', '$buttonGroupItemClass', '$buttonSize', '$buttonVariant', '$renderButtons'),
         ], {
           id: '$getListItemId($index)',
           class: '$getListItemClass($index)',
@@ -72,7 +75,7 @@ export const nuxtUIRepeaterDefinition: FormKitTypeDefinition = createInput(
   ], { class: '$internalListClass', id: '$internalListId' }, true),
   {
     props: ['insertButtonLabel', 'insertButtonClass', 'insertButtonSize', 'alwaysDisplayInsertButton', 'newItem', 'listClass', 'listItemClass',
-      'hideButtonGroup', 'hideMoveButtons', 'buttonGroupClass', 'buttonGroupItemClass', 'buttonSize', 'displayCloneButton', 'displayAddButton', 'displayDeleteButton',
+      'hideButtonGroup', 'hideMoveButtons', 'buttonGroupClass', 'buttonGroupItemClass', 'buttonSize', 'buttonVariant', 'displayCloneButton', 'displayAddButton', 'displayDeleteButton',
       'minItems', 'maxItems', 'draggable', 'displayDragHandle', 'dragHandleClass', 'dragHandleIconName'],
     features: [addRepeaterHandler],
   },

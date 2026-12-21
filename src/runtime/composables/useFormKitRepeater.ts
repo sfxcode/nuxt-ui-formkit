@@ -1,4 +1,5 @@
 import type { FormKitNode } from '@formkit/core'
+import { nextTick } from 'vue'
 import { clonePlain } from '../utils/clonePlain'
 
 export function useFormKitRepeater() {
@@ -47,8 +48,10 @@ export function useFormKitRepeater() {
         const instanceId = String(node.props.id ?? node.name)
 
         node.context.listName = node.name
-        node.context.insertButtonSize = node.context.insertButtonSize ? node.context.insertButtonSize : 'md'
-        node.context.buttonSize = node.context.buttonSize ? node.context.buttonSize : 'md'
+        // Sizes stay undefined unless set, so UButton / app.config defaults apply.
+        // The schema compiler resolves an unset `$buttonSize` to undefined and Vue
+        // omits an undefined prop, so nothing renders as a literal or empty value.
+        node.context.buttonVariant = node.context.buttonVariant || 'ghost'
         node.context.renderMoveButtons = !node.context.hideMoveButtons
         node.context.draggable = !!node.context.draggable
         node.context.renderDragHandle = !!node.context.displayDragHandle
@@ -138,6 +141,26 @@ export function useFormKitRepeater() {
               syncOuterValue(newArray)
             }
           }
+        }
+        // Keyboard reordering for the drag handle. Reuses the move-button handlers,
+        // then refocuses the handle by item index: rows are patched in place, so the
+        // handle that had focus now belongs to the row that took the moved item's place.
+        node.context.handleDragHandleKeydown = (parentNode: FormKitNode, index: number) => (event?: KeyboardEvent): void => {
+          if (event?.key !== 'ArrowUp' && event?.key !== 'ArrowDown')
+            return
+          event.preventDefault()
+          const length = Array.isArray(parentNode?.value) ? parentNode.value.length : 0
+          const target = event.key === 'ArrowUp' ? index - 1 : index + 1
+          if (target < 0 || target >= length)
+            return
+          if (event.key === 'ArrowUp')
+            node.context?.moveNodeUp(parentNode, index)()
+          else
+            node.context?.moveNodeDown(parentNode, index)()
+          nextTick(() => {
+            const row = document.getElementById(`formkit-item-${target}-${instanceId}`)
+            row?.querySelector<HTMLElement>('.formkit-repeater-drag-handle')?.focus()
+          })
         }
         node.context.dragNodeStart = (_parentNode: FormKitNode, index: number) => (event?: DragEvent): void => {
           dragStartIndex = index

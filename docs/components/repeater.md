@@ -163,6 +163,12 @@ Class props are applied only when unset; they replace the default rather than ad
 
 ### Button Styling
 
+| Prop | Default | Description |
+|---|---|---|
+| `button-variant` | `ghost` | UButton variant of the move/remove/clone/add-below buttons. Set `solid` for the previous look. The colors (e.g. `error` for remove) are unchanged. |
+| `button-size` | unset | UButton size of those buttons. Unset means the UButton / `app.config` default applies. |
+| `insert-button-size` | unset | Same for the "Add Item" button, which keeps its solid variant. |
+
 ```vue
 <FormKit
   type="nuxtUIRepeater"
@@ -211,6 +217,8 @@ When drag-and-drop is enabled:
 - Items can be reordered by dragging the handle icon
 - A visual indicator shows the drop target during dragging
 - Move up/down buttons can be hidden with `:hide-move-buttons="true"` if only drag-and-drop is desired
+
+**Keyboard reordering:** the drag handle is focusable (`tabindex="0"`, `role="button"`, `aria-label="Drag to reorder"`). Press `ArrowUp` / `ArrowDown` while it is focused to move the item up or down. The first item cannot move up and the last cannot move down. Focus stays on the moved item's handle, so you can keep pressing the arrow keys. This works even when the move buttons are hidden.
 
 ## Auto-Animate
 

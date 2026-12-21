@@ -7,6 +7,8 @@ export interface MountFormKitOptions {
   value?: unknown
   props?: Record<string, unknown>
   inputs: NonNullable<DefaultConfigOptions['inputs']>
+  /** Attach to the real document (needed for focus and getElementById). */
+  attachTo?: HTMLElement
 }
 
 /**
@@ -19,9 +21,10 @@ export interface MountFormKitOptions {
  * real playground app, `#imports` included.
  */
 export function mountFormKit(options: MountFormKitOptions) {
-  const { type, value, props = {}, inputs } = options
+  const { type, value, props = {}, inputs, attachTo } = options
 
   return mountSuspended(FormKit, {
+    attachTo,
     props: {
       type,
       modelValue: value,
