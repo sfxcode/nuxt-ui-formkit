@@ -75,20 +75,17 @@ FormKit Nuxt UI bridges the gap between [FormKit](https://formkit.com/)'s powerf
 🛡️ **Standard Schema Validation** - Validate against Zod/Valibot/ArkType instead of hand-written validation strings
 - `FUDataEdit`'s `standardSchema` prop, or `useFormKitForm`'s `standardSchema` option - errors land on the exact field (including inside a repeater row), respecting each field's own validation-visibility timing
 
+See [Public API](https://sfxcode.github.io/nuxt-ui-formkit/api/public-api) for what is covered by semver and what is internal.
+
 ⚙️ **Config Helper** - One-line `formkit.config.ts` setup
 - `createNuxtUiFormkitConfig` - Assembles all `nuxtUIXxx` inputs/outputs and this module's plugins into `{ inputs, plugins }` you spread into your own config
 
 🔧 **Composables & Utilities** - Reusable form logic
 - `useFormKitSchema` - Schema-based form generation with element builders
-- `useFormKitInput` - Input component utilities and prop handling
-- `useFormKitOutput` - Output component utilities and prop handling
-- `useFormKitRepeater` - Repeater insert/remove/clone/move/drag handlers
-- `useFormKitMultiStep` - Multi-step tab-item mapping and navigation bridging
 - `useFormKitForm` - Submit/reset/error-management wrapper for a form's imperative APIs, callable from outside the form
 - `useFormKitAutoForm` - Schema inference from data value shapes, Valibot, or Zod schemas (`inferFormSchema`/`inferFormSchemaFromValibot`/`inferFormSchemaFromZod`)
+- `useFormKitEditor` / `useFormKitEditorSchema` - Compose the editor's toolbar and menus
 - `useFormKitOverlay` - Promise-based modal/slideover forms: `await overlay.edit({ data, schema, title })` (or `.auto(...)` for a schema-free version), resolving to the saved data or `null` on cancel
-- `colorConverter` - Color format conversion utilities
-- `durationConverter` - Duration format conversion utilities
 
 🎨 **Full Nuxt UI Integration** - All components respect Nuxt UI theming
 - Color modes (light/dark)

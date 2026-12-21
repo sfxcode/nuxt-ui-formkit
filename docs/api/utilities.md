@@ -5,37 +5,6 @@ description: Composables and utility functions for building forms with Nuxt UI F
 
 ## Composables
 
-### useFormKitInput
-
-Helper composable for binding FormKit context to Nuxt UI input props.
-
-```typescript
-import { useFormKitInput } from '@sfxcode/nuxt-ui-formkit'
-
-const props = useFormKitInput(context, {
-  color: 'primary',
-  size: 'md'
-})
-```
-
-**Parameters:**
-- `context` - FormKit node context
-- `defaults` - Default props for the component
-
-**Returns:** Reactive props object with FormKit bindings
-
-### useFormKitOutput
-
-Helper composable for output components.
-
-```typescript
-import { useFormKitOutput } from '@sfxcode/nuxt-ui-formkit'
-
-const props = useFormKitOutput(context, {
-  color: 'neutral'
-})
-```
-
 ### useFormKitForm
 
 Helper composable for driving a `<FormKit type="form">` from outside code - submit, reset, errors, and (optionally) [Standard Schema](/components/standard-schema) validation.
@@ -203,91 +172,7 @@ Development tool for debugging form data and state.
 - `data` - Data object to debug
 - `showJson` - Display formatted JSON (default: true)
 
-## Type Definitions
-
-### FormKit Schema Types
-
-```typescript
-import type { FormKitSchemaNode } from '@formkit/core'
-
-// Schema node definition
-interface SchemaNode {
-  $formkit?: string
-  $el?: string
-  $cmp?: string
-  name?: string
-  label?: string
-  validation?: string
-  children?: SchemaNode[]
-  if?: string
-  attrs?: Record<string, any>
-  props?: Record<string, any>
-}
-```
-
-### Component Props Types
-
-```typescript
-// Input component props
-interface NuxtUIInputProps {
-  name: string
-  label?: string
-  help?: string
-  placeholder?: string
-  validation?: string
-  disabled?: boolean
-  required?: boolean
-  inputType?: 'text' | 'email' | 'password' | 'url' | 'tel' | 'number' | 'search'
-  leadingIcon?: string
-  trailingIcon?: string
-  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
-  color?: string
-}
-
-// Output component props
-interface NuxtUIOutputProps {
-  name: string
-  label?: string
-  help?: string
-  color?: string
-  size?: string
-  leadingIcon?: string
-  trailingIcon?: string
-}
-```
-
 ## Utilities
-
-### Color Conversion
-
-Convert between color formats (hex, rgb, hsl).
-
-```typescript
-import { hexToRgb, rgbToHex, hslToRgb } from '@sfxcode/nuxt-ui-formkit'
-
-// Convert hex to RGB
-const rgb = hexToRgb('#ff0000') // { r: 255, g: 0, b: 0 }
-
-// Convert RGB to hex
-const hex = rgbToHex(255, 0, 0) // '#ff0000'
-
-// Convert HSL to RGB
-const rgb2 = hslToRgb(0, 100, 50) // { r: 255, g: 0, b: 0 }
-```
-
-### Duration Conversion
-
-Convert time durations between formats.
-
-```typescript
-import { parseDuration, formatDuration } from '@sfxcode/nuxt-ui-formkit'
-
-// Parse duration string
-const seconds = parseDuration('1h 30m') // 5400
-
-// Format seconds to readable string
-const formatted = formatDuration(5400) // '1h 30m'
-```
 
 ### Form Values
 
@@ -365,7 +250,7 @@ export default defineFormKitConfig({
 `createNuxtUiFormkitConfig()` registers the `form` names unless you pass `{ formPrefix: false }`. When you wire the inputs yourself, spread `formInputs` and `formOutputs` next to `nuxtUIInputs` and `nuxtUIOutputs`.
 
 **From `@sfxcode/nuxt-ui-formkit/definitions`:**
-- Individual component definitions (e.g., `nuxtUIInputDefinition`, `nuxtUISelectDefinition`)
+- Individual component definitions (e.g., `nuxtUIInputDefinition`, `nuxtUISelectDefinition`, `nuxtUIRepeaterDefinition`)
 
 **From `@sfxcode/nuxt-ui-formkit/utils`:**
 - `mergeFormValue`, `diffFormValue`, `isSameFormValue` - see [Form Values](#form-values)
@@ -383,6 +268,8 @@ export default defineFormKitConfig({
 - Import only needed definitions in external modules
 - Use `FUDataDebug` during development
 :::
+
+The full list of what is public, and what is not, is on [Public API](/api/public-api).
 
 ## Next Steps
 

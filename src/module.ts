@@ -1,5 +1,6 @@
-import { defineNuxtModule, addPlugin, createResolver, addComponent, addImportsDir } from '@nuxt/kit'
+import { defineNuxtModule, addPlugin, createResolver, addComponent, addImports } from '@nuxt/kit'
 
+import { publicImports } from './public-api'
 import { runtimeSourceDirective } from './tailwind-source'
 
 // Module options TypeScript interface definition
@@ -42,7 +43,11 @@ export default defineNuxtModule<ModuleOptions>({
     // Do not add the extension since the `.ts` will be transpiled to `.mjs` after `npm run prepack`
     addPlugin(resolver.resolve('./runtime/plugin'))
 
-    addImportsDir(resolver.resolve('./runtime/composables'))
+    // Only the public composables (see public-api.ts), not the whole directory: the rest are internals of the components.
+    addImports(publicImports.flatMap(({ file, names, types = [] }) => [
+      ...names.map(name => ({ name, from: resolver.resolve(`./runtime/composables/${file}`) })),
+      ...types.map(name => ({ name, type: true, from: resolver.resolve(`./runtime/composables/${file}`) })),
+    ]))
 
     // Tailwind v4 does not scan node_modules, and Nuxt UI only adds the app dirs of the
     // Nuxt layers as sources, so utilities used by the runtime components (`min-h-32`,

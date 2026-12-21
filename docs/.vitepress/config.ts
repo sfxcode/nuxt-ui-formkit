@@ -125,6 +125,7 @@ export default defineConfig({
         text: 'API Reference',
         collapsed: false,
         items: [
+          { text: 'Public API', link: '/api/public-api' },
           { text: 'Utilities', link: '/api/utilities' },
         ],
       },

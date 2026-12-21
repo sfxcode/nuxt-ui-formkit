@@ -8,6 +8,7 @@ import { nuxtUIRepeaterDefinition } from './repeater'
 export * from './input'
 export * from './multiStep'
 export * from './output'
+export { nuxtUIRepeaterDefinition } from './repeater'
 
 export const nuxtUIInputs = {
   nuxtUICalendar: nuxtUICalendarDefinition,
