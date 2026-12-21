@@ -523,15 +523,16 @@ Classes such as `bg-gray-50 dark:bg-gray-800` look off against the Nuxt UI theme
 
 - Make each outer item a card (table above) with its buttons at the bottom, so its buttons are not confused with the inner repeater's.
 - Indent the inner repeater with its own `outerClass`, for example `pl-4 border-l-2 border-primary/40`, rather than `ml-*` on the list.
-- Give the inner level the row layout and a smaller footprint (`button-size="md"`, `max-items`) so it reads as the subordinate list.
+- Give the inner level the row layout and a smaller footprint (`button-size="xs"`, `max-items`; `md` is already the default) so it reads as the subordinate list.
 - Don't also add margin to the fields inside a `flex flex-col gap-*` card; the gap already spaces them.
 
 ### Drop-target feedback
 
-While dragging, the hovered item gets the class `formkit-repeater-drop-target`. The highlight (`ring-2 ring-primary bg-primary/10`) is built in and works in both colour modes. To change it, override that class with theme variables:
+While dragging, the hovered item gets the class `formkit-repeater-drop-target`. The highlight (`ring-2 ring-primary bg-primary/10`) is built in and works in both colour modes. The ring is a `box-shadow`, so an override must reset it, otherwise the built-in ring stays. To change it, override that class with theme variables:
 
 ```css
 :deep(.formkit-repeater-drop-target) {
+  box-shadow: none;
   border-color: var(--ui-primary);
   background-color: color-mix(in oklab, var(--ui-primary) 12%, transparent);
 }
@@ -543,6 +544,15 @@ Don't add a `.dark` variant inside `:deep()` in a scoped style. `.dark` is on `<
 
 - Use this module's `createAutoAnimatePlugin` (see [Auto-Animate](#auto-animate)), and target the repeater's `input` section.
 - Auto-animate skips elements outside the viewport, so don't be surprised by a list that is scrolled out of view not animating.
+
+## Migrating / Breaking changes
+
+- `buttonGroupItemClass` is now applied to each `UButton` itself, not to a wrapper `div`.
+- Default classes for the list, items and button group (`flex flex-col gap-2`, `flex items-start gap-2`, `flex items-center gap-1 shrink-0`) are now applied whenever the matching prop is unset. CSS that targets `.formkit-items` / `.formkit-item` may now compete with them; set the class prop to replace the default.
+- Action buttons default to the `ghost` variant. Use `button-variant="solid"` to restore the old look.
+- `button-size` and `insert-button-size` no longer force `md`; unset means the UButton / `app.config` default.
+
+Accessibility: the move up / down buttons are the screen-reader-friendly way to reorder. Drag and drop and the drag handle's arrow keys are conveniences on top of them.
 
 ## Features
 

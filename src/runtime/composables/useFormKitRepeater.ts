@@ -1,5 +1,5 @@
 import type { FormKitNode } from '@formkit/core'
-import { nextTick } from 'vue'
+import { nextTick, ref } from 'vue'
 import { clonePlain } from '../utils/clonePlain'
 
 export function useFormKitRepeater() {
@@ -35,7 +35,8 @@ export function useFormKitRepeater() {
     node.on('created', () => {
       if (node.context) {
         let dragStartIndex: number | null = null
-        let dragOverIndex: number | null = null
+        // A ref: the row class is read during render, so the drop-target highlight must be reactive.
+        const dragOverIndex = ref<number | null>(null)
         // Deep-cloned per row, so rows never share a nested array/object with
         // each other or with the `newItem` prop. `clonePlain`, not `cloneAny`: that
         // would rebuild a `CalendarDate` value as a plain object without its methods.
@@ -48,34 +49,40 @@ export function useFormKitRepeater() {
         const instanceId = String(node.props.id ?? node.name)
 
         node.context.listName = node.name
-        // Sizes stay undefined unless set, so UButton / app.config defaults apply.
-        // The schema compiler resolves an unset `$buttonSize` to undefined and Vue
-        // omits an undefined prop, so nothing renders as a literal or empty value.
-        node.context.buttonVariant = node.context.buttonVariant || 'ghost'
-        node.context.renderMoveButtons = !node.context.hideMoveButtons
-        node.context.draggable = !!node.context.draggable
-        node.context.renderDragHandle = !!node.context.displayDragHandle
-        node.context.dragHandleIconName = node.context.dragHandleIconName || 'i-lucide-grip-vertical'
-        node.context.internalDragHandleClass = node.context.dragHandleClass ? `formkit-repeater-drag-handle ${node.context.dragHandleClass}` : 'formkit-repeater-drag-handle'
-        node.context.internalListItemClass = `formkit-item ${node.context.listItemClass ?? 'flex items-start gap-2'}`
-        node.context.buttonGroupClass ??= 'flex items-center gap-1 shrink-0'
-        // Icon-only buttons need accessible names; English defaults, overridable per prop.
-        node.context.moveUpLabel ??= 'Move up'
-        node.context.moveDownLabel ??= 'Move down'
-        node.context.removeLabel ??= 'Remove item'
-        node.context.cloneLabel ??= 'Duplicate item'
-        node.context.addBelowLabel ??= 'Add item below'
-        node.context.dragHandleLabel ??= 'Drag to reorder'
         node.context.internalListId = `formkit-items-${instanceId}`
 
-        // These derive from props that may change after creation (a reactive
-        // `:max-items`, `:hide-button-group`, ...). `node.props` is a plain FormKit
-        // Proxy, so they are recomputed on the matching `prop:*` events.
+        // Everything with a default is derived from `node.props` and recomputed on every
+        // matching `prop:*` event. Seeding once with `??=` would lose the default when a
+        // prop is later set back to `undefined`. `node.props` is a plain FormKit Proxy,
+        // so the events are the only trigger; the results land on the reactive context.
+        // Icon-only buttons need accessible names; English defaults, overridable per prop.
+        const labelDefaults = {
+          moveUpLabel: 'Move up',
+          moveDownLabel: 'Move down',
+          removeLabel: 'Remove item',
+          cloneLabel: 'Duplicate item',
+          addBelowLabel: 'Add item below',
+          dragHandleLabel: 'Drag to reorder',
+        }
         const syncDerivedOptions = (): void => {
           const context = node.context
           if (!context)
             return
-          const { minItems, maxItems, hideButtonGroup, listClass } = node.props as Record<string, unknown>
+          const props = node.props as Record<string, unknown>
+          const { minItems, maxItems, hideButtonGroup, hideMoveButtons, listClass, listItemClass, dragHandleClass } = props
+          // Sizes stay undefined unless set, so UButton / app.config defaults apply.
+          // The schema compiler resolves an unset `$buttonSize` to undefined and Vue
+          // omits an undefined prop, so nothing renders as a literal or empty value.
+          context.buttonVariant = props.buttonVariant || 'ghost'
+          context.buttonGroupClass = props.buttonGroupClass ?? 'flex items-center gap-1 shrink-0'
+          for (const [key, fallback] of Object.entries(labelDefaults))
+            context[key] = props[key] ?? fallback
+          context.renderMoveButtons = !hideMoveButtons
+          context.draggable = !!props.draggable
+          context.renderDragHandle = !!props.displayDragHandle
+          context.dragHandleIconName = props.dragHandleIconName || 'i-lucide-grip-vertical'
+          context.internalDragHandleClass = dragHandleClass ? `formkit-repeater-drag-handle ${dragHandleClass}` : 'formkit-repeater-drag-handle'
+          context.internalListItemClass = `formkit-item ${listItemClass ?? 'flex items-start gap-2'}`
           context.renderButtons = !hideButtonGroup
           context.internalListClass = `formkit-items ${listClass ?? 'flex flex-col gap-2'}`
           context.minItems = minItems !== undefined && minItems !== null ? minItems : 0
@@ -83,11 +90,15 @@ export function useFormKitRepeater() {
           context.repeaterValidation = [['length', context.minItems, context.maxItems]]
         }
         syncDerivedOptions()
-        for (const prop of ['minItems', 'maxItems', 'hideButtonGroup', 'listClass'])
+        for (const prop of ['minItems', 'maxItems', 'hideButtonGroup', 'hideMoveButtons', 'listClass', 'listItemClass', 'dragHandleClass',
+          'buttonVariant', 'buttonGroupClass', 'draggable', 'displayDragHandle', 'dragHandleIconName', ...Object.keys(labelDefaults)])
           node.on(`prop:${prop}`, syncDerivedOptions)
 
+        // The drag handle is a tab stop only while the repeater is usable.
+        node.context.getHandleTabindex = (): number => node.context?.disabled ? -1 : 0
+
         node.context.getListItemClass = (index: number): string => {
-          if (dragOverIndex === index && dragStartIndex !== index)
+          if (dragOverIndex.value === index && dragStartIndex !== index)
             return `${node.context?.internalListItemClass} formkit-repeater-drop-target ring-2 ring-primary bg-primary/10`
           return node.context?.internalListItemClass?.toString() ?? ''
         }
@@ -157,6 +168,9 @@ export function useFormKitRepeater() {
         node.context.handleDragHandleKeydown = (parentNode: FormKitNode, index: number) => (event?: KeyboardEvent): void => {
           if (event?.key !== 'ArrowUp' && event?.key !== 'ArrowDown')
             return
+          // Leave browser/assistive-tech shortcuts alone, and do nothing when disabled.
+          if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || node.context?.disabled)
+            return
           event.preventDefault()
           const length = Array.isArray(parentNode?.value) ? parentNode.value.length : 0
           const target = event.key === 'ArrowUp' ? index - 1 : index + 1
@@ -169,51 +183,80 @@ export function useFormKitRepeater() {
             row?.querySelector<HTMLElement>('.formkit-repeater-drag-handle')?.focus()
           })
         }
+        // Own drag payload type. Tags the drag with this repeater instance so a drop from
+        // another (e.g. nested) repeater is never applied here. `text/plain` stays set
+        // because Firefox does not start a drag without it.
+        const dragType = 'application/x-formkit-repeater'
+        // A drag is "ours" only while this instance started it; a nested repeater's drag
+        // never sets this on the outer instance, so the outer row's handlers let it pass.
+        const isOwnDrag = (): boolean => dragStartIndex !== null
+        const clearDrag = (): void => {
+          dragStartIndex = null
+          dragOverIndex.value = null
+        }
         node.context.dragNodeStart = (_parentNode: FormKitNode, index: number) => (event?: DragEvent): void => {
+          // Ignore drags that began on a descendant (inner repeater row, selected text).
+          if (event && event.target !== event.currentTarget)
+            return
+          event?.stopPropagation()
           dragStartIndex = index
           if (event?.dataTransfer) {
             event.dataTransfer.effectAllowed = 'move'
+            event.dataTransfer.setData(dragType, `${instanceId}:${index}`)
             event.dataTransfer.setData('text/plain', String(index))
           }
         }
         node.context.dragNodeOver = (targetIndex: number) => (event?: DragEvent): void => {
+          if (!isOwnDrag())
+            return
           event?.preventDefault()
-          dragOverIndex = targetIndex
+          event?.stopPropagation()
+          dragOverIndex.value = targetIndex
           if (event?.dataTransfer)
             event.dataTransfer.dropEffect = 'move'
         }
-        node.context.dragNodeLeave = (targetIndex: number) => (): void => {
-          if (dragOverIndex === targetIndex)
-            dragOverIndex = null
+        node.context.dragNodeLeave = (targetIndex: number) => (event?: DragEvent): void => {
+          if (!isOwnDrag())
+            return
+          event?.stopPropagation()
+          // Moving onto a child element fires dragleave on the row; the pointer is still inside.
+          const current = event?.currentTarget as Node | null | undefined
+          if (current && event?.relatedTarget instanceof Node && current.contains(event.relatedTarget))
+            return
+          if (dragOverIndex.value === targetIndex)
+            dragOverIndex.value = null
         }
         node.context.dropNode = (parentNode: FormKitNode, targetIndex: number) => (event?: DragEvent): void => {
+          const payload = event?.dataTransfer?.getData(dragType) || ''
+          const [payloadInstance, payloadIndex] = payload.split(/:(?=[^:]*$)/)
+          // Not a drag of this repeater (other instance, external files/text): leave it alone.
+          if (payload ? payloadInstance !== instanceId : !isOwnDrag())
+            return
           event?.preventDefault()
+          event?.stopPropagation()
           if (!parentNode || !Array.isArray(parentNode.value)) {
-            dragOverIndex = null
+            clearDrag()
             return
           }
 
-          const sourceFromEvent = Number.parseInt(event?.dataTransfer?.getData('text/plain') || '', 10)
+          const sourceFromEvent = Number.parseInt(payloadIndex ?? '', 10)
           const sourceIndex = Number.isInteger(sourceFromEvent) ? sourceFromEvent : dragStartIndex
 
-          if (sourceIndex === null || sourceIndex === targetIndex) {
-            dragOverIndex = null
-            return
-          }
-          if (sourceIndex < 0 || sourceIndex >= parentNode.value.length) {
-            dragOverIndex = null
+          if (sourceIndex === null || sourceIndex === targetIndex
+            || sourceIndex < 0 || sourceIndex >= parentNode.value.length) {
+            clearDrag()
             return
           }
 
           const newArray = moveElement(parentNode.value as object[], sourceIndex, targetIndex)
           parentNode.input(newArray, false)
           syncOuterValue(newArray)
-          dragStartIndex = null
-          dragOverIndex = null
+          clearDrag()
         }
-        node.context.dragNodeEnd = (): void => {
-          dragStartIndex = null
-          dragOverIndex = null
+        node.context.dragNodeEnd = (event?: DragEvent): void => {
+          if (isOwnDrag())
+            event?.stopPropagation()
+          clearDrag()
         }
       }
     })

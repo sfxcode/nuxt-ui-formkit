@@ -56,6 +56,36 @@ describe('nuxtUIRepeater options changed after creation', () => {
   })
 })
 
+describe('nuxtUIRepeater defaults after a prop is unset', () => {
+  it('falls back to the default when a prop goes from a value to undefined', async () => {
+    const wrapper = await mountRepeater({ id: 'defaults-reset', displayDeleteButton: true, hideMoveButtons: true }, [{ a: 1 }])
+    const node = getNode('defaults-reset')!
+    const remove = () => wrapper.find('button[aria-label]:not([aria-label="Add item below"]):not([aria-label="Duplicate item"])')
+    expect(remove().attributes('aria-label')).toBe('Remove item')
+    expect(node.context!.buttonVariant).toBe('ghost')
+    expect(node.context!.internalListClass).toBe('formkit-items flex flex-col gap-2')
+
+    node.props.removeLabel = 'Delete row'
+    node.props.buttonVariant = 'solid'
+    node.props.listClass = 'grid'
+    node.props.buttonGroupClass = 'custom-group'
+    await vi.waitFor(() => expect(wrapper.find('button[aria-label="Delete row"]').exists()).toBe(true))
+    expect(node.context!.buttonVariant).toBe('solid')
+    expect(wrapper.find('.custom-group').exists()).toBe(true)
+
+    node.props.removeLabel = undefined
+    node.props.buttonVariant = undefined
+    node.props.listClass = undefined
+    node.props.buttonGroupClass = undefined
+    await vi.waitFor(() => expect(wrapper.find('button[aria-label="Remove item"]').exists()).toBe(true))
+    expect(node.context!.buttonVariant).toBe('ghost')
+    expect(node.context!.internalListClass).toBe('formkit-items flex flex-col gap-2')
+    expect(node.context!.buttonGroupClass).toBe('flex items-center gap-1 shrink-0')
+    expect(wrapper.find('.custom-group').exists()).toBe(false)
+    wrapper.unmount()
+  })
+})
+
 // Mutating the list node's array in place and re-inputting the same array could make
 // FormKit's `eq` shortcut skip `commit`. These pin that add/clone/move each commit.
 describe('nuxtUIRepeater in-place mutations commit the outer value', () => {

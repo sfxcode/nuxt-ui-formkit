@@ -31,7 +31,9 @@ describe('nuxtUIRepeater button style', () => {
     const md = await mountRepeater({ id: 'style-d', buttonSize: 'md' })
     const sizeOf = (w: typeof unset) => w.find('button[aria-label="Remove item"]').attributes('class')
     expect(sizeOf(unset)).toBe(sizeOf(md))
-    expect(unset.html()).not.toContain('size="undefined"')
+    // An unset size must fall through to UButton's own default (md), not a forced or literal value.
+    expect(sizeOf(unset)).not.toContain('undefined')
+    expect(sizeOf(unset)).toContain('text-sm gap-1.5')
     const lg = await mountRepeater({ id: 'style-e', buttonSize: 'xl' })
     expect(sizeOf(lg)).not.toBe(sizeOf(md))
     unset.unmount()

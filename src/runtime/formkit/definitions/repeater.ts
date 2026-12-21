@@ -35,7 +35,7 @@ function addDragHandle(handleClass: string = '', iconName: string = '', render: 
     'class': handleClass,
     'aria-label': '$dragHandleLabel',
     'role': 'button',
-    'tabindex': 0,
+    'tabindex': '$getHandleTabindex()',
     'onKeydown': '$handleDragHandleKeydown($node.parent, $index)',
   }, render)
 }
@@ -65,6 +65,7 @@ export const nuxtUIRepeaterDefinition: FormKitTypeDefinition = createInput(
           class: '$getListItemClass($index)',
           draggable: '$draggable',
           onDragstart: '$dragNodeStart($node.parent, $index)',
+          onDragenter: '$dragNodeOver($index)',
           onDragover: '$dragNodeOver($index)',
           onDragleave: '$dragNodeLeave($index)',
           onDrop: '$dropNode($node.parent, $index)',
