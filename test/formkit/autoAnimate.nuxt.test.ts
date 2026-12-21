@@ -1,11 +1,16 @@
 import type { FormKitExtendableSchemaRoot } from '@formkit/core'
-import autoAnimate from '@formkit/auto-animate'
+import type autoAnimateType from '@formkit/auto-animate'
 import { createNode } from '@formkit/core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nuxtUIRepeaterDefinition } from '../../src/runtime/formkit/definitions/repeater'
-import { createAutoAnimatePlugin } from '../../src/runtime/formkit/plugins/autoAnimate'
 
 vi.mock('@formkit/auto-animate', () => ({ default: vi.fn() }))
+
+// The plugin keeps module-level state (pending flag, observer, attached set) and the Nuxt test
+// environment can share modules between test files, so load a fresh copy of it, together with
+// the mocked auto-animate, for every test.
+let autoAnimate: typeof autoAnimateType
+let createAutoAnimatePlugin: typeof import('../../src/runtime/formkit/plugins/autoAnimate').createAutoAnimatePlugin
 
 // The repeater renders `formkit-items-<id>`, never the bare node id, so the plugin must not wait
 // for `document.getElementById(<node id>)`.
@@ -26,8 +31,11 @@ function renderMarkedElement() {
   return el
 }
 
-beforeEach(() => {
+beforeEach(async () => {
   vi.useFakeTimers()
+  vi.resetModules()
+  autoAnimate = (await import('@formkit/auto-animate')).default
+  createAutoAnimatePlugin = (await import('../../src/runtime/formkit/plugins/autoAnimate')).createAutoAnimatePlugin
   vi.mocked(autoAnimate).mockClear()
 })
 
