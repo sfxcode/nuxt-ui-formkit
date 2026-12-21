@@ -1,3 +1,4 @@
+import { Time } from '@internationalized/date'
 import { isDateValue } from './dateValueConversion'
 
 // A form inferred from samples, or written for a few fields, only covers part
@@ -10,7 +11,10 @@ import { isDateValue } from './dateValueConversion'
 // the user cleared; `null` is a value.
 
 export interface FormValueChanges {
-  /** Changed leaves by dotted path; a changed array or a new sub-object is set whole. */
+  /**
+   * Changed leaves by dotted path; a changed array or a new sub-object is set
+   * whole, as is an object with unaddressable keys (merged over its original).
+   */
   set: Record<string, unknown>
   /** Dotted paths of fields the form cleared (`undefined`). */
   unset: string[]
@@ -59,6 +63,8 @@ export function isSameFormValue(a: unknown, b: unknown): boolean {
     return instantA === instantB
   if (isDateValue(a) && isDateValue(b))
     return a.constructor === b.constructor && a.toString() === b.toString()
+  if (a instanceof Time && b instanceof Time)
+    return a.compare(b) === 0
   if (Array.isArray(a) && Array.isArray(b))
     return a.length === b.length && a.every((entry, index) => isSameFormValue(entry, b[index]))
   if (isPlainObject(a) && isPlainObject(b)) {
@@ -114,6 +120,9 @@ export function diffFormValue(original: Record<string, unknown>, edited: Record<
       }
       if (value === undefined)
         changes.unset.push(path.join('.'))
+      else if (isPlainObject(previous) && isPlainObject(value))
+        // Not descended into (unsafe keys): set the merged object so keys the form lacks survive.
+        changes.set[path.join('.')] = mergeFormValue(previous, value)
       else
         changes.set[path.join('.')] = value
     }

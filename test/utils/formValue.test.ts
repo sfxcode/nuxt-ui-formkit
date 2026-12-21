@@ -1,4 +1,4 @@
-import { CalendarDate } from '@internationalized/date'
+import { CalendarDate, Time } from '@internationalized/date'
 import { describe, expect, it } from 'vitest'
 import { diffFormValue, isSameFormValue, mergeFormValue } from '../../src/runtime/utils/formValue'
 
@@ -99,5 +99,19 @@ describe('mergeFormValue', () => {
 describe('isSameFormValue', () => {
   it('compares plain objects by content regardless of key order', () => {
     expect(isSameFormValue({ a: 1, b: [1, { c: 2 }] }, { b: [1, { c: 2 }], a: 1 })).toBe(true)
+  })
+
+  it('treats equal Time values as the same and different ones as changed', () => {
+    expect(isSameFormValue(new Time(9, 30), new Time(9, 30))).toBe(true)
+    expect(isSameFormValue(new Time(9, 30), new Time(9, 31))).toBe(false)
+    expect(diffFormValue({ at: new Time(9, 30) }, { at: new Time(9, 30) }).hasChanges).toBe(false)
+  })
+})
+
+describe('diffFormValue with unaddressable nested keys', () => {
+  it('sets the merged object so keys the form lacks are kept', () => {
+    const changes = diffFormValue({ meta: { 'a.b': 1, 'c': 2 } }, { meta: { c: 3 } })
+    expect(changes.set).toEqual({ meta: { 'a.b': 1, 'c': 3 } })
+    expect(changes.hasChanges).toBe(true)
   })
 })
