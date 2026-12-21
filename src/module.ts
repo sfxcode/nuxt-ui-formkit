@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import type { Nuxt } from '@nuxt/schema'
 import { fileURLToPath } from 'node:url'
-import { defineNuxtModule, addPlugin, createResolver, addComponent, addImports, useLogger } from '@nuxt/kit'
+import { defineNuxtModule, addPlugin, createResolver, addComponent, addImports, useLogger, resolvePath } from '@nuxt/kit'
 
 import { formkitConfigPassthroughSource, formkitConfigSource } from './formkit-config-source'
 import { publicImports } from './public-api'
@@ -37,6 +37,14 @@ export interface ModuleOptions {
    * @default ['en']
    */
   locales?: string[]
+  /**
+   * Your own input and output definitions, by type name: the path of a module (aliases like `~` work) whose
+   * default export is the `createInput()` definition. Functions cannot live in `nuxt.config.ts`, so it is a path.
+   * Registered next to the module's own; a name that is also one of theirs replaces it. Needs `autoRegister`.
+   * @example { inputs: { myOutput: '~/formkit/myOutput' } }
+   * @default {}
+   */
+  inputs?: Record<string, string>
   /**
    * Register `createAutoAnimatePlugin()`: `true` animates the outer and inner sections of every input, forms and the
    * repeater list (250ms, ease-in-out); pass `{ options, targets }` for your own arguments (as for the function).
@@ -104,6 +112,7 @@ export default defineNuxtModule<ModuleOptions>({
     localeSync: true,
     locales: ['en'],
     autoAnimate: false,
+    inputs: {},
     iconLoader: false,
     multiStep: false,
     formPrefix: true,
@@ -118,7 +127,7 @@ export default defineNuxtModule<ModuleOptions>({
     userConfigPaths.set(nuxt, findUserFormkitConfig(nuxtWithOptions))
     return { '@formkit/nuxt': { overrides: { configFile: generatedConfigPath(nuxtWithOptions) } } }
   },
-  setup(options, _nuxt) {
+  async setup(options, _nuxt) {
     const resolver = createResolver(import.meta.url)
 
     // `@formkit/nuxt` reads this file while it analyses and generates its own plugin template, and Nuxt empties
@@ -147,6 +156,7 @@ export default defineNuxtModule<ModuleOptions>({
             useLogger('nuxt-ui-formkit').warn(`nuxtUiFormkit.locales: unknown @formkit/i18n locale(s) ${unknown.map(name => `"${name}"`).join(', ')}, skipped. Known: ${Object.keys(locales).join(', ')}.`)
         })
       }
+      const ownInputs = Object.fromEntries(await Promise.all(Object.entries(options.inputs ?? {}).map(async ([name, path]) => [name, await resolvePath(path)])))
       const write = () => {
         const file = generatedConfigPath(_nuxt as ModuleNuxt)
         mkdirSync(dirname(file), { recursive: true })
@@ -166,6 +176,7 @@ export default defineNuxtModule<ModuleOptions>({
               }
             : undefined,
           noIconLoader: !options.iconLoader,
+          inputs: ownInputs,
         }))
       }
       write()

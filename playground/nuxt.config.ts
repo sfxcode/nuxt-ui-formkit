@@ -43,6 +43,8 @@ export default defineNuxtConfig({
     multiStep: true,
     locales: ['en', 'de', 'fr'],
     autoAnimate: true,
+    // Own definitions are paths (functions cannot live in nuxt.config): default export = the createInput() definition.
+    inputs: { temperature: '~/formkit/temperature' },
   },
 
 })

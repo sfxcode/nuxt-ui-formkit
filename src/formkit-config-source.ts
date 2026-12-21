@@ -13,6 +13,8 @@ export interface FormkitConfigSourceOptions {
   i18n?: { path: string, locales: string[] }
   /** This module's `createAutoAnimatePlugin` (absolute path) with the arguments to call it with, when the module option asks for it. */
   autoAnimate?: { path: string, options: Record<string, unknown>, targets: Record<string, string[]> }
+  /** Your own input and output definitions: type name -> absolute path of a module whose default export is the definition. */
+  inputs?: Record<string, string>
   /** Turn FormKit's own icon loader off (this module uses Nuxt UI icons). */
   noIconLoader?: boolean
 }
@@ -25,10 +27,12 @@ export function formkitConfigPassthroughSource(userConfig?: string): string {
   return userConfig ? `import userConfig from ${specifier(userConfig)}\nexport default userConfig\n` : 'export default {}\n'
 }
 
-export function formkitConfigSource({ helperPath, mergePath, userConfig, options, i18n, autoAnimate, noIconLoader }: FormkitConfigSourceOptions): string {
+export function formkitConfigSource({ helperPath, mergePath, userConfig, options, i18n, autoAnimate, noIconLoader, inputs }: FormkitConfigSourceOptions): string {
   const locales = i18n?.locales.filter(name => name !== 'en') ?? []
   const base = `createNuxtUiFormkitConfig(${JSON.stringify(options)})`
+  const inputEntries = Object.entries(inputs ?? {})
   const extras = [
+    inputEntries.length ? `inputs: { ...ours.inputs, ${inputEntries.map(([name], index) => `${JSON.stringify(name)}: ownInput${index}`).join(', ')} }` : '',
     locales.length ? `locales: Object.fromEntries(${JSON.stringify(locales)}.map(name => [name, i18nLocales[name]]).filter(([, locale]) => locale))` : '',
     noIconLoader ? 'iconLoader: () => undefined' : '',
   ].filter(Boolean)
@@ -36,6 +40,7 @@ export function formkitConfigSource({ helperPath, mergePath, userConfig, options
     ? `(() => {\n    const ours = ${base}\n    return { ...ours, ${[...extras, autoAnimate ? `plugins: [...(ours.plugins ?? []), createAutoAnimatePlugin(${JSON.stringify(autoAnimate.options)}, ${JSON.stringify(autoAnimate.targets)})]` : ''].filter(Boolean).join(', ')} }\n  })()`
     : base
   return [
+    ...inputEntries.map(([, path], index) => `import ownInput${index} from ${specifier(path)}`),
     locales.length && i18n ? `import { locales as i18nLocales } from ${specifier(i18n.path)}` : '',
     autoAnimate ? `import { createAutoAnimatePlugin } from ${specifier(autoAnimate.path)}` : '',
     `import { createNuxtUiFormkitConfig } from ${specifier(helperPath)}`,

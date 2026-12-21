@@ -45,6 +45,14 @@ describe('formkitConfigSource module options', () => {
     expect(source).toContain('createAutoAnimatePlugin({"duration":250}, {"form":["form"]})')
   })
 
+  it('imports your own definitions and registers them over the module\'s', () => {
+    const source = formkitConfigSource({ ...paths, options: {}, inputs: { 'temperature': '/app/formkit/temperature.ts', 'my-out': '/app/o.ts' } })
+    expect(source).toContain('import ownInput0 from "/app/formkit/temperature.ts"')
+    expect(source).toContain('import ownInput1 from "/app/o.ts"')
+    expect(source).toContain('inputs: { ...ours.inputs, "temperature": ownInput0, "my-out": ownInput1 }')
+    expect(() => new Function(source.replace(/^import .*$/gm, '').replace('export default', 'return'))).not.toThrow()
+  })
+
   it('adds nothing when no option asks for it', () => {
     const source = formkitConfigSource({ ...paths, options: {}, i18n: { path: '/pkg/i18n.mjs', locales: ['en'] } })
     expect(source).not.toContain('i18n')

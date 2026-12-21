@@ -62,6 +62,7 @@ export default defineNuxtConfig({
     localeSync: true, // validation messages follow Nuxt UI's locale (see Localization)
     locales: ['en', 'de', 'fr'], // the languages FormKit knows (@formkit/i18n names; 'en' is always there)
     autoAnimate: false, // true registers createAutoAnimatePlugin() (or { options, targets } for your own arguments)
+    inputs: { myOutput: '~/formkit/myOutput' }, // your own definitions, by path (see below)
     iconLoader: false, // true keeps FormKit's own icon loader (it fetches icons from a CDN)
     autoRegister: true, // register the nuxtUI inputs and outputs with FormKit (see below)
     multiStep: false, // also register createMultiStepPlugin() for nuxtUIMultiStep / nuxtUIStep
@@ -100,7 +101,24 @@ const config: DefaultConfigOptions = {
 export default config
 ```
 
-Your own inputs and plugins belong in this file, not in the module options: functions do not reach the runtime through `nuxt.config.ts`. Adding or removing `formkit.config.ts` while the dev server is running needs a restart.
+### Your own inputs and outputs
+
+Functions cannot live in `nuxt.config.ts`, so an own definition is registered by **path**: a module whose default export is the `createInput()` definition. Aliases like `~` work.
+
+```typescript [formkit/temperature.ts]
+import { createInput } from '@formkit/vue'
+import Temperature from './Temperature.vue'
+
+export default createInput(Temperature, { props: ['unit', 'warnAbove'] })
+```
+
+```typescript [nuxt.config.ts]
+export default defineNuxtConfig({
+  nuxtUiFormkit: { inputs: { temperature: '~/formkit/temperature' } },
+})
+```
+
+Now `<FormKit type="temperature" />` works, in schemas too. A name that is also one of the module's (`nuxtUIOutputText`) replaces it. The playground has a working example (`/form/custom-output`). For TypeScript types of the new `type`, augment `FormKitInputProps` as in `playground/app/formkit/temperature.ts`. Your own **plugins**, rules and messages still go into `formkit.config.ts`, which is merged over the module's. Adding or removing `formkit.config.ts` while the dev server is running needs a restart.
 
 ### The `form` prefix
 

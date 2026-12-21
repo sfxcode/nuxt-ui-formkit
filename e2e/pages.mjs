@@ -26,6 +26,14 @@ const KNOWN_SSR_GAPS = [
  */
 const explicitPages = [
   {
+    // A custom type registered through the `nuxtUiFormkit.inputs` module option (no formkit.config.ts).
+    path: '/form/custom-output',
+    async checks(page) {
+      const badges = () => page.locator('[data-testid="temperature"]').allInnerTexts()
+      await poll(badges, texts => assert.deepEqual(texts.map(text => text.trim()), ['21 °C', '180 °C']))
+    },
+  },
+  {
     // Plan 23 phase 7: the header switcher sets Nuxt UI's locale and FormKit's validation messages follow.
     path: '/form/locale-validation',
     async checks(page) {
