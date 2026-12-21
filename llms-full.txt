@@ -84,7 +84,7 @@ export default defineNuxtConfig({
 
 ## FormKit Configuration
 
-Nothing is required: the module registers every `nuxtUIXxx` input and output (and its `form` name), the asterisk plugin for required fields and the file rules with FormKit. The common settings are module options (above): `locales`, `autoAnimate` and `iconLoader`. Add a `formkit.config.ts` in your project root only for what is yours - your own inputs, plugins, rules and messages, or locales that are not in `@formkit/i18n`. It is merged over the module's, so you add to it instead of replacing it:
+**You do not need a `formkit.config.ts` in most projects.** Nothing is required: the module registers every `nuxtUIXxx` input and output (and its `form` name), the asterisk plugin for required fields and the file rules with FormKit. The common settings are module options (above): `locales`, `autoAnimate` and `iconLoader`. Add a `formkit.config.ts` in your project root only for what is yours - your own inputs, plugins, rules and messages, or locales that are not in `@formkit/i18n`. It is merged over the module's, so you add to it instead of replacing it:
 
 ```typescript [formkit.config.ts]
 import type { DefaultConfigOptions } from '@formkit/vue'
@@ -1579,7 +1579,7 @@ The strings the module renders itself (Save/Cancel/Reset, the discard prompt, Ye
 ## Checklist
 
 1. Node.js 22.12 or newer.
-2. Delete the `formkit.config.ts` boilerplate (optional, but it is what 2.0 is for).
+2. Delete the `formkit.config.ts` boilerplate (optional, but it is what 2.0 is for). In most projects you need no `formkit.config.ts` at all now: languages, auto-animate, your own inputs and plugins are [module options](/getting-started/customizing).
 3. If you import a composable that was auto-imported but is internal now, import it explicitly or stop using it.
 4. Know that validation messages and the module's own labels now follow Nuxt UI's locale.
 
@@ -1657,6 +1657,8 @@ Component and input names, props, the `nuxtUI*` and `form*` type names, the repe
 The module registers its own inputs, outputs and plugins with FormKit. Yours go next to them. Every sample on this page is a working file of the [playground](https://github.com/sfxcode/nuxt-ui-formkit/tree/main/playground) (`playground/app/formkit/`, registered in `playground/nuxt.config.ts`, shown on `/form/custom-output`).
 
 ## Where configuration lives
+
+In most projects **everything is a module option and you need no `formkit.config.ts`**. The file is only for FormKit settings that cannot be written in `nuxt.config.ts`, mainly your own validation `rules` and `messages`.
 
 | What | Where | Why |
 | --- | --- | --- |
