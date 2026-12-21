@@ -19,7 +19,6 @@ const schema = reactive(
       label: 'Email',
       help: 'This will be used for your account.',
       validation: 'required|email',
-      outerClass: 'col-6',
     },
     {
       $formkit: 'nuxtUITextarea',
@@ -36,7 +35,6 @@ const schema = reactive(
       validation: 'required|length:5,16',
       inputType: 'password',
       feedback: true,
-      outerClass: 'col-6',
     },
     {
       $formkit: 'nuxtUIInput',
@@ -46,7 +44,6 @@ const schema = reactive(
       validation: 'required|confirm',
       inputType: 'password',
       validationLabel: 'password confirmation',
-      outerClass: 'col-6',
     },
     {
       $formkit: 'nuxtUICheckbox',
@@ -64,7 +61,6 @@ const schema = reactive(
       items,
       class: 'w-48',
       help: 'How often should we display a cookie notice?',
-      outerClass: 'col-6',
     },
   ],
 )
