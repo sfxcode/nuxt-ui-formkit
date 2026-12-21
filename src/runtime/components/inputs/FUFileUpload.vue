@@ -1,6 +1,10 @@
 <script setup lang='ts'>
 import type { FormKitFrameworkContext } from '@formkit/core'
 import type { PropType } from 'vue'
+import type { FileUploader } from '../../utils/uploadFile'
+import { createMessage } from '@formkit/core'
+import { computed, onBeforeUnmount, reactive, watch } from 'vue'
+import { formatFileSize } from '../../utils/fileRules'
 import { useFormKitInput } from '../../utils/useFormKitInput'
 
 export interface FormKitFileUploadProps {
@@ -26,7 +30,18 @@ export interface FormKitFileUploadProps {
   preview?: boolean
   name?: string
   ui?: Record<string, unknown>
+  /**
+   * Uploads each selected file as soon as it is picked and shows a progress bar.
+   * See `createXhrUploader`. The form value stays the `File`(s); the submit
+   * waits for running uploads and is blocked by a failed one.
+   */
+  upload?: FileUploader
+  /** Called with each file's server response once its upload succeeds. */
+  uploadDone?: (file: File, result: unknown) => void
 }
+
+type UploadState = 'uploading' | 'done' | 'error'
+interface UploadEntry { file: File, percent: number, state: UploadState, error?: string, controller: AbortController }
 
 const props = defineProps({
   context: {
@@ -36,6 +51,74 @@ const props = defineProps({
 })
 
 const { handleBlur, isInvalid, styleClass, modelValue, validSlotNames, commonProps } = useFormKitInput(props.context)
+
+const UPLOAD_KEY = 'validating'
+const UPLOAD_SOURCE = 'file-upload'
+
+// Keyed by File identity: re-picking the same file keeps its finished upload.
+const entries = reactive(new Map<File, UploadEntry>())
+const entryList = computed(() => [...entries.values()])
+
+function selectedFiles(): File[] {
+  const v = modelValue.value as unknown
+  return (Array.isArray(v) ? v : [v]).filter((f): f is File => f instanceof File)
+}
+
+// FormKit's submit awaits the `validating` state message (see
+// useFormKitStandardSchema), so setting it while uploads run makes submit wait.
+function syncBlocking(): void {
+  const node = props.context.node
+  const busy = entryList.value.some(e => e.state === 'uploading')
+  if (busy && !node.store[UPLOAD_KEY])
+    node.store.set(createMessage({ type: 'state', blocking: true, visible: false, value: true, key: UPLOAD_KEY, meta: { source: UPLOAD_SOURCE } }))
+  else if (!busy && node.store[UPLOAD_KEY]?.meta.source === UPLOAD_SOURCE)
+    node.store.remove(UPLOAD_KEY)
+
+  const failed = entryList.value.find(e => e.state === 'error')
+  if (failed)
+    node.store.set(createMessage({ type: 'validation', blocking: true, visible: true, value: `${failed.file.name}: ${failed.error}`, key: 'uploadFailed' }))
+  else
+    node.store.remove('uploadFailed')
+}
+
+async function start(file: File): Promise<void> {
+  const upload = props.context.upload
+  if (!upload || entries.has(file))
+    return
+  const entry = reactive<UploadEntry>({ file, percent: 0, state: 'uploading', controller: new AbortController() })
+  entries.set(file, entry)
+  syncBlocking()
+  try {
+    const result = await upload(file, { onProgress: p => entry.percent = p, signal: entry.controller.signal })
+    entry.percent = 100
+    entry.state = 'done'
+    props.context.uploadDone?.(file, result)
+  }
+  catch (e) {
+    if (entry.controller.signal.aborted)
+      return
+    entry.state = 'error'
+    entry.error = e instanceof Error ? e.message : 'Upload failed'
+  }
+  syncBlocking()
+}
+
+watch(() => selectedFiles(), (files) => {
+  for (const [file, entry] of entries) {
+    if (!files.includes(file)) {
+      entry.controller.abort()
+      entries.delete(file)
+    }
+  }
+  files.forEach(start)
+  syncBlocking()
+}, { immediate: true })
+
+onBeforeUnmount(() => {
+  entries.forEach(e => e.controller.abort())
+  entries.clear()
+  syncBlocking()
+})
 
 // `UFileUpload` doesn't declare `blur` in its own emits - `@blur` below
 // relies on its `inheritAttrs: false` + manual `$attrs` spread directly onto
@@ -82,4 +165,24 @@ const { handleBlur, isInvalid, styleClass, modelValue, validSlotNames, commonPro
       />
     </template>
   </UFileUpload>
+  <ul
+    v-if="entryList.length"
+    class="mt-2 space-y-2"
+  >
+    <li
+      v-for="entry in entryList"
+      :key="entry.file.name + entry.file.size + entry.file.lastModified"
+    >
+      <div class="flex justify-between text-xs">
+        <span class="truncate">{{ entry.file.name }} ({{ formatFileSize(entry.file.size) }})</span>
+        <span v-if="entry.state === 'error'">{{ entry.error }}</span>
+        <span v-else>{{ entry.percent }}%</span>
+      </div>
+      <UProgress
+        :model-value="entry.percent"
+        size="xs"
+        :color="entry.state === 'error' ? 'error' : entry.state === 'done' ? 'success' : 'primary'"
+      />
+    </li>
+  </ul>
 </template>

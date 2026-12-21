@@ -4,3 +4,6 @@ export { emptyGroupsToNull, nullGroupsToObjects, schemaGroupPaths } from './null
 export type { NullGroupPaths } from './nullGroups'
 export { diffFormValue, isSameFormValue, mergeFormValue } from './formValue'
 export type { FormValueChanges } from './formValue'
+export { createXhrUploader } from './uploadFile'
+export type { FileUploader, FileUploadContext, XhrUploaderOptions } from './uploadFile'
+export { fileRules, formatFileSize, parseFileSize } from './fileRules'

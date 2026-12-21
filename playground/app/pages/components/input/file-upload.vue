@@ -1,5 +1,22 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script setup>
+import { createXhrUploader } from '../../../../../src/runtime/utils/uploadFile'
+
+const uploaded = ref([])
+const uploadData = {}
+const uploadSchema = [
+  {
+    $formkit: 'nuxtUIFileUpload',
+    id: 'file-upload-progress',
+    name: 'documents',
+    label: 'Documents',
+    help: 'Max 5MB per file, 3 files. Files containing "fail" in the name are rejected by the server.',
+    multiple: true,
+    upload: createXhrUploader('/api/upload'),
+    uploadDone: (file, result) => uploaded.value.push({ file: file.name, result }),
+    validation: 'maxFileSize:5MB|maxFiles:3',
+  },
+]
 const fileUploadSchema = [
   {
     $formkit: 'nuxtUIFileUpload',
@@ -121,6 +138,22 @@ const fileUploadSchema = [
             :data="{}"
             :schema="fileUploadSchema.slice(0, 1)"
           />
+        </section>
+
+        <USeparator />
+
+        <section>
+          <h2 class="text-2xl font-semibold mb-4">
+            Upload with Progress and Size Validation
+          </h2>
+          <p class="text-muted-foreground mb-6">
+            Files upload as soon as they are picked, with a progress bar per file. Submit waits for running uploads.
+          </p>
+          <FUDataEdit
+            :data="uploadData"
+            :schema="uploadSchema"
+          />
+          <pre id="upload-results">{{ uploaded }}</pre>
         </section>
 
         <USeparator />

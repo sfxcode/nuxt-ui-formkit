@@ -1,6 +1,7 @@
 import type { DefaultConfigOptions } from '@formkit/vue'
 import { createMultiStepPlugin } from '@formkit/addons'
 import { formInputs, formOutputs, nuxtUIInputs, nuxtUIOutputs } from './definitions'
+import { fileRuleMessages, fileRules } from '../utils/fileRules'
 import { addNuxtAsteriskPlugin } from './plugins'
 
 export interface CreateNuxtUiFormkitConfigOptions {
@@ -36,8 +37,12 @@ export interface CreateNuxtUiFormkitConfigOptions {
  * so it stays composable with whatever else that config already does
  * (locales, `iconLoader`, other plugins like `createAutoAnimatePlugin`).
  */
-export function createNuxtUiFormkitConfig(options: CreateNuxtUiFormkitConfigOptions = {}): Pick<DefaultConfigOptions, 'inputs' | 'plugins'> {
+export function createNuxtUiFormkitConfig(options: CreateNuxtUiFormkitConfigOptions = {}): Pick<DefaultConfigOptions, 'inputs' | 'plugins' | 'rules' | 'messages'> {
   return {
+    // File rules: `maxFileSize:5MB`, `minFileSize:10kb`, `maxFiles:3`. A `rules` or
+    // `messages` key you add after the spread replaces these, so spread them in.
+    rules: fileRules,
+    messages: fileRuleMessages,
     inputs: { ...nuxtUIInputs, ...nuxtUIOutputs, ...(options.formPrefix === false ? {} : { ...formInputs, ...formOutputs }) },
     plugins: [
       addNuxtAsteriskPlugin,

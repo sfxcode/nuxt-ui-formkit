@@ -55,7 +55,7 @@ export const nuxtUIEditorDefinition: FormKitTypeDefinition = createInput(FUEdito
 })
 
 export const nuxtUIFileUploadDefinition: FormKitTypeDefinition = createInput(FUFileUpload, {
-  props: ['highlight', 'multiple', 'accept', 'icon', 'label', 'description', 'color', 'variant', 'size', 'layout', 'position', 'dropzone', 'interactive', 'required', 'reset', 'fileIcon', 'fileImage', 'fileDelete', 'fileDeleteIcon', 'preview', 'name', 'ui'],
+  props: ['highlight', 'multiple', 'accept', 'icon', 'label', 'description', 'color', 'variant', 'size', 'layout', 'position', 'dropzone', 'interactive', 'required', 'reset', 'fileIcon', 'fileImage', 'fileDelete', 'fileDeleteIcon', 'preview', 'name', 'ui', 'upload', 'uploadDone'],
   family: 'NuxtUIInput',
 })
 

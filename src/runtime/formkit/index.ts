@@ -24,6 +24,7 @@ import type {
   ToggleGroupSlots,
   TreeSlots,
 } from '@nuxt/ui'
+import type { FileUploader } from '../utils/uploadFile'
 
 // Re-export all definitions for external use
 export * from './createNuxtUiFormkitConfig'
@@ -64,6 +65,10 @@ type NuxtUIInputProps = {
   }
   nuxtUIFileUpload: {
     type: 'nuxtUIFileUpload'
+    /** Uploads each file as soon as it is picked, with progress. See `createXhrUploader`. */
+    upload?: FileUploader
+    /** Called with each file's response once its upload succeeds. */
+    uploadDone?: (file: File, result: unknown) => void
   }
   nuxtUIInput: {
     type: 'nuxtUIInput'

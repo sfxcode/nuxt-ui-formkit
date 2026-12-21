@@ -921,6 +921,26 @@ const schema = [
 - `layout` - `'list'` (default) or `'grid'` — only applies when `variant` is `'area'`
 - `position` - `'outside'` (default) or `'inside'` — file list position relative to the dropzone
 - `variant` - `'area'` (default) or `'button'` — `'button'` only works when `multiple` is `false`
+- `upload` - Uploader `(file, { onProgress, signal }) => Promise`. Files upload as soon as they are picked, with a progress bar per file; submit waits for running uploads and a failed upload blocks it. Removing a file aborts its upload.
+- `uploadDone` - `(file, result) => void`, called with the server response per file
+
+**Upload with progress and size validation:**
+
+```typescript
+import { createXhrUploader } from '@sfxcode/nuxt-ui-formkit/utils'
+
+const schema = [
+  {
+    $formkit: 'nuxtUIFileUpload',
+    name: 'documents',
+    multiple: true,
+    upload: createXhrUploader('/api/upload'),
+    validation: 'maxFileSize:5MB|maxFiles:3',
+  },
+]
+```
+
+Validation rules (registered by `createNuxtUiFormkitConfig()`): `maxFileSize:5MB`, `minFileSize:10kb`, `maxFiles:3`. Sizes take bytes or a `b|kb|mb|gb` suffix.
 
 ### nuxtUIEditor
 

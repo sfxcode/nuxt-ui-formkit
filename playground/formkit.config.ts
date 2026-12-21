@@ -13,6 +13,9 @@ const config: DefaultConfigOptions = {
   // Define the active locale
   locale: 'en',
   inputs: nuxtUiFormkitConfig.inputs,
+  // File rules (maxFileSize, minFileSize, maxFiles) and their messages
+  rules: nuxtUiFormkitConfig.rules,
+  messages: nuxtUiFormkitConfig.messages,
   // ignore FormKit iconLoader since we use our own icons and don't want to load the default ones
   iconLoader: (_) => {
     return undefined
