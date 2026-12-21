@@ -5,6 +5,104 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v2.0.0
+
+[compare changes](https://github.com/sfxcode/nuxt-ui-formkit/compare/v1.9.0...v2.0.0)
+
+### 🚀 Enhancements
+
+- **output:** Add nuxtUIOutputEditor for markdown, sanitized html and json ([0f636c6](https://github.com/sfxcode/nuxt-ui-formkit/commit/0f636c6))
+- **file-upload:** Add upload with progress and size validation rules ([122c1cf](https://github.com/sfxcode/nuxt-ui-formkit/commit/122c1cf))
+- **data-edit:** Add responsive columns prop to FUDataEdit and FUDataView ([c700047](https://github.com/sfxcode/nuxt-ui-formkit/commit/c700047))
+- **repeater:** Add keyboard reordering and ghost button variant ([e83165c](https://github.com/sfxcode/nuxt-ui-formkit/commit/e83165c))
+- **repeater:** Add localizable aria-label props and token-based sample backgrounds ([dfd8756](https://github.com/sfxcode/nuxt-ui-formkit/commit/dfd8756))
+- **repeater:** Announce keyboard reorder to screen readers and honor disabled state ([c6537b6](https://github.com/sfxcode/nuxt-ui-formkit/commit/c6537b6))
+- **diagnostics:** Warn in dev about silent no-ops ([71f373f](https://github.com/sfxcode/nuxt-ui-formkit/commit/71f373f))
+- ⚠️  Define the public api and stop auto-importing internal composables ([8925f3a](https://github.com/sfxcode/nuxt-ui-formkit/commit/8925f3a))
+- **locale:** ⚠️  Follow the nuxt ui locale for validation messages ([e88515d](https://github.com/sfxcode/nuxt-ui-formkit/commit/e88515d))
+- **locale:** Translate the module's own strings with the nuxt ui locale ([0756efe](https://github.com/sfxcode/nuxt-ui-formkit/commit/0756efe))
+- **locale:** Translate the editor schema labels ([7495c53](https://github.com/sfxcode/nuxt-ui-formkit/commit/7495c53))
+- **module:** Add locales, autoAnimate and iconLoader module options ([1664b9e](https://github.com/sfxcode/nuxt-ui-formkit/commit/1664b9e))
+- **module:** Register own input and output definitions by path ([2d867e8](https://github.com/sfxcode/nuxt-ui-formkit/commit/2d867e8))
+- **module:** Register own plugins by path and list the custom output sample ([89552be](https://github.com/sfxcode/nuxt-ui-formkit/commit/89552be))
+
+### 🩹 Fixes
+
+- **listbox:** Sync transfer target with model value and keep whole items with valueKey ([11d0131](https://github.com/sfxcode/nuxt-ui-formkit/commit/11d0131))
+- **form:** Follow registry remounts in useFormKitForm ([4fb88e6](https://github.com/sfxcode/nuxt-ui-formkit/commit/4fb88e6))
+- **multi-step:** Forward consumer ui prop instead of formkit context ui ([b97b037](https://github.com/sfxcode/nuxt-ui-formkit/commit/b97b037))
+- **date:** Parse zoned and zoneless iso strings in date value conversion ([840c145](https://github.com/sfxcode/nuxt-ui-formkit/commit/840c145))
+- **inputs:** Keep search term uncontrolled in input-menu and listbox ([3ee6dc4](https://github.com/sfxcode/nuxt-ui-formkit/commit/3ee6dc4))
+- **valibot:** Resolve function defaults and clone blank repeater defaults ([957bf37](https://github.com/sfxcode/nuxt-ui-formkit/commit/957bf37))
+- **plugins:** Keep consumer label section when adding the required asterisk ([adf783c](https://github.com/sfxcode/nuxt-ui-formkit/commit/adf783c))
+- **animate:** Attach auto-animate without id lookup and disconnect the observer ([fc75ed0](https://github.com/sfxcode/nuxt-ui-formkit/commit/fc75ed0))
+- **module:** Include ts files in tailwind source and normalize windows paths ([6e38706](https://github.com/sfxcode/nuxt-ui-formkit/commit/6e38706))
+- **output:** Render date-only and zoned values on their local day in FUOutputDate ([73416f4](https://github.com/sfxcode/nuxt-ui-formkit/commit/73416f4))
+- **form-value:** Compare Time values and merge objects with unsafe keys in diff ([71ec6fa](https://github.com/sfxcode/nuxt-ui-formkit/commit/71ec6fa))
+- **data-view:** Follow data prop in auto-form and stop mutating caller data ([22b31f1](https://github.com/sfxcode/nuxt-ui-formkit/commit/22b31f1))
+- **schema:** Walk conditional branches for null groups and skip keys on for nodes ([172c31c](https://github.com/sfxcode/nuxt-ui-formkit/commit/172c31c))
+- **color:** Accept case-insensitive, decimal and space-separated color functions ([cd2d207](https://github.com/sfxcode/nuxt-ui-formkit/commit/cd2d207))
+- **hydration:** Keep time zone and auto-animate options per instance ([e17bbf5](https://github.com/sfxcode/nuxt-ui-formkit/commit/e17bbf5))
+- **repeater:** React to option changes and commit moves, adds and clones ([76a180f](https://github.com/sfxcode/nuxt-ui-formkit/commit/76a180f))
+- **data-edit:** Reload on in-place data, generate unique ids and fail fast on submit ([ff47652](https://github.com/sfxcode/nuxt-ui-formkit/commit/ff47652))
+- **output:** Fall back to onIconClicked for leading and trailing icons ([d7e312f](https://github.com/sfxcode/nuxt-ui-formkit/commit/d7e312f))
+- **inputs:** Blur color picker on focusout and name group inputs for assistive tech ([90f1f97](https://github.com/sfxcode/nuxt-ui-formkit/commit/90f1f97))
+- **editor:** Handle form aliases, keep attrs on round trip and type color picker slots ([ea21cdd](https://github.com/sfxcode/nuxt-ui-formkit/commit/ea21cdd))
+- **playground:** Reset live output editor data when switching content type ([1e88ed1](https://github.com/sfxcode/nuxt-ui-formkit/commit/1e88ed1))
+- **output:** Render editor underline in markdown output ([afca389](https://github.com/sfxcode/nuxt-ui-formkit/commit/afca389))
+- **output:** Block unsafe elements in markdown output ([f76ef87](https://github.com/sfxcode/nuxt-ui-formkit/commit/f76ef87))
+- **output:** Whitelist markdown tags, harden underline and lazy-load output editor ([663388a](https://github.com/sfxcode/nuxt-ui-formkit/commit/663388a))
+- **file-upload:** Keep submit blocked during uploads with validation rules ([5855ebb](https://github.com/sfxcode/nuxt-ui-formkit/commit/5855ebb))
+- **file-upload:** Fail closed on invalid limits and merge custom messages ([1021afa](https://github.com/sfxcode/nuxt-ui-formkit/commit/1021afa))
+- **repeater:** Resolve type errors in keyboard reorder ([fdb5f62](https://github.com/sfxcode/nuxt-ui-formkit/commit/fdb5f62))
+- **repeater:** ⚠️  Render drop-target highlight and harden drag, keyboard and prop defaults ([b4bc0a5](https://github.com/sfxcode/nuxt-ui-formkit/commit/b4bc0a5))
+- **module:** Default the diagnostics runtime option to true ([a9bdc09](https://github.com/sfxcode/nuxt-ui-formkit/commit/a9bdc09))
+- **repeater:** Guard the keyboard reorder refocus for server rendering ([b5fc156](https://github.com/sfxcode/nuxt-ui-formkit/commit/b5fc156))
+- **module:** Harden auto-registration and finish the 2.0 locale work ([19795fb](https://github.com/sfxcode/nuxt-ui-formkit/commit/19795fb))
+- **module:** Silence NUXT_B2010 for the generated formkit plugin ([83e4fb7](https://github.com/sfxcode/nuxt-ui-formkit/commit/83e4fb7))
+
+### 💅 Refactors
+
+- **repeater:** Ship default layout classes and drop button wrapper ([54bf563](https://github.com/sfxcode/nuxt-ui-formkit/commit/54bf563))
+
+### 📖 Documentation
+
+- **playground:** Link output editor demo and add live editor-to-output example ([dd21d42](https://github.com/sfxcode/nuxt-ui-formkit/commit/dd21d42))
+- **playground:** Show live output beside the editor with debug data ([506f6d4](https://github.com/sfxcode/nuxt-ui-formkit/commit/506f6d4))
+- **playground:** Use non-requesting src in output editor samples ([3439585](https://github.com/sfxcode/nuxt-ui-formkit/commit/3439585))
+- **playground:** Show columns in auto-form and container query in autosave ([747a7a9](https://github.com/sfxcode/nuxt-ui-formkit/commit/747a7a9))
+- **playground:** Enable drag reordering on nested repeater inner list ([a2a6b7e](https://github.com/sfxcode/nuxt-ui-formkit/commit/a2a6b7e))
+- **limitations:** Drop shipped features and fix registered component list ([493e614](https://github.com/sfxcode/nuxt-ui-formkit/commit/493e614))
+- **repeater:** Fix the drag props and guard the docs against the definition ([7602b44](https://github.com/sfxcode/nuxt-ui-formkit/commit/7602b44))
+- **migration:** Add the 2.0 migration guide and prepare the major release ([32315c5](https://github.com/sfxcode/nuxt-ui-formkit/commit/32315c5))
+- **module:** Drop the NUXT_B2010 warning note now that it is silenced ([49d8c9e](https://github.com/sfxcode/nuxt-ui-formkit/commit/49d8c9e))
+- Fix the gaps found by the 2.0 docs audit ([803bfc8](https://github.com/sfxcode/nuxt-ui-formkit/commit/803bfc8))
+- **config:** Explain custom inputs and plugins with playground samples ([f919887](https://github.com/sfxcode/nuxt-ui-formkit/commit/f919887))
+
+### 📦 Build
+
+- ⚠️  Require node 22.12 and test the supported range in ci ([77061d1](https://github.com/sfxcode/nuxt-ui-formkit/commit/77061d1))
+
+### 🏡 Chore
+
+- **playground:** Remove unused col-6 classes from sample schemas ([e957c6f](https://github.com/sfxcode/nuxt-ui-formkit/commit/e957c6f))
+
+### ✅ Tests
+
+- **animate:** Load a fresh plugin module per test to avoid shared-state flake ([48345fd](https://github.com/sfxcode/nuxt-ui-formkit/commit/48345fd))
+- **file-upload:** Cover submit waiting for uploads and size rules ([eb02df6](https://github.com/sfxcode/nuxt-ui-formkit/commit/eb02df6))
+
+#### ⚠️ Breaking Changes
+
+- ⚠️  Define the public api and stop auto-importing internal composables ([8925f3a](https://github.com/sfxcode/nuxt-ui-formkit/commit/8925f3a))
+- **locale:** ⚠️  Follow the nuxt ui locale for validation messages ([e88515d](https://github.com/sfxcode/nuxt-ui-formkit/commit/e88515d))
+- **repeater:** ⚠️  Render drop-target highlight and harden drag, keyboard and prop defaults ([b4bc0a5](https://github.com/sfxcode/nuxt-ui-formkit/commit/b4bc0a5))
+- ⚠️  Require node 22.12 and test the supported range in ci ([77061d1](https://github.com/sfxcode/nuxt-ui-formkit/commit/77061d1))
+
+### ❤️ Contributors
+
+- Sfxcode ([@sfxcode](https://github.com/sfxcode))
+
 ## v1.9.0
 
 [compare changes](https://github.com/sfxcode/nuxt-ui-formkit/compare/v1.8.3...v1.9.0)
