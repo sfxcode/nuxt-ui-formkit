@@ -104,6 +104,7 @@ export default defineConfig({
           { text: 'Generating Forms with AI', link: '/getting-started/ai-forms' },
           { text: 'Known Limitations', link: '/getting-started/known-limitations' },
           { text: 'Migrating to 2.0', link: '/getting-started/migration-2.0' },
+          { text: 'Custom Inputs and Plugins', link: '/getting-started/customizing' },
           { text: 'Troubleshooting', link: '/getting-started/troubleshooting' },
           { text: 'Testing', link: '/getting-started/testing' },
         ],

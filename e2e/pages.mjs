@@ -31,6 +31,16 @@ const explicitPages = [
     async checks(page) {
       const badges = () => page.locator('[data-testid="temperature"]').allInnerTexts()
       await poll(badges, texts => assert.deepEqual(texts.map(text => text.trim()), ['21 °C', '180 °C']))
+      // A custom input: its buttons write the value, validation (min:1) shows live and clears.
+      await poll(() => page.locator('#custom-output').textContent(), text => assert.ok(/at least 1/i.test(text), 'min:1 message while the counter is 0'))
+      await page.getByRole('button', { name: 'Increase' }).click()
+      await poll(() => page.locator('[data-testid="counter-value"]').textContent(), text => assert.equal(text.trim(), '1'))
+      await poll(() => page.locator('[data-testid="values"]').textContent(), text => assert.ok(/"seats": 1/.test(text), `seats in the form value, got ${text}`))
+      // The trim plugin (nuxtUiFormkit.plugins) cleans what is typed.
+      const nickname = page.locator('.trim-field input')
+      await nickname.fill('  Ada  ')
+      await nickname.blur()
+      await poll(() => page.locator('[data-testid="values"]').textContent(), text => assert.ok(/"nickname": "Ada"/.test(text), `trimmed nickname, got ${text}`))
       // The own plugin (nuxtUiFormkit.plugins) adds the help text.
       await poll(() => page.locator('#custom-output').textContent(), text => assert.ok(text.includes('Help text added by an own plugin.'), 'help text from the own plugin'))
     },

@@ -44,8 +44,8 @@ export default defineNuxtConfig({
     locales: ['en', 'de', 'fr'],
     autoAnimate: true,
     // Own definitions are paths (functions cannot live in nuxt.config): default export = the createInput() definition.
-    inputs: { temperature: '~/formkit/temperature' },
-    plugins: ['~/formkit/helpPlugin'],
+    inputs: { temperature: '~/formkit/temperature', counter: '~/formkit/counter' },
+    plugins: ['~/formkit/helpPlugin', '~/formkit/trimPlugin'],
   },
 
 })

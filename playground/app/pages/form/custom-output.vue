@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { FormKit } from '@formkit/vue'
+
+const values = ref<Record<string, unknown>>({})
 </script>
 
 <template>
@@ -14,6 +16,7 @@ import { FormKit } from '@formkit/vue'
     </p>
     <FormKit
       id="custom-output"
+      v-model="values"
       type="form"
       :actions="false"
     >
@@ -32,11 +35,32 @@ import { FormKit } from '@formkit/vue'
         unit="°C"
       />
       <FormKit
+        type="counter"
+        name="seats"
+        label="Seats (custom input, at least 1)"
+        :value="0"
+        :min="0"
+        :max="10"
+        validation="min:1"
+        validation-visibility="live"
+      />
+      <FormKit
+        type="nuxtUIInput"
+        name="nickname"
+        label="Nickname (own plugin: trim)"
+        outer-class="trim-field"
+        trim
+      />
+      <FormKit
         type="nuxtUIOutputText"
         name="note"
         label="A built-in output next to it"
         value="Both come from the same registry."
       />
     </FormKit>
+    <pre
+      class="mt-6 text-xs"
+      data-testid="values"
+    >{{ values }}</pre>
   </UContainer>
 </template>

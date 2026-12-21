@@ -122,6 +122,8 @@ declare module '@formkit/inputs' {
 }
 ```
 
+The full walkthrough, with the playground's custom input, output and two plugins, is in [Custom Inputs and Plugins](/getting-started/customizing).
+
 ### The `form` prefix
 
 Every input and output is also available under the library-neutral `form` prefix: `formInput` next to `nuxtUIInput`, `formSelect` next to `nuxtUISelect`, `formRepeater` next to `nuxtUIRepeater`, `formOutputText` next to `nuxtUIOutputText`, and so on. The `form` names are the same definitions, so both names behave identically. Use them when a schema should keep its type names across UI libraries that offer the same prefix, such as [FormKit PrimeVue](https://github.com/sfxcode/formkit-primevue).
