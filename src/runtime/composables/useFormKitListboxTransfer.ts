@@ -1,5 +1,5 @@
 import type { FormKitFrameworkContext } from '@formkit/core'
-import { computed, nextTick, ref, watch, type Ref } from 'vue'
+import { computed, nextTick, ref, toRaw, watch, type Ref } from 'vue'
 import type { ListboxItem, FormKitListboxProps } from '../components/inputs/FUListbox.vue'
 
 /**
@@ -282,8 +282,29 @@ export function useFormKitListboxTransfer(
     targetSelection.value = []
   }
 
+  // Shallow identity comparison on raw items: the v-model echo hands back a
+  // reactive proxy (never compare against the emitted object), and this also
+  // stops the two watchers below from ping-ponging.
+  function sameItems(a: unknown, b: unknown): boolean {
+    const rawA = toRaw(a)
+    const rawB = toRaw(b)
+    if (rawA === rawB)
+      return true
+    if (!Array.isArray(rawA) || !Array.isArray(rawB) || rawA.length !== rawB.length)
+      return false
+    return rawA.every((item, i) => toRaw(item) === toRaw(rawB[i]))
+  }
+
   watch(targetItems, (newVal) => {
-    modelValue.value = newVal
+    if (!sameItems(newVal, modelValue.value))
+      modelValue.value = newVal
+  })
+
+  // Outside changes (resetForm, reload, node.input(), async data) must reach the pane.
+  watch(modelValue, (newVal) => {
+    const next = Array.isArray(newVal) ? newVal : []
+    if (!sameItems(next, targetItems.value))
+      targetItems.value = [...next]
   })
 
   return {

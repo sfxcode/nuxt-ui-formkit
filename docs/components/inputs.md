@@ -327,7 +327,7 @@ Items can be moved between the two panes either with the arrow buttons or by dra
 - `transferItemDraggable` - Make the whole row draggable, not just its grip handle (off by default — the grip handle is always draggable)
 
 ::: tip
-All the single-mode props above (`options`, `multiple`, `filter`, `by`/`valueKey`, `orientation`, `virtualize`, etc.) are also forwarded to both panes in transfer mode, except `color`, which currently only applies to single-select mode.
+All the single-mode props above (`options`, `multiple`, `filter`, `by`/`valueKey`, `orientation`, `virtualize`, etc.) are also forwarded to both panes in transfer mode, except `color` (single-select mode only) and `valueKey`, which transfer mode uses only to match items between the panes (the field always stores the moved items, never keys).
 :::
 
 ### nuxtUIInputMenu

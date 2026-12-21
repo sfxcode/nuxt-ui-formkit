@@ -108,7 +108,7 @@ const transferSlotNames = computed(() => validSlotNames.value.filter(name => nam
 // transfer-mode `<UListbox>`s below), Vue's generic prop inference narrows
 // `default-value` to `any[] | undefined` specifically, so `unknown` doesn't
 // satisfy it. Cast once here rather than at each of the two identical bindings.
-const transferDefaultValue = computed(() => props.context.defaultValue as unknown[] | undefined)
+const transferDefaultValue = computed(() => props.context.defaultValue as Record<string, unknown>[] | undefined)
 
 const {
   targetItems, sourceSelection, targetSelection, sourceItems,
@@ -199,7 +199,6 @@ const {
         :disabled="!!context?.disabled"
         :default-value="transferDefaultValue"
         :multiple="true"
-        :value-key="context.valueKey"
         :label-key="context.labelKey"
         :description-key="context.descriptionKey"
         :loading="context.loading"
@@ -305,7 +304,6 @@ const {
         :disabled="!!context?.disabled"
         :default-value="transferDefaultValue"
         :multiple="true"
-        :value-key="context.valueKey"
         :label-key="context.labelKey"
         :description-key="context.descriptionKey"
         :loading="context.loading"
