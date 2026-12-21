@@ -147,7 +147,25 @@ Customize the "Add Item" button:
 />
 ```
 
+### Defaults
+
+Class props are applied only when unset; they replace the default rather than adding to it (plain strings, no tailwind-merge).
+
+| Prop | Default |
+|---|---|
+| `list-class` | `flex flex-col gap-2` |
+| `list-item-class` | `flex items-start gap-2` |
+| `button-group-class` | `flex items-center gap-1 shrink-0` |
+
+`button-group-item-class` is applied to each button itself. There is no wrapper element around the buttons, so a class that used to style the wrapper now styles the `UButton`.
+
 ### Button Styling
+
+| Prop | Default | Description |
+|---|---|---|
+| `button-variant` | `ghost` | UButton variant of the move/remove/clone/add-below buttons. Set `solid` for the previous look. The colors (e.g. `error` for remove) are unchanged. |
+| `button-size` | unset | UButton size of those buttons. Unset means the UButton / `app.config` default applies. |
+| `insert-button-size` | unset | Same for the "Add Item" button, which keeps its solid variant. |
 
 ```vue
 <FormKit
@@ -158,6 +176,27 @@ Customize the "Add Item" button:
   button-group-item-class="flex-shrink-0"
 />
 ```
+
+### Accessible Labels
+
+The icon-only buttons and the drag handle get an `aria-label`. Override them to localize:
+
+| Prop | Default |
+|---|---|
+| `move-up-label` | `Move up` |
+| `move-down-label` | `Move down` |
+| `remove-label` | `Remove item` |
+| `clone-label` | `Duplicate item` |
+| `add-below-label` | `Add item below` |
+| `drag-handle-label` | `Drag to reorder` |
+| `drag-handle-hint` | `Use the up and down arrow keys to reorder` |
+| `moved-announcement` | `Moved to position {position} of {total}` |
+
+`drag-handle-hint` is a visually hidden text the drag handle references with `aria-describedby`. `moved-announcement` is announced through a polite live region after a keyboard move; `{position}` and `{total}` are replaced with the new 1-based position and the item count.
+
+### Disabled State
+
+When the repeater is `disabled`, the move, remove, duplicate, add-below and "Add Item" buttons are disabled, and the drag handle is no longer draggable or a tab stop.
 
 ### List Styling
 
@@ -197,6 +236,8 @@ When drag-and-drop is enabled:
 - Items can be reordered by dragging the handle icon
 - A visual indicator shows the drop target during dragging
 - Move up/down buttons can be hidden with `:hide-move-buttons="true"` if only drag-and-drop is desired
+
+**Keyboard reordering:** the drag handle is focusable (`tabindex="0"`, `role="button"`, `aria-label="Drag to reorder"`). Press `ArrowUp` / `ArrowDown` while it is focused to move the item up or down. The first item cannot move up and the last cannot move down. Focus stays on the moved item's handle, so you can keep pressing the arrow keys. This works even when the move buttons are hidden. The handle has `aria-keyshortcuts="ArrowUp ArrowDown"` and `aria-describedby` pointing at a hidden hint, and each move is announced (e.g. "Moved to position 2 of 3") via a polite `role="status"` live region. `Enter` and `Space` do nothing on the handle (`Space` does not scroll the page).
 
 ## Auto-Animate
 
@@ -488,19 +529,18 @@ Classes such as `bg-gray-50 dark:bg-gray-800` look off against the Nuxt UI theme
 
 - Make each outer item a card (table above) with its buttons at the bottom, so its buttons are not confused with the inner repeater's.
 - Indent the inner repeater with its own `outerClass`, for example `pl-4 border-l-2 border-primary/40`, rather than `ml-*` on the list.
-- Give the inner level the row layout and a smaller footprint (`button-size="md"`, `max-items`) so it reads as the subordinate list.
+- Give the inner level the row layout and a smaller footprint (`button-size="xs"`, `max-items`; `md` is already the default) so it reads as the subordinate list.
 - Don't also add margin to the fields inside a `flex flex-col gap-*` card; the gap already spaces them.
 
 ### Drop-target feedback
 
-While dragging, the hovered item gets the class `formkit-repeater-drop-target`. Style it with theme variables so it works in both colour modes:
+While dragging, the hovered item gets the class `formkit-repeater-drop-target`. The highlight (`ring-2 ring-primary bg-primary/10`) is built in and works in both colour modes. The ring is a `box-shadow`, so an override must reset it, otherwise the built-in ring stays. To change it, override that class with theme variables:
 
 ```css
 :deep(.formkit-repeater-drop-target) {
+  box-shadow: none;
   border-color: var(--ui-primary);
   background-color: color-mix(in oklab, var(--ui-primary) 12%, transparent);
-  transform: scale(1.02);
-  transition: all 0.2s ease;
 }
 ```
 
@@ -510,6 +550,15 @@ Don't add a `.dark` variant inside `:deep()` in a scoped style. `.dark` is on `<
 
 - Use this module's `createAutoAnimatePlugin` (see [Auto-Animate](#auto-animate)), and target the repeater's `input` section.
 - Auto-animate skips elements outside the viewport, so don't be surprised by a list that is scrolled out of view not animating.
+
+## Migrating / Breaking changes
+
+- `buttonGroupItemClass` is now applied to each `UButton` itself, not to a wrapper `div`.
+- Default classes for the list, items and button group (`flex flex-col gap-2`, `flex items-start gap-2`, `flex items-center gap-1 shrink-0`) are now applied whenever the matching prop is unset. CSS that targets `.formkit-items` / `.formkit-item` may now compete with them; set the class prop to replace the default.
+- Action buttons default to the `ghost` variant. Use `button-variant="solid"` to restore the old look.
+- `button-size` and `insert-button-size` no longer force `md`; unset means the UButton / `app.config` default.
+
+Accessibility: the drag handle's arrow keys announce each move to screen readers. The move up / down buttons remain a good alternative, since they are plain buttons that every assistive technology supports. Drag and drop itself is pointer-only.
 
 ## Features
 

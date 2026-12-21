@@ -327,7 +327,7 @@ Items can be moved between the two panes either with the arrow buttons or by dra
 - `transferItemDraggable` - Make the whole row draggable, not just its grip handle (off by default — the grip handle is always draggable)
 
 ::: tip
-All the single-mode props above (`options`, `multiple`, `filter`, `by`/`valueKey`, `orientation`, `virtualize`, etc.) are also forwarded to both panes in transfer mode, except `color`, which currently only applies to single-select mode.
+All the single-mode props above (`options`, `multiple`, `filter`, `by`/`valueKey`, `orientation`, `virtualize`, etc.) are also forwarded to both panes in transfer mode, except `color` (single-select mode only) and `valueKey`, which transfer mode uses only to match items between the panes (the field always stores the moved items, never keys).
 :::
 
 ### nuxtUIInputMenu
@@ -921,6 +921,36 @@ const schema = [
 - `layout` - `'list'` (default) or `'grid'` — only applies when `variant` is `'area'`
 - `position` - `'outside'` (default) or `'inside'` — file list position relative to the dropzone
 - `variant` - `'area'` (default) or `'button'` — `'button'` only works when `multiple` is `false`
+- `upload` - Uploader `(file, { onProgress, signal }) => Promise`. Files upload as soon as they are picked, with a progress bar per file; submit waits for running uploads and a failed upload blocks it. Removing a file aborts its upload.
+- `uploadDone` - `(file, result) => void`, called with the server response per file
+
+**Upload with progress and size validation:**
+
+```typescript
+import { createXhrUploader } from '@sfxcode/nuxt-ui-formkit/utils'
+
+const schema = [
+  {
+    $formkit: 'nuxtUIFileUpload',
+    name: 'documents',
+    multiple: true,
+    upload: createXhrUploader('/api/upload'),
+    validation: 'maxFileSize:5MB|maxFiles:3',
+  },
+]
+```
+
+Validation rules (registered by `createNuxtUiFormkitConfig()`): `maxFileSize:5MB`, `minFileSize:10kb`, `maxFiles:3`. Sizes take bytes or a `b|kb|mb|gb` suffix.
+
+An invalid limit (`maxFileSize:5M`, `maxFileSize:1,5MB`, `maxFiles:abc`) does not disable the rule: it rejects every file and logs one warning naming the rule. Messages exist in English and German. To add your own rules or messages without losing these, pass them to the helper, which merges them per locale:
+
+```typescript
+createNuxtUiFormkitConfig({
+  messages: { en: { validation: { maxFileSize: 'Too big.' } } },
+})
+```
+
+`fileRules` and `fileRuleMessages` are also exported from `@sfxcode/nuxt-ui-formkit/utils` for a config that doesn't use the helper.
 
 ### nuxtUIEditor
 

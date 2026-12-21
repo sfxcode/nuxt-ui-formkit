@@ -11,6 +11,22 @@ Output components render data in read-only mode with beautiful formatting. Perfe
 
 ## Text Outputs
 
+### nuxtUIOutputEditor
+
+Read-only counterpart of `nuxtUIEditor`. Renders the editor's stored value by `contentType`:
+
+- `markdown` (default): rendered with [Comark](https://comark.dev) (`@comark/vue`)
+- `html`: sanitized with DOMPurify (`sanitizeOptions` overrides its config), then rendered in a read-only editor. On the server it renders empty and fills in on the client
+- `json`: pretty-printed in a `<pre>` (use `jsonIndent` to change the 2-space indent)
+
+```typescript
+const schema = [
+  { $formkit: 'nuxtUIOutputEditor', name: 'body', label: 'Body', contentType: 'markdown' }
+]
+```
+
+For markdown, `markdownOptions`, `markdownPlugins` and `markdownComponents` are passed to Comark.
+
 ### nuxtUIOutputText
 
 Display text with style customization and icons.
@@ -845,6 +861,8 @@ const schema = [
 ```
 
 ### Icon Accessibility
+
+`onIconClicked` applies to the icon set via `icon` together with `leading` or `trailing` (like `iconTooltip`); `onLeadingIconClicked`/`onTrailingIconClicked` take precedence for their side.
 
 An icon with a click handler (`onIconClicked`, `onLeadingIconClicked`, `onTrailingIconClicked`) renders as a real `<button type="button">`, so it is keyboard-focusable, activates with Enter/Space and is announced by screen readers. Its accessible name is the icon's tooltip `text` if one is set, otherwise the icon's own name (`i-lucide-eye-off` becomes "eye off") - so give a clickable icon a tooltip `text` for a meaningful label. A non-clickable icon is decorative and hidden from assistive tech, unless it has a tooltip `text`, in which case it is exposed as an image with that text as its label.
 

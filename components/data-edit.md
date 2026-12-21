@@ -60,8 +60,8 @@ const handleSave = (data) => {
 
 ### id
 - **Type:** `String`
-- **Default:** `'formkit_form'`
-- **Description:** Unique identifier for the FormKit form. Required for the reset functionality to work properly.
+- **Default:** a unique id generated per instance
+- **Description:** Identifier for the FormKit form (its key in FormKit's registry). Pass your own when other code needs to look the form up, e.g. `useFormKitForm(id)` or `submitForm(id)`. With `autosave` and no `id`, the form's name falls back to `'formkit_form'` so the draft key stays stable across mounts.
 
 ```vue
 <FUDataEdit id="user-profile-form" />
@@ -132,6 +132,15 @@ const schema = [
 
 ```vue
 <FUDataEdit form-class="space-y-6 p-8 bg-white rounded-xl shadow-lg" />
+```
+
+### columns
+- **Type:** `1 | 2 | 3 | 4`
+- **Default:** `undefined` (no grid; layout is left to `formClass`)
+- **Description:** Lays the fields out in a responsive grid. It uses container queries, so the column count follows the component's own width (a narrow pane or modal gets fewer columns), not the window's. Two columns start at `@xl`, three and four columns step up from two at `@xl` and reach their full count at `@4xl`. Actions and messages span the full width. Span a single field with `outerClass: '@xl:col-span-2'` or `col-span-full`. Setting `columns` makes the component a size container (`container-type: inline-size`), so it takes its width from its parent: give it `w-full` or `flex-1` inside flex rows, popovers and other shrink-to-fit parents. Avoid `space-y-*` or your own `grid-cols-*` in `formClass` when using `columns`.
+
+```vue
+<FUDataEdit :columns="2" />
 ```
 
 ### actionsClass

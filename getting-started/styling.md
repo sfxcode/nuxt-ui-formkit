@@ -101,7 +101,7 @@ Fixed palette classes such as `bg-gray-50 dark:bg-gray-800` look off against the
 In a Vue scoped style, `:deep(.dark .my-class)` never matches: `.dark` is on `<html>`, outside the component, so the rule needs a `.dark` ancestor that does not exist inside it. Do not write a separate `.dark` variant. Use a CSS variable that already changes with the mode:
 
 ```css
-:deep(.formkit-repeater-drop-target) {
+:deep(.my-highlight) {
   border-color: var(--ui-primary);
   background-color: color-mix(in oklab, var(--ui-primary) 12%, transparent);
 }
@@ -123,4 +123,4 @@ A label sits above its component, so anything placed next to a field in a row (a
 
 ## Repeaters
 
-Item layout, button groups, nested repeaters, the drop-target highlight and animation have their own advice: see [Repeater - Styling Best Practices](/components/repeater#styling-best-practices).
+Item layout, button groups, nested repeaters, defaults, the built-in drop-target highlight and animation have their own advice: see [Repeater - Styling Best Practices](/components/repeater#styling-best-practices).

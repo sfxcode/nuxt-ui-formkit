@@ -1095,7 +1095,7 @@ Fixed palette classes such as `bg-gray-50 dark:bg-gray-800` look off against the
 In a Vue scoped style, `:deep(.dark .my-class)` never matches: `.dark` is on `<html>`, outside the component, so the rule needs a `.dark` ancestor that does not exist inside it. Do not write a separate `.dark` variant. Use a CSS variable that already changes with the mode:
 
 ```css
-:deep(.formkit-repeater-drop-target) {
+:deep(.my-highlight) {
   border-color: var(--ui-primary);
   background-color: color-mix(in oklab, var(--ui-primary) 12%, transparent);
 }
@@ -1117,7 +1117,7 @@ A label sits above its component, so anything placed next to a field in a row (a
 
 ## Repeaters
 
-Item layout, button groups, nested repeaters, the drop-target highlight and animation have their own advice: see [Repeater - Styling Best Practices](/components/repeater#styling-best-practices).
+Item layout, button groups, nested repeaters, defaults, the built-in drop-target highlight and animation have their own advice: see [Repeater - Styling Best Practices](/components/repeater#styling-best-practices).
 
 ---
 
@@ -1167,7 +1167,7 @@ Return ONE valid JSON array and nothing else: no prose, no comments, no trailing
 8. Sliders and rating inputs always have a value: give a sensible default with `"value"`.
 9. Layout: a `$el` heading per section, and short fields side by side in a grid wrapper: `{ "$el": "div", "attrs": { "class": "grid grid-cols-1 sm:grid-cols-2 gap-4" }, "children": [ ...fields ] }`.
 10. Repeaters (`nuxtUIRepeater`) are bare by default. Always set these, otherwise the insert button disappears after the first row, the row buttons stack, and only the move buttons show:
-    `"newItem": { ...every child name with an empty value }`, `"alwaysDisplayInsertButton": true`, `"displayDeleteButton": true`, `"displayCloneButton": true`, `"listClass": "grid gap-3"`, `"listItemClass": "flex items-start gap-2"`, `"buttonGroupClass": "mt-6 flex gap-1"`, `"insertButtonLabel": "Add <thing>"`, plus `minItems`/`maxItems` where they fit. Size the fields in a row with `"outerClass": "w-48"` (and `"class": "w-full"` on the field itself).
+    `"newItem": { ...every child name with an empty value }`, `"alwaysDisplayInsertButton": true`, `"displayDeleteButton": true`, `"displayCloneButton": true`, `"buttonGroupClass": "mt-6 flex gap-1"` (the list and item layout defaults already fit a row, so leave `listClass`/`listItemClass` unset), `"insertButtonLabel": "Add <thing>"`, plus `minItems`/`maxItems` where they fit. Size the fields in a row with `"outerClass": "w-48"` (and `"class": "w-full"` on the field itself).
 11. Wizards: one `nuxtUIMultiStep` (`"allowIncomplete": false`) whose `children` are `nuxtUIStep` nodes, each with a `name`, a `label` and its fields as `children`.
 12. If the request is vague, make sensible choices rather than asking: group the fields into 2 to 4 sections, mark the essential ones `required`.
 ```
@@ -1811,7 +1811,7 @@ Items can be moved between the two panes either with the arrow buttons or by dra
 - `transferItemDraggable` - Make the whole row draggable, not just its grip handle (off by default — the grip handle is always draggable)
 
 ::: tip
-All the single-mode props above (`options`, `multiple`, `filter`, `by`/`valueKey`, `orientation`, `virtualize`, etc.) are also forwarded to both panes in transfer mode, except `color`, which currently only applies to single-select mode.
+All the single-mode props above (`options`, `multiple`, `filter`, `by`/`valueKey`, `orientation`, `virtualize`, etc.) are also forwarded to both panes in transfer mode, except `color` (single-select mode only) and `valueKey`, which transfer mode uses only to match items between the panes (the field always stores the moved items, never keys).
 :::
 
 ### nuxtUIInputMenu
@@ -2405,6 +2405,36 @@ const schema = [
 - `layout` - `'list'` (default) or `'grid'` — only applies when `variant` is `'area'`
 - `position` - `'outside'` (default) or `'inside'` — file list position relative to the dropzone
 - `variant` - `'area'` (default) or `'button'` — `'button'` only works when `multiple` is `false`
+- `upload` - Uploader `(file, { onProgress, signal }) => Promise`. Files upload as soon as they are picked, with a progress bar per file; submit waits for running uploads and a failed upload blocks it. Removing a file aborts its upload.
+- `uploadDone` - `(file, result) => void`, called with the server response per file
+
+**Upload with progress and size validation:**
+
+```typescript
+import { createXhrUploader } from '@sfxcode/nuxt-ui-formkit/utils'
+
+const schema = [
+  {
+    $formkit: 'nuxtUIFileUpload',
+    name: 'documents',
+    multiple: true,
+    upload: createXhrUploader('/api/upload'),
+    validation: 'maxFileSize:5MB|maxFiles:3',
+  },
+]
+```
+
+Validation rules (registered by `createNuxtUiFormkitConfig()`): `maxFileSize:5MB`, `minFileSize:10kb`, `maxFiles:3`. Sizes take bytes or a `b|kb|mb|gb` suffix.
+
+An invalid limit (`maxFileSize:5M`, `maxFileSize:1,5MB`, `maxFiles:abc`) does not disable the rule: it rejects every file and logs one warning naming the rule. Messages exist in English and German. To add your own rules or messages without losing these, pass them to the helper, which merges them per locale:
+
+```typescript
+createNuxtUiFormkitConfig({
+  messages: { en: { validation: { maxFileSize: 'Too big.' } } },
+})
+```
+
+`fileRules` and `fileRuleMessages` are also exported from `@sfxcode/nuxt-ui-formkit/utils` for a config that doesn't use the helper.
 
 ### nuxtUIEditor
 
@@ -2646,6 +2676,22 @@ Output components render data in read-only mode with beautiful formatting. Perfe
 :::
 
 ## Text Outputs
+
+### nuxtUIOutputEditor
+
+Read-only counterpart of `nuxtUIEditor`. Renders the editor's stored value by `contentType`:
+
+- `markdown` (default): rendered with [Comark](https://comark.dev) (`@comark/vue`)
+- `html`: sanitized with DOMPurify (`sanitizeOptions` overrides its config), then rendered in a read-only editor. On the server it renders empty and fills in on the client
+- `json`: pretty-printed in a `<pre>` (use `jsonIndent` to change the 2-space indent)
+
+```typescript
+const schema = [
+  { $formkit: 'nuxtUIOutputEditor', name: 'body', label: 'Body', contentType: 'markdown' }
+]
+```
+
+For markdown, `markdownOptions`, `markdownPlugins` and `markdownComponents` are passed to Comark.
 
 ### nuxtUIOutputText
 
@@ -3482,6 +3528,8 @@ const schema = [
 
 ### Icon Accessibility
 
+`onIconClicked` applies to the icon set via `icon` together with `leading` or `trailing` (like `iconTooltip`); `onLeadingIconClicked`/`onTrailingIconClicked` take precedence for their side.
+
 An icon with a click handler (`onIconClicked`, `onLeadingIconClicked`, `onTrailingIconClicked`) renders as a real `<button type="button">`, so it is keyboard-focusable, activates with Enter/Space and is announced by screen readers. Its accessible name is the icon's tooltip `text` if one is set, otherwise the icon's own name (`i-lucide-eye-off` becomes "eye off") - so give a clickable icon a tooltip `text` for a meaningful label. A non-clickable icon is decorative and hidden from assistive tech, unless it has a tooltip `text`, in which case it is exposed as an image with that text as its label.
 
 ## Use Cases
@@ -3649,7 +3697,25 @@ Customize the "Add Item" button:
 />
 ```
 
+### Defaults
+
+Class props are applied only when unset; they replace the default rather than adding to it (plain strings, no tailwind-merge).
+
+| Prop | Default |
+|---|---|
+| `list-class` | `flex flex-col gap-2` |
+| `list-item-class` | `flex items-start gap-2` |
+| `button-group-class` | `flex items-center gap-1 shrink-0` |
+
+`button-group-item-class` is applied to each button itself. There is no wrapper element around the buttons, so a class that used to style the wrapper now styles the `UButton`.
+
 ### Button Styling
+
+| Prop | Default | Description |
+|---|---|---|
+| `button-variant` | `ghost` | UButton variant of the move/remove/clone/add-below buttons. Set `solid` for the previous look. The colors (e.g. `error` for remove) are unchanged. |
+| `button-size` | unset | UButton size of those buttons. Unset means the UButton / `app.config` default applies. |
+| `insert-button-size` | unset | Same for the "Add Item" button, which keeps its solid variant. |
 
 ```vue
 <FormKit
@@ -3660,6 +3726,27 @@ Customize the "Add Item" button:
   button-group-item-class="flex-shrink-0"
 />
 ```
+
+### Accessible Labels
+
+The icon-only buttons and the drag handle get an `aria-label`. Override them to localize:
+
+| Prop | Default |
+|---|---|
+| `move-up-label` | `Move up` |
+| `move-down-label` | `Move down` |
+| `remove-label` | `Remove item` |
+| `clone-label` | `Duplicate item` |
+| `add-below-label` | `Add item below` |
+| `drag-handle-label` | `Drag to reorder` |
+| `drag-handle-hint` | `Use the up and down arrow keys to reorder` |
+| `moved-announcement` | `Moved to position {position} of {total}` |
+
+`drag-handle-hint` is a visually hidden text the drag handle references with `aria-describedby`. `moved-announcement` is announced through a polite live region after a keyboard move; `{position}` and `{total}` are replaced with the new 1-based position and the item count.
+
+### Disabled State
+
+When the repeater is `disabled`, the move, remove, duplicate, add-below and "Add Item" buttons are disabled, and the drag handle is no longer draggable or a tab stop.
 
 ### List Styling
 
@@ -3699,6 +3786,8 @@ When drag-and-drop is enabled:
 - Items can be reordered by dragging the handle icon
 - A visual indicator shows the drop target during dragging
 - Move up/down buttons can be hidden with `:hide-move-buttons="true"` if only drag-and-drop is desired
+
+**Keyboard reordering:** the drag handle is focusable (`tabindex="0"`, `role="button"`, `aria-label="Drag to reorder"`). Press `ArrowUp` / `ArrowDown` while it is focused to move the item up or down. The first item cannot move up and the last cannot move down. Focus stays on the moved item's handle, so you can keep pressing the arrow keys. This works even when the move buttons are hidden. The handle has `aria-keyshortcuts="ArrowUp ArrowDown"` and `aria-describedby` pointing at a hidden hint, and each move is announced (e.g. "Moved to position 2 of 3") via a polite `role="status"` live region. `Enter` and `Space` do nothing on the handle (`Space` does not scroll the page).
 
 ## Auto-Animate
 
@@ -3990,19 +4079,18 @@ Classes such as `bg-gray-50 dark:bg-gray-800` look off against the Nuxt UI theme
 
 - Make each outer item a card (table above) with its buttons at the bottom, so its buttons are not confused with the inner repeater's.
 - Indent the inner repeater with its own `outerClass`, for example `pl-4 border-l-2 border-primary/40`, rather than `ml-*` on the list.
-- Give the inner level the row layout and a smaller footprint (`button-size="md"`, `max-items`) so it reads as the subordinate list.
+- Give the inner level the row layout and a smaller footprint (`button-size="xs"`, `max-items`; `md` is already the default) so it reads as the subordinate list.
 - Don't also add margin to the fields inside a `flex flex-col gap-*` card; the gap already spaces them.
 
 ### Drop-target feedback
 
-While dragging, the hovered item gets the class `formkit-repeater-drop-target`. Style it with theme variables so it works in both colour modes:
+While dragging, the hovered item gets the class `formkit-repeater-drop-target`. The highlight (`ring-2 ring-primary bg-primary/10`) is built in and works in both colour modes. The ring is a `box-shadow`, so an override must reset it, otherwise the built-in ring stays. To change it, override that class with theme variables:
 
 ```css
 :deep(.formkit-repeater-drop-target) {
+  box-shadow: none;
   border-color: var(--ui-primary);
   background-color: color-mix(in oklab, var(--ui-primary) 12%, transparent);
-  transform: scale(1.02);
-  transition: all 0.2s ease;
 }
 ```
 
@@ -4012,6 +4100,15 @@ Don't add a `.dark` variant inside `:deep()` in a scoped style. `.dark` is on `<
 
 - Use this module's `createAutoAnimatePlugin` (see [Auto-Animate](#auto-animate)), and target the repeater's `input` section.
 - Auto-animate skips elements outside the viewport, so don't be surprised by a list that is scrolled out of view not animating.
+
+## Migrating / Breaking changes
+
+- `buttonGroupItemClass` is now applied to each `UButton` itself, not to a wrapper `div`.
+- Default classes for the list, items and button group (`flex flex-col gap-2`, `flex items-start gap-2`, `flex items-center gap-1 shrink-0`) are now applied whenever the matching prop is unset. CSS that targets `.formkit-items` / `.formkit-item` may now compete with them; set the class prop to replace the default.
+- Action buttons default to the `ghost` variant. Use `button-variant="solid"` to restore the old look.
+- `button-size` and `insert-button-size` no longer force `md`; unset means the UButton / `app.config` default.
+
+Accessibility: the drag handle's arrow keys announce each move to screen readers. The move up / down buttons remain a good alternative, since they are plain buttons that every assistive technology supports. Drag and drop itself is pointer-only.
 
 ## Features
 
@@ -4269,6 +4366,15 @@ const schema = [
 
 ```vue
 <FUDataView form-class="space-y-4 p-6 bg-gray-50 rounded-lg" />
+```
+
+### columns
+- **Type:** `1 | 2 | 3 | 4`
+- **Default:** `undefined` (no grid; layout is left to `formClass`)
+- **Description:** Lays the fields out in a responsive grid driven by container queries, so the column count follows the component's own width rather than the window's. See [FUDataEdit `columns`](./data-edit.md#columns).
+
+```vue
+<FUDataView :columns="3" />
 ```
 
 ### debugData
@@ -4586,8 +4692,8 @@ const handleSave = (data) => {
 
 ### id
 - **Type:** `String`
-- **Default:** `'formkit_form'`
-- **Description:** Unique identifier for the FormKit form. Required for the reset functionality to work properly.
+- **Default:** a unique id generated per instance
+- **Description:** Identifier for the FormKit form (its key in FormKit's registry). Pass your own when other code needs to look the form up, e.g. `useFormKitForm(id)` or `submitForm(id)`. With `autosave` and no `id`, the form's name falls back to `'formkit_form'` so the draft key stays stable across mounts.
 
 ```vue
 <FUDataEdit id="user-profile-form" />
@@ -4658,6 +4764,15 @@ const schema = [
 
 ```vue
 <FUDataEdit form-class="space-y-6 p-8 bg-white rounded-xl shadow-lg" />
+```
+
+### columns
+- **Type:** `1 | 2 | 3 | 4`
+- **Default:** `undefined` (no grid; layout is left to `formClass`)
+- **Description:** Lays the fields out in a responsive grid. It uses container queries, so the column count follows the component's own width (a narrow pane or modal gets fewer columns), not the window's. Two columns start at `@xl`, three and four columns step up from two at `@xl` and reach their full count at `@4xl`. Actions and messages span the full width. Span a single field with `outerClass: '@xl:col-span-2'` or `col-span-full`. Setting `columns` makes the component a size container (`container-type: inline-size`), so it takes its width from its parent: give it `w-full` or `flex-1` inside flex rows, popovers and other shrink-to-fit parents. Avoid `space-y-*` or your own `grid-cols-*` in `formClass` when using `columns`.
+
+```vue
+<FUDataEdit :columns="2" />
 ```
 
 ### actionsClass
