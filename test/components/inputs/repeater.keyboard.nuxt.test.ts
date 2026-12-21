@@ -79,4 +79,63 @@ describe('nuxtUIRepeater drag handle keyboard reordering', () => {
     expect(titles(wrapper)).toBe('ABC')
     wrapper.unmount()
   })
+
+  it('announces the new position in a polite live region', async () => {
+    const wrapper = await mountRepeater({ id: 'kb-live' }, document.body)
+    const live = wrapper.find('[role="status"]')
+    expect(live.attributes('aria-live')).toBe('polite')
+    expect(live.classes()).toContain('sr-only')
+    await wrapper.findAll('.formkit-repeater-drag-handle')[0]!.trigger('keydown', { key: 'ArrowDown' })
+    await vi.waitFor(() => expect(wrapper.find('[role="status"]').text()).toBe('Moved to position 2 of 3'))
+    wrapper.unmount()
+  })
+
+  it('uses a custom announcement template', async () => {
+    const wrapper = await mountRepeater({ id: 'kb-live-custom', movedAnnouncement: 'Nr {position}/{total}' }, document.body)
+    await wrapper.findAll('.formkit-repeater-drag-handle')[2]!.trigger('keydown', { key: 'ArrowUp' })
+    await vi.waitFor(() => expect(wrapper.find('[role="status"]').text()).toBe('Nr 2/3'))
+    wrapper.unmount()
+  })
+
+  it('describes the handle with a hidden hint and lists its key shortcuts', async () => {
+    const wrapper = await mountRepeater({ id: 'kb-hint' }, document.body)
+    const handle = wrapper.find('.formkit-repeater-drag-handle')
+    expect(handle.attributes('aria-keyshortcuts')).toBe('ArrowUp ArrowDown')
+    const hint = document.getElementById(handle.attributes('aria-describedby')!)
+    expect(hint?.textContent).toBe('Use the up and down arrow keys to reorder')
+    expect(hint?.classList.contains('sr-only')).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('prevents page scroll on Space but not Enter, and does not reorder', async () => {
+    const wrapper = await mountRepeater({ id: 'kb-space' }, document.body)
+    const handle = wrapper.find('.formkit-repeater-drag-handle').element
+    const space = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+    handle.dispatchEvent(space)
+    handle.dispatchEvent(enter)
+    await settleAndWait()
+    expect(space.defaultPrevented).toBe(true)
+    expect(enter.defaultPrevented).toBe(false)
+    expect(titles(wrapper)).toBe('ABC')
+    wrapper.unmount()
+  })
+
+  it('disables action buttons and drag when the repeater is disabled', async () => {
+    const wrapper = await mountRepeater({ id: 'kb-dis-btn', disabled: true, hideMoveButtons: false, displayCloneButton: true, displayAddButton: true, displayDeleteButton: true }, document.body)
+    const buttons = wrapper.findAll('button')
+    expect(buttons.length).toBeGreaterThan(5)
+    for (const button of buttons)
+      expect(button.attributes('disabled')).toBeDefined()
+    expect(wrapper.find('.formkit-item').attributes('draggable')).not.toBe('true')
+    wrapper.unmount()
+  })
+
+  it('keeps the middle row move buttons enabled when not disabled', async () => {
+    const wrapper = await mountRepeater({ id: 'kb-en-btn', hideMoveButtons: false }, document.body)
+    const middle = wrapper.findAll('.formkit-item')[1]!
+    expect(middle.findAll('button').every(b => b.attributes('disabled') === undefined)).toBe(true)
+    expect(middle.attributes('draggable')).toBe('true')
+    wrapper.unmount()
+  })
 })

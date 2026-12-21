@@ -191,6 +191,14 @@ The icon-only buttons and the drag handle get an `aria-label`. Override them to 
 | `clone-label` | `Duplicate item` |
 | `add-below-label` | `Add item below` |
 | `drag-handle-label` | `Drag to reorder` |
+| `drag-handle-hint` | `Use the up and down arrow keys to reorder` |
+| `moved-announcement` | `Moved to position {position} of {total}` |
+
+`drag-handle-hint` is a visually hidden text the drag handle references with `aria-describedby`. `moved-announcement` is announced through a polite live region after a keyboard move; `{position}` and `{total}` are replaced with the new 1-based position and the item count.
+
+### Disabled State
+
+When the repeater is `disabled`, the move, remove, duplicate, add-below and "Add Item" buttons are disabled, and the drag handle is no longer draggable or a tab stop.
 
 ### List Styling
 
@@ -231,7 +239,7 @@ When drag-and-drop is enabled:
 - A visual indicator shows the drop target during dragging
 - Move up/down buttons can be hidden with `:hide-move-buttons="true"` if only drag-and-drop is desired
 
-**Keyboard reordering:** the drag handle is focusable (`tabindex="0"`, `role="button"`, `aria-label="Drag to reorder"`). Press `ArrowUp` / `ArrowDown` while it is focused to move the item up or down. The first item cannot move up and the last cannot move down. Focus stays on the moved item's handle, so you can keep pressing the arrow keys. This works even when the move buttons are hidden.
+**Keyboard reordering:** the drag handle is focusable (`tabindex="0"`, `role="button"`, `aria-label="Drag to reorder"`). Press `ArrowUp` / `ArrowDown` while it is focused to move the item up or down. The first item cannot move up and the last cannot move down. Focus stays on the moved item's handle, so you can keep pressing the arrow keys. This works even when the move buttons are hidden. The handle has `aria-keyshortcuts="ArrowUp ArrowDown"` and `aria-describedby` pointing at a hidden hint, and each move is announced (e.g. "Moved to position 2 of 3") via a polite `role="status"` live region. `Enter` and `Space` do nothing on the handle (`Space` does not scroll the page).
 
 ## Auto-Animate
 
@@ -552,7 +560,7 @@ Don't add a `.dark` variant inside `:deep()` in a scoped style. `.dark` is on `<
 - Action buttons default to the `ghost` variant. Use `button-variant="solid"` to restore the old look.
 - `button-size` and `insert-button-size` no longer force `md`; unset means the UButton / `app.config` default.
 
-Accessibility: the move up / down buttons are the screen-reader-friendly way to reorder. Drag and drop and the drag handle's arrow keys are conveniences on top of them.
+Accessibility: the drag handle's arrow keys announce each move to screen readers. The move up / down buttons remain a good alternative, since they are plain buttons that every assistive technology supports. Drag and drop itself is pointer-only.
 
 ## Features
 

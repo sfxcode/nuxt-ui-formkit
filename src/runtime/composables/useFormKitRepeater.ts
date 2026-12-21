@@ -50,6 +50,9 @@ export function useFormKitRepeater() {
 
         node.context.listName = node.name
         node.context.internalListId = `formkit-items-${instanceId}`
+        node.context.dragHintId = `formkit-hint-${instanceId}`
+        node.context.liveRegionId = `formkit-live-${instanceId}`
+        node.context.announcement = ''
 
         // Everything with a default is derived from `node.props` and recomputed on every
         // matching `prop:*` event. Seeding once with `??=` would lose the default when a
@@ -63,6 +66,8 @@ export function useFormKitRepeater() {
           cloneLabel: 'Duplicate item',
           addBelowLabel: 'Add item below',
           dragHandleLabel: 'Drag to reorder',
+          dragHandleHint: 'Use the up and down arrow keys to reorder',
+          movedAnnouncement: 'Moved to position {position} of {total}',
         }
         const syncDerivedOptions = (): void => {
           const context = node.context
@@ -166,6 +171,11 @@ export function useFormKitRepeater() {
         // then refocuses the handle by item index: rows are patched in place, so the
         // handle that had focus now belongs to the row that took the moved item's place.
         node.context.handleDragHandleKeydown = (parentNode: FormKitNode, index: number) => (event?: KeyboardEvent): void => {
+          // Space on a role="button" would scroll the page; it has no action here.
+          if (event?.key === ' ' || event?.key === 'Spacebar') {
+            event.preventDefault()
+            return
+          }
           if (event?.key !== 'ArrowUp' && event?.key !== 'ArrowDown')
             return
           // Leave browser/assistive-tech shortcuts alone, and do nothing when disabled.
@@ -178,6 +188,11 @@ export function useFormKitRepeater() {
             return
           const move = (event.key === 'ArrowUp' ? moveNodeUp : moveNodeDown)
           move(parentNode, index)()
+          if (node.context) {
+            node.context.announcement = String(node.props.movedAnnouncement ?? labelDefaults.movedAnnouncement)
+              .replace('{position}', String(target + 1))
+              .replace('{total}', String(length))
+          }
           nextTick(() => {
             const row = document.getElementById(`formkit-item-${target}-${instanceId}`)
             row?.querySelector<HTMLElement>('.formkit-repeater-drag-handle')?.focus()

@@ -14,17 +14,17 @@ function addButtonGroup(buttonGroupClass: string, buttonGroupItemClass: string, 
   }
 
   return addElement('div', [
-    addActionButtonComponent('$moveNodeUp($node.parent, $index)', 'i-lucide-arrow-up', 'primary', '$renderMoveButtons', '$index === 0', '$moveUpLabel'),
-    addActionButtonComponent('$removeNode($node.parent, $index)', 'i-lucide-trash', 'error', '$displayDeleteButton', '$node.parent.value.length === $minItems', '$removeLabel'),
-    addActionButtonComponent('$cloneNode($node.parent, $index)', 'i-lucide-copy', 'secondary', '$displayCloneButton', '$node.parent.value.length > $maxItems -1', '$cloneLabel'),
-    addActionButtonComponent('$addNode($node.parent, $index)', 'i-lucide-plus', 'secondary', '$displayAddButton', '$node.parent.value.length > $maxItems -1', '$addBelowLabel'),
-    addActionButtonComponent('$moveNodeDown($node.parent, $index)', 'i-lucide-arrow-down', 'primary', '$renderMoveButtons', '$index === $node.parent.value.length -1', '$moveDownLabel'),
+    addActionButtonComponent('$moveNodeUp($node.parent, $index)', 'i-lucide-arrow-up', 'primary', '$renderMoveButtons', '$disabled || $index === 0', '$moveUpLabel'),
+    addActionButtonComponent('$removeNode($node.parent, $index)', 'i-lucide-trash', 'error', '$displayDeleteButton', '$disabled || $node.parent.value.length === $minItems', '$removeLabel'),
+    addActionButtonComponent('$cloneNode($node.parent, $index)', 'i-lucide-copy', 'secondary', '$displayCloneButton', '$disabled || $node.parent.value.length > $maxItems -1', '$cloneLabel'),
+    addActionButtonComponent('$addNode($node.parent, $index)', 'i-lucide-plus', 'secondary', '$displayAddButton', '$disabled || $node.parent.value.length > $maxItems -1', '$addBelowLabel'),
+    addActionButtonComponent('$moveNodeDown($node.parent, $index)', 'i-lucide-arrow-down', 'primary', '$renderMoveButtons', '$disabled || $index === $node.parent.value.length -1', '$moveDownLabel'),
   ], { class: buttonGroupClass }, render)
 }
 
 function addInsertButton(label: string = 'Add Item', icon: string = 'i-lucide-plus', styleClass: string = '', buttonSize: string, render: string = 'true') {
   return addElement('div', [
-    addComponent('UButton', { onClick: '$insertNode($node)', label, icon, size: buttonSize, disabled: '$node.value.length > $maxItems -1' }),
+    addComponent('UButton', { onClick: '$insertNode($node)', label, icon, size: buttonSize, disabled: '$disabled || $node.value.length > $maxItems -1' }),
   ], { class: styleClass }, render)
 }
 
@@ -34,6 +34,8 @@ function addDragHandle(handleClass: string = '', iconName: string = '', render: 
   ], {
     'class': handleClass,
     'aria-label': '$dragHandleLabel',
+    'aria-describedby': '$dragHintId',
+    'aria-keyshortcuts': 'ArrowUp ArrowDown',
     'role': 'button',
     'tabindex': '$getHandleTabindex()',
     'onKeydown': '$handleDragHandleKeydown($node.parent, $index)',
@@ -42,6 +44,10 @@ function addDragHandle(handleClass: string = '', iconName: string = '', render: 
 
 export const nuxtUIRepeaterDefinition: FormKitTypeDefinition = createInput(
   addElement('div', [
+    // Rendered once per repeater (not per row): a polite live region for keyboard moves
+    // and the hint the drag handles point at via aria-describedby.
+    addElement('span', '$announcement', { 'class': 'sr-only', 'role': 'status', 'aria-live': 'polite', 'aria-atomic': 'true', 'id': '$liveRegionId' }),
+    addElement('span', '$dragHandleHint', { class: 'sr-only', id: '$dragHintId' }),
     // The nested `list` node below shares its name with this outer `input`-type
     // node but is otherwise a distinct FormKitNode. Without an explicit
     // `value: '$value'` binding it never inherits the outer node's value, so
@@ -63,7 +69,7 @@ export const nuxtUIRepeaterDefinition: FormKitTypeDefinition = createInput(
         ], {
           id: '$getListItemId($index)',
           class: '$getListItemClass($index)',
-          draggable: '$draggable',
+          draggable: '$draggable && $disabled !== true',
           onDragstart: '$dragNodeStart($node.parent, $index)',
           onDragenter: '$dragNodeOver($index)',
           onDragover: '$dragNodeOver($index)',
@@ -78,7 +84,7 @@ export const nuxtUIRepeaterDefinition: FormKitTypeDefinition = createInput(
     props: ['insertButtonLabel', 'insertButtonClass', 'insertButtonSize', 'alwaysDisplayInsertButton', 'newItem', 'listClass', 'listItemClass',
       'hideButtonGroup', 'hideMoveButtons', 'buttonGroupClass', 'buttonGroupItemClass', 'buttonSize', 'buttonVariant', 'displayCloneButton', 'displayAddButton', 'displayDeleteButton',
       'minItems', 'maxItems', 'draggable', 'displayDragHandle', 'dragHandleClass', 'dragHandleIconName',
-      'moveUpLabel', 'moveDownLabel', 'removeLabel', 'cloneLabel', 'addBelowLabel', 'dragHandleLabel'],
+      'moveUpLabel', 'moveDownLabel', 'removeLabel', 'cloneLabel', 'addBelowLabel', 'dragHandleLabel', 'dragHandleHint', 'movedAnnouncement'],
     features: [addRepeaterHandler],
   },
 )
