@@ -11,11 +11,19 @@ export interface FormkitConfigSourceOptions {
   options: { multiStep?: boolean, formPrefix?: boolean }
 }
 
+// Import specifiers use forward slashes on every platform.
+const specifier = (path: string) => JSON.stringify(path.replaceAll('\\', '/'))
+
+/** The same file for a consumer who turned `autoRegister` off but whose `configFile` override is already in place. */
+export function formkitConfigPassthroughSource(userConfig?: string): string {
+  return userConfig ? `import userConfig from ${specifier(userConfig)}\nexport default userConfig\n` : 'export default {}\n'
+}
+
 export function formkitConfigSource({ helperPath, mergePath, userConfig, options }: FormkitConfigSourceOptions): string {
   return [
-    `import { createNuxtUiFormkitConfig } from ${JSON.stringify(helperPath)}`,
-    `import { mergeFormkitConfig } from ${JSON.stringify(mergePath)}`,
-    userConfig ? `import userConfig from ${JSON.stringify(userConfig)}` : '',
+    `import { createNuxtUiFormkitConfig } from ${specifier(helperPath)}`,
+    `import { mergeFormkitConfig } from ${specifier(mergePath)}`,
+    userConfig ? `import userConfig from ${specifier(userConfig)}` : '',
     'export default () => mergeFormkitConfig(',
     `  createNuxtUiFormkitConfig(${JSON.stringify(options)}),`,
     userConfig ? '  typeof userConfig === \'function\' ? userConfig() : userConfig,' : '  {},',

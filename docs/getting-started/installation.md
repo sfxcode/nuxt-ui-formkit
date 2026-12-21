@@ -103,7 +103,7 @@ Your own inputs and plugins belong in this file, not in the module options: func
 
 Every input and output is also available under the library-neutral `form` prefix: `formInput` next to `nuxtUIInput`, `formSelect` next to `nuxtUISelect`, `formRepeater` next to `nuxtUIRepeater`, `formOutputText` next to `nuxtUIOutputText`, and so on. The `form` names are the same definitions, so both names behave identically. Use them when a schema should keep its type names across UI libraries that offer the same prefix, such as [FormKit PrimeVue](https://github.com/sfxcode/formkit-primevue).
 
-The module registers the `form` names next to the `nuxtUI` names, which are unchanged. If an input of your own happens to be called `formSelect` and must not be replaced, register only the `nuxtUI` names with `formPrefix: false`:
+The module registers the `form` names next to the `nuxtUI` names, which are unchanged. An input of your own called `formSelect` wins over ours, so a clash needs no action; set `formPrefix: false` only if you do not want the `form` names registered at all:
 
 ```typescript [nuxt.config.ts]
 export default defineNuxtConfig({
@@ -180,9 +180,9 @@ export default { locales: { en, de, fr } }
 
 - **How a locale is picked:** the Nuxt UI locale code is matched against the keys of FormKit's `locales`: exact (`de`), then ignoring case and separators (`pt-BR` finds `ptBR` or `pt_br`), then the base language (`de-AT` finds `de`). If nothing matches, FormKit keeps its current locale and, in development, a console warning says which locale to register.
 - **Your own `locale` wins.** If `formkit.config.ts` sets `locale`, FormKit stays on it and the sync does nothing (a development warning tells you when Nuxt UI's locale differs). `en` is always registered; `locale: 'en'` pins English.
-- **Opt out** with `nuxtUiFormkit: { localeSync: false }`. The sync needs `autoRegister`, and it runs from the wrapped inputs, so it applies once a `nuxtUI` input is on the page.
+- **Opt out** with `nuxtUiFormkit: { localeSync: false }`. The sync needs `autoRegister`, and it starts from every FormKit form or input rendered under `UApp` (not from a FormKit tree outside it).
 - **The rule messages of this module** (`maxFileSize`, `minFileSize`, `maxFiles`) exist in English, German and French. For another language add them to `messages` in `formkit.config.ts`, per locale, like FormKit's own.
-- **The module's own strings** (Save, Cancel, Reset, the discard prompt, Yes/No, the repeater's buttons) follow the same Nuxt UI locale in English, German and French. Extend or change them with `extendLocale` under the `formkit` namespace; see [Known Limitations](/getting-started/known-limitations#localization).
+- **The module's own strings** (Save, Cancel, Reset, the discard prompt, Yes/No, the repeater's buttons) follow the same Nuxt UI locale in English, German and French. Add a language or change a string with `extendFormkitLocale` from `@sfxcode/nuxt-ui-formkit/utils`; see [Known Limitations](/getting-started/known-limitations#localization).
 
 ## Verify Installation
 

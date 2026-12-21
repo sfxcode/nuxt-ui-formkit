@@ -122,7 +122,7 @@ const formId = props.id || generatedId
 let detachStandardSchema: (() => void) | undefined
 useFormKitContextById(formId, (context) => {
   if (props.standardSchema)
-    detachStandardSchema = attachStandardSchema(context.node, props.standardSchema)
+    detachStandardSchema = attachStandardSchema(context.node, props.standardSchema, message => t('validationFailed', { message }))
 })
 onScopeDispose(() => detachStandardSchema?.())
 

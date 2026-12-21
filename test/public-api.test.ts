@@ -19,6 +19,7 @@ describe('package subpath exports', () => {
       'createXhrUploader',
       'diffFormValue',
       'emptyGroupsToNull',
+      'extendFormkitLocale',
       'fileRuleMessages',
       'fileRules',
       'formatFileSize',

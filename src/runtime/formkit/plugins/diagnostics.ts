@@ -5,7 +5,7 @@ import { diagnosticsActive, warnOnce } from '../../utils/diagnostics'
 // Props FormKit itself routes by name (`*Icon`, `*Class`, `*-visibility`, ...) never reach `attrs`, so a
 // misspelling of those is not detected - only plain attributes are checked.
 // Attributes that are meant to fall through to the DOM/Nuxt UI component, never typos of a prop.
-const PASS_THROUGH = /^(?:class|style|id|name|type|role|title|lang|dir|hidden|tabindex|readonly|disabled|required|form|data-.*|aria-.*|on[A-Z].*|on-.*|ref|key|innerClass|outerClass)$/
+const PASS_THROUGH = /^(?:class|style|id|name|type|role|title|lang|dir|hidden|tabindex|readonly|disabled|required|form|data-.*|aria-.*|on[A-Z].*|on-.*|ref|key|innerClass|outerClass|minlength|maxlength|min|max|step|cols|rows|pattern|accept|multiple|autocomplete|autofocus|inputmode|enterkeyhint|spellcheck|wrap|list)$/
 
 // Matched on the registered type name (`nuxtUICheckbox`, or `formCheckbox` under the `form` prefix).
 const BOOLEAN_TYPES = /^(?:nuxtUI|form)(?:Checkbox|Switch)$/
@@ -44,7 +44,9 @@ function checkTypos(node: FormKitNode, label: string): void {
     const name = camelize(key)
     if (declared.includes(name) || name.length < 4)
       continue
-    const near = declared.find(prop => distance(name.toLowerCase(), prop.toLowerCase()) <= 2)
+    // Short names are one edit from many unrelated props, so they get a tighter limit.
+    const limit = name.length < 7 ? 1 : 2
+    const near = declared.find(prop => distance(name.toLowerCase(), prop.toLowerCase()) <= limit)
     if (near) {
       warnOnce(`typo:${label}:${key}`, `"${node.name}" (${label}): "${key}" is not a prop of this input - did you mean "${near}"? It is passed on as a plain attribute and is probably ignored.`)
     }

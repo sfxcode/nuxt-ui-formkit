@@ -46,11 +46,11 @@ export default defineNuxtConfig({
 
 Keep a `formkit.config.ts` only for what is yours (locales, your own inputs, plugins, rules, messages): it is merged over the module's, so your entries are added and win on a name clash. See [Installation](/getting-started/installation#formkit-configuration).
 
-**Existing configs keep working.** A config that still calls `createNuxtUiFormkitConfig()` gets the same inputs and the asterisk plugin once, not twice. What does change: a config that registered only a **subset** of the inputs now has all of them.
+**Existing configs keep working.** A config that still calls `createNuxtUiFormkitConfig()` gets the same inputs and the asterisk plugin once, not twice, and a `createMultiStepPlugin()` in your config replaces the module's (so use either `multiStep: true` or your own plugin, with your options). What does change: a config that registered only a **subset** of the inputs now has all of them.
 
-**Opt out** with `nuxtUiFormkit: { autoRegister: false }`: nothing is generated and your `formkit.config.ts` is the only config, exactly as in 1.x. Set it under `nuxtUiFormkit` in `nuxt.config.ts`, not as an inline module option.
+**Opt out** with `nuxtUiFormkit: { autoRegister: false }`: nothing is generated and your `formkit.config.ts` is the only config, exactly as in 1.x. Set it under `nuxtUiFormkit` in `nuxt.config.ts`. As an inline module option it also works for your `formkit.config.ts`, but an inline `configFile` of `@formkit/nuxt` itself is not seen: set that one in `nuxt.config.ts` (`formkit: { configFile }`).
 
-Things to know: adding or removing `formkit.config.ts` while the dev server runs needs a restart, and keep `@formkit/nuxt` in `modules` (the module loads it if you forget, but Nuxt then prints a harmless `NUXT_B2010` warning).
+Things to know: adding or removing `formkit.config.ts` while the dev server runs needs a restart, and your config file is found with the extensions Nuxt resolves (`.mjs .js .cjs .mts .ts .cts`), and keep `@formkit/nuxt` in `modules` (the module loads it if you forget, but Nuxt then prints a harmless `NUXT_B2010` warning).
 
 ## A defined public API
 
@@ -58,13 +58,13 @@ Only what [Public API](/api/public-api) lists is covered by semantic versioning.
 
 `useFormKitRepeater`, `useFormKitMultiStep`, `useFormKitListboxTransfer`, `attachStandardSchema`, `inferFormSchemaFromSamples`, and the Valibot/Zod duck-type interfaces.
 
-They are implementation details of the components. If you relied on one, import it from the source file, and tell us what you needed so it can be made public. `nuxtUIRepeaterDefinition` is now exported from `@sfxcode/nuxt-ui-formkit/definitions` like the other definitions.
+They are implementation details of the components and have no import path (the package only exports the subpaths listed in [Public API](/api/public-api)); in 1.x they were reachable only through auto-import. If you relied on one, open an issue describing what you needed so it can be made public. `nuxtUIRepeaterDefinition` is now exported from `@sfxcode/nuxt-ui-formkit/definitions` like the other definitions.
 
 ## Locale
 
 **Validation messages follow Nuxt UI's locale.** Set `locale` on `UApp` and FormKit's messages switch with it, provided the language is registered in your FormKit `locales`. If your `formkit.config.ts` sets `locale`, FormKit stays on it and the sync does nothing, so remove that line to opt in. Opt out with `nuxtUiFormkit: { localeSync: false }`. Details: [Localization](/getting-started/installation#localization).
 
-**The module's own strings are translated** (English, German, French): Save, Cancel, Reset, the discard prompt, Yes/No, the repeater buttons, the editor schema labels. If your app runs under a German or French Nuxt UI locale and showed the English words before, they change now. Props such as `submitLabel` still win; to change a string for a language, use `extendLocale` with the `formkit` namespace.
+**The module's own strings are translated** (English, German, French): Save, Cancel, Reset, the discard prompt, Yes/No, the repeater buttons, the editor schema labels. If your app runs under a German or French Nuxt UI locale and showed the English words before, they change now. Props such as `submitLabel` still win; to add a language or change a string, use `extendFormkitLocale(locale, { save: '…' })` from `@sfxcode/nuxt-ui-formkit/utils`.
 
 **File rule messages** (`maxFileSize`, `minFileSize`, `maxFiles`) gain French.
 

@@ -41,8 +41,8 @@ export function localeSyncPlugin(node: FormKitNode) {
 }
 
 /**
- * Makes FormKit's locale follow Nuxt UI's (the `locale` of the surrounding `UApp`). Called by every wrapped input,
- * so it works wherever a nuxtUI input is rendered; the work is idempotent. A `locale` set in the consumer's own
+ * Makes FormKit's locale follow Nuxt UI's (the `locale` of the surrounding `UApp`). Started by `localeSyncPlugin` for every root
+ * node rendered under the `UApp`. A `locale` set in the consumer's own
  * FormKit config wins and turns the sync off for the app.
  */
 export function useLocaleSync() {

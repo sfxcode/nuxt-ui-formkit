@@ -67,7 +67,7 @@ function resolveAddress(root: FormKitNode, address: string): FormKitNode | undef
  * Returns a detach function that stops re-validating and clears every
  * schema-derived message this call ever applied.
  */
-export function attachStandardSchema(node: FormKitNode, schema: StandardSchemaV1): () => void {
+export function attachStandardSchema(node: FormKitNode, schema: StandardSchemaV1, failedMessage: (message: string) => string = message => `Validation failed: ${message}`): () => void {
   // Nodes that currently carry a message from this bridge (other than the
   // root). Tracked by node identity, not address: a repeater row keeps its node
   // when rows are reordered or removed, so re-resolving old addresses would
@@ -129,7 +129,7 @@ export function attachStandardSchema(node: FormKitNode, schema: StandardSchemaV1
         return
       // A throwing/rejecting schema must not leave the form looking valid.
       logError('Standard Schema validation threw:', error)
-      applyRootMessages([`Validation failed: ${error instanceof Error ? error.message : String(error)}`])
+      applyRootMessages([failedMessage(error instanceof Error ? error.message : String(error))])
       releaseValidating()
       return
     }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { formkitMessages } from '../../src/runtime/locale/messages'
+import { extendFormkitLocale } from '../../src/runtime/locale/extendFormkitLocale'
 import { translateFormkit } from '../../src/runtime/utils/frameworkLocale'
 
 describe('translateFormkit', () => {
@@ -30,5 +31,24 @@ describe('translateFormkit', () => {
   it('fills the placeholders and leaves unknown ones visible', () => {
     expect(translateFormkit({ code: 'de' }, 'movedTo', { position: 2, total: 5 })).toBe('Auf Position 2 von 5 verschoben')
     expect(translateFormkit({ code: 'en' }, 'movedTo', { position: 2 })).toBe('Moved to position 2 of {total}')
+  })
+})
+
+describe('extendFormkitLocale', () => {
+  const es = { code: 'es', name: 'Español', messages: { alert: { close: 'Cerrar' } } }
+
+  it('adds the formkit namespace and keeps the rest of the locale', () => {
+    const extended = extendFormkitLocale(es, { save: 'Guardar' })
+    expect(extended.messages.alert.close).toBe('Cerrar')
+    expect(translateFormkit(extended, 'save')).toBe('Guardar')
+    expect(translateFormkit(extended, 'cancel')).toBe('Cancel')
+  })
+
+  it('merges over an earlier extension without mutating the input', () => {
+    const once = extendFormkitLocale(es, { save: 'Guardar' })
+    const twice = extendFormkitLocale(once, { cancel: 'Cancelar' })
+    expect(translateFormkit(twice, 'save')).toBe('Guardar')
+    expect(translateFormkit(twice, 'cancel')).toBe('Cancelar')
+    expect(es.messages).toEqual({ alert: { close: 'Cerrar' } })
   })
 })

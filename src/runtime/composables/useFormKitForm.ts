@@ -3,6 +3,7 @@ import type { StandardSchemaV1 } from '@standard-schema/spec'
 import { clearErrors, getNode, setErrors, stopWatch, submitForm, watchRegistry } from '@formkit/core'
 import { computed, onScopeDispose, ref, shallowRef } from 'vue'
 import { diffFormValue } from '../utils/formValue'
+import { useFormkitLocale } from '../utils/frameworkLocale'
 import { resetForm } from '../utils/resetForm'
 import { attachStandardSchema } from './useFormKitStandardSchema'
 
@@ -17,6 +18,7 @@ export interface UseFormKitFormOptions {
 // a `FormKitFrameworkContext` directly because they're always called from
 // inside a `createInput`-rendered component.
 export function useFormKitForm(id: string, options?: UseFormKitFormOptions) {
+  const { t } = useFormkitLocale()
   let detachStandardSchema: (() => void) | undefined
   const context = shallowRef<FormKitFrameworkContext | undefined>()
 
@@ -30,7 +32,7 @@ export function useFormKitForm(id: string, options?: UseFormKitFormOptions) {
     detachStandardSchema = undefined
     context.value = node?.context
     if (node && options?.standardSchema)
-      detachStandardSchema = attachStandardSchema(node, options.standardSchema)
+      detachStandardSchema = attachStandardSchema(node, options.standardSchema, message => t('validationFailed', { message }))
   }
 
   adopt(getNode(id))

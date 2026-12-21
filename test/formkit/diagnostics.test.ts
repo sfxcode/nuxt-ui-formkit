@@ -44,6 +44,13 @@ describe('diagnosticsPlugin: mistyped props', () => {
   })
 })
 
+describe('diagnosticsPlugin: native attributes are not typos', () => {
+  it('does not suggest a prop for minlength, cols, step or rows', () => {
+    make(nuxtUIInputDefinition, 'nuxtUIInput', { attrs: { minlength: 3, cols: 20, step: 2, rows: 4 } })
+    expect(warn).not.toHaveBeenCalled()
+  })
+})
+
 describe('diagnosticsPlugin: required on a boolean input', () => {
   it('warns for required on a checkbox and a switch, not for accepted', () => {
     make(nuxtUICheckboxDefinition, 'nuxtUICheckbox', { validation: 'required' }, 'terms')

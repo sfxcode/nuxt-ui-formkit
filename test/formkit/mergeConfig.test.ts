@@ -73,3 +73,22 @@ describe('createNuxtUiFormkitConfig({ inputs })', () => {
     expect(config.inputs).toHaveProperty('nuxtUIInput')
   })
 })
+
+describe('mergeFormkitConfig multi-step', () => {
+  // Same name as the plugin `createMultiStepPlugin()` returns; each call is a distinct instance.
+  const multiStep = (_tag: string) => function multiStepPlugin() {} as never
+
+  it('keeps one multi-step plugin, the consumer\'s, when both sides register one', () => {
+    const ours = multiStep('ours')
+    const theirs = multiStep('theirs')
+    const plugins = mergeFormkitConfig({ plugins: [ours] }, { plugins: [theirs] }).plugins!
+    expect(plugins.filter(plugin => (plugin as { name?: string }).name === 'multiStepPlugin')).toEqual([theirs])
+  })
+
+  it('leaves other plugins with the same source alone', () => {
+    const make = () => (() => {}) as never
+    const a = make()
+    const b = make()
+    expect(mergeFormkitConfig({ plugins: [a] }, { plugins: [b] }).plugins).toEqual(expect.arrayContaining([a, b]))
+  })
+})

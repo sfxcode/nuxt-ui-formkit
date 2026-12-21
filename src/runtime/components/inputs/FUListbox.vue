@@ -1,4 +1,5 @@
 <script setup lang='ts'>
+import { useFormkitLocale } from '../../utils/frameworkLocale'
 import type { FormKitFrameworkContext } from '@formkit/core'
 import { computed, ref, watch, type PropType } from 'vue'
 import { useFormKitInput } from '../../utils/useFormKitInput'
@@ -138,6 +139,7 @@ function useSearchTerm() {
 const searchTerm = useSearchTerm()
 const sourceSearchTerm = useSearchTerm()
 const targetSearchTerm = useSearchTerm()
+const { t } = useFormkitLocale()
 </script>
 
 <template>
@@ -262,7 +264,7 @@ const targetSearchTerm = useSearchTerm()
     <div class="flex flex-col items-center justify-center gap-1">
       <UButton
         icon="i-lucide-chevron-right"
-        aria-label="Move selected to target"
+        :aria-label="t('moveSelectedToTarget')"
         color="neutral"
         variant="outline"
         :disabled="sourceSelection.length === 0"
@@ -271,7 +273,7 @@ const targetSearchTerm = useSearchTerm()
       <UButton
         v-if="context.transferAll"
         icon="i-lucide-chevrons-right"
-        aria-label="Move all to target"
+        :aria-label="t('moveAllToTarget')"
         color="neutral"
         variant="outline"
         :disabled="sourceItems.length === 0"
@@ -279,7 +281,7 @@ const targetSearchTerm = useSearchTerm()
       />
       <UButton
         icon="i-lucide-chevron-left"
-        aria-label="Move selected to source"
+        :aria-label="t('moveSelectedToSource')"
         color="neutral"
         variant="outline"
         :disabled="!targetSelection.length"
@@ -288,7 +290,7 @@ const targetSearchTerm = useSearchTerm()
       <UButton
         v-if="context.transferAll"
         icon="i-lucide-chevrons-left"
-        aria-label="Move all to source"
+        :aria-label="t('moveAllToSource')"
         color="neutral"
         variant="outline"
         :disabled="targetItems.length === 0"
@@ -358,7 +360,7 @@ const targetSearchTerm = useSearchTerm()
           <UButton
             v-if="context.transferSortIcons"
             icon="i-lucide-chevron-up"
-            aria-label="Move up"
+            :aria-label="t('moveUp')"
             color="neutral"
             variant="ghost"
             size="xs"
@@ -368,7 +370,7 @@ const targetSearchTerm = useSearchTerm()
           <UButton
             v-if="context.transferSortIcons"
             icon="i-lucide-chevron-down"
-            aria-label="Move down"
+            :aria-label="t('moveDown')"
             color="neutral"
             variant="ghost"
             size="xs"

@@ -31,9 +31,9 @@ describe('resolveFormkitLocale', () => {
 })
 
 describe('mergeFormkitConfig lists the registered locales', () => {
-  it('always includes en, then the consumer locales and message-only locales', () => {
+  it('lists en and the consumer locales, not locales that only have messages (they would show generic text)', () => {
     const merged = mergeFormkitConfig({}, { locales: { de: {} as never }, messages: { fr: {} } })
-    expect((merged.config as Record<string, unknown>)[availableLocalesKey]).toEqual(['en', 'de', 'fr'])
+    expect((merged.config as Record<string, unknown>)[availableLocalesKey]).toEqual(['en', 'de'])
   })
 
   it('keeps the consumer config keys', () => {

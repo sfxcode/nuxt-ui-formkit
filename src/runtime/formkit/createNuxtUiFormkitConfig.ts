@@ -41,7 +41,7 @@ export interface CreateNuxtUiFormkitConfigOptions {
    */
   rules?: DefaultConfigOptions['rules']
   /**
-   * Your own FormKit messages, merged per locale over the file rule messages (`en`, `de`).
+   * Your own FormKit messages, merged per locale over the file rule messages (`en`, `de`, `fr`).
    * Pass them here: a `messages` key added after the spread replaces them.
    */
   messages?: DefaultConfigOptions['messages']

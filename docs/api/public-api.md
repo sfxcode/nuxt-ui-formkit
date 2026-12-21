@@ -43,7 +43,7 @@ The other composables in the source (`useFormKitRepeater`, `useFormKitMultiStep`
 | `@sfxcode/nuxt-ui-formkit/formkit` | everything from `/definitions` and `/plugins`, plus `createNuxtUiFormkitConfig` |
 | `@sfxcode/nuxt-ui-formkit/definitions` | `nuxtUIInputs`, `nuxtUIOutputs`, `formInputs`, `formOutputs`, and one `nuxtUI<Type>Definition` for every registered type |
 | `@sfxcode/nuxt-ui-formkit/plugins` | `addNuxtAsteriskPlugin`, `createAutoAnimatePlugin`, `createAutosavePlugin`, `createMultiStepPlugin` |
-| `@sfxcode/nuxt-ui-formkit/utils` | `mergeFormValue`, `diffFormValue`, `isSameFormValue`, `nullGroupsToObjects`, `emptyGroupsToNull`, `schemaGroupPaths`, `createXhrUploader`, `fileRules`, `fileRuleMessages`, `formatFileSize`, `parseFileSize` |
+| `@sfxcode/nuxt-ui-formkit/utils` | `mergeFormValue`, `diffFormValue`, `isSameFormValue`, `nullGroupsToObjects`, `emptyGroupsToNull`, `schemaGroupPaths`, `createXhrUploader`, `extendFormkitLocale`, `fileRules`, `fileRuleMessages`, `formatFileSize`, `parseFileSize` |
 
 The package root exports only the Nuxt module.
 

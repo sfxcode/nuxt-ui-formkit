@@ -1,9 +1,9 @@
 /**
  * The strings this module renders itself, per language. They live under the `formkit` namespace of Nuxt UI's locale
  * messages (`messages.formkit.save`, like Nuxt UI's own `messages.modal.close`), so an app can add a language or
- * change a string with the same `defineLocale`/`extendLocale` it already uses for Nuxt UI:
+ * change a string with `extendFormkitLocale` (from `@sfxcode/nuxt-ui-formkit/utils`):
  *
- *     extendLocale(es, { messages: { formkit: { save: 'Guardar' } } })
+ *     <UApp :locale="extendFormkitLocale(es, { save: 'Guardar' })">
  */
 export const formkitMessages = {
   en: {
@@ -66,6 +66,11 @@ export const formkitMessages = {
     editorAddProperty: 'Add Property',
     editorProperty: 'Property',
     editorOutput: 'output',
+    moveSelectedToTarget: 'Move selected to target',
+    moveAllToTarget: 'Move all to target',
+    moveSelectedToSource: 'Move selected to source',
+    moveAllToSource: 'Move all to source',
+    validationFailed: 'Validation failed: {message}',
   },
   de: {
     save: 'Speichern',
@@ -127,6 +132,11 @@ export const formkitMessages = {
     editorAddProperty: 'Eigenschaft hinzufügen',
     editorProperty: 'Eigenschaft',
     editorOutput: 'Ausgabe',
+    moveSelectedToTarget: 'Auswahl ins Ziel verschieben',
+    moveAllToTarget: 'Alle ins Ziel verschieben',
+    moveSelectedToSource: 'Auswahl in die Quelle verschieben',
+    moveAllToSource: 'Alle in die Quelle verschieben',
+    validationFailed: 'Validierung fehlgeschlagen: {message}',
   },
   fr: {
     save: 'Enregistrer',
@@ -138,7 +148,7 @@ export const formkitMessages = {
     yes: 'Oui',
     no: 'Non',
     noData: 'Aucune donnée disponible',
-    uploadFailed: 'Échec du téléversement',
+    uploadFailed: 'Échec de l\'envoi',
     addItem: 'Ajouter un élément',
     moveUp: 'Monter',
     moveDown: 'Descendre',
@@ -154,7 +164,7 @@ export const formkitMessages = {
     editorValidation: 'Validation',
     editorOptions: 'Options',
     editorAttributes: 'Attributs',
-    editorVisibilityBlur: 'Au blur',
+    editorVisibilityBlur: 'À la perte du focus',
     editorVisibilityLive: 'En direct',
     editorVisibilityDirty: 'Après modification',
     editorVisibilitySubmit: 'À l\'envoi',
@@ -188,6 +198,11 @@ export const formkitMessages = {
     editorAddProperty: 'Ajouter une propriété',
     editorProperty: 'Propriété',
     editorOutput: 'sortie',
+    moveSelectedToTarget: 'Déplacer la sélection vers la cible',
+    moveAllToTarget: 'Tout déplacer vers la cible',
+    moveSelectedToSource: 'Déplacer la sélection vers la source',
+    moveAllToSource: 'Tout déplacer vers la source',
+    validationFailed: 'Échec de la validation : {message}',
   },
 } as const
 

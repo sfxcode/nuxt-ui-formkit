@@ -3,7 +3,7 @@ import { dirname, join, resolve } from 'node:path'
 import type { Nuxt } from '@nuxt/schema'
 import { defineNuxtModule, addPlugin, createResolver, addComponent, addImports } from '@nuxt/kit'
 
-import { formkitConfigSource } from './formkit-config-source'
+import { formkitConfigPassthroughSource, formkitConfigSource } from './formkit-config-source'
 import { publicImports } from './public-api'
 import { runtimeSourceDirective } from './tailwind-source'
 
@@ -55,7 +55,8 @@ type ModuleNuxt = Nuxt & { options: Nuxt['options'] & { nuxtUiFormkit?: ModuleOp
 // Where the consumer's own FormKit config lives, if it exists (the lookup `@formkit/nuxt` itself does).
 function findUserFormkitConfig(nuxt: ModuleNuxt): string | undefined {
   const base = resolve(nuxt.options.rootDir, nuxt.options.formkit?.configFile || 'formkit.config')
-  const candidates = /\.(?:ts|mjs|js)$/.test(base) ? [base] : ['ts', 'mjs', 'js'].map(ext => `${base}.${ext}`)
+  // The extensions and their order `@formkit/nuxt` resolves with (Nuxt's own list).
+  const candidates = /\.[cm]?[jt]sx?$/.test(base) ? [base] : ['mjs', 'js', 'cjs', 'mts', 'ts', 'cts', 'tsx', 'jsx'].map(ext => `${base}.${ext}`)
   return candidates.find(path => existsSync(path))
 }
 
@@ -99,6 +100,19 @@ export default defineNuxtModule<ModuleOptions>({
 
     // `@formkit/nuxt` reads this file while it analyses and generates its own plugin template, and Nuxt empties
     // the build directory in between, so it is written again at each of those points.
+    if (!options.autoRegister && userConfigPaths.has(_nuxt)) {
+      // `autoRegister: false` came in as an inline module option, which `moduleDependencies` cannot see, so the
+      // `configFile` override is already in place: give it a file that hands the consumer's config straight through.
+      const passthrough = () => {
+        const file = generatedConfigPath(_nuxt as ModuleNuxt)
+        mkdirSync(dirname(file), { recursive: true })
+        writeFileSync(file, formkitConfigPassthroughSource(userConfigPaths.get(_nuxt)))
+      }
+      passthrough()
+      _nuxt.hook('modules:done', passthrough)
+      _nuxt.hook('build:before', passthrough)
+      _nuxt.hook('app:templates', passthrough)
+    }
     if (options.autoRegister) {
       const write = () => {
         const file = generatedConfigPath(_nuxt as ModuleNuxt)

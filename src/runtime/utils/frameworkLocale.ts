@@ -7,14 +7,15 @@ import { resolveFormkitLocale } from './localeSync'
 /** The key Nuxt UI's `UApp` provides its locale under (`useLocale()` injects it). */
 const nuxtUiLocaleKey = Symbol.for('nuxt-ui.locale-context')
 
-type NuxtUiLocale = { code?: string, messages?: { formkit?: Partial<Record<string, string>> } }
+// `messages` is Nuxt UI's closed `Messages` type; our namespace is read through a cast.
+type NuxtUiLocale = { code?: string, messages?: object }
 
 const builtIn = Object.keys(formkitMessages)
 
 /** Looks `key` up for a Nuxt UI locale: the app's own `messages.formkit` first, then our table (exact code, base language), then English. */
 export function translateFormkit(locale: NuxtUiLocale | undefined, key: FormkitMessageKey, params?: Record<string, string | number>): string {
   const language = resolveFormkitLocale(locale?.code, builtIn) as keyof typeof formkitMessages | undefined
-  const text: string = locale?.messages?.formkit?.[key] ?? formkitMessages[language ?? 'en'][key] ?? formkitMessages.en[key]
+  const text: string = (locale?.messages as { formkit?: Partial<Record<string, string>> } | undefined)?.formkit?.[key] ?? formkitMessages[language ?? 'en'][key] ?? formkitMessages.en[key]
   return text.replace(/\{(\w+)\}/g, (_, name: string) => String(params?.[name] ?? `{${name}}`))
 }
 

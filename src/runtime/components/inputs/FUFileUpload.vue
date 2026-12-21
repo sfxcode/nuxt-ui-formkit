@@ -45,6 +45,7 @@ export interface FormKitFileUploadProps {
 type UploadState = 'uploading' | 'done' | 'error'
 interface UploadEntry { id: number, file: File, percent: number, state: UploadState, error?: string, controller: AbortController }
 
+const { t } = useFormkitLocale()
 const props = defineProps({
   context: {
     type: Object as PropType<FormKitFrameworkContext & FormKitFileUploadProps>,
@@ -166,7 +167,6 @@ onBeforeUnmount(() => {
 // the hidden native `<input type="file">`, not a documented public
 // contract. A future `@nuxt/ui` upgrade changing that internal detail is
 // the expected failure mode if this ever silently regresses.
-const { t } = useFormkitLocale()
 </script>
 
 <template>
