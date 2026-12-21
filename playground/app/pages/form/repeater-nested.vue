@@ -66,6 +66,8 @@ const schema = [
         insertButtonLabel: 'Add Reference',
         insertButtonSize: 'md',
         alwaysDisplayInsertButton: true,
+        draggable: true,
+        displayDragHandle: true,
         minItems: 1,
         maxItems: 4,
         newItem: { name: '', phone: '' },
