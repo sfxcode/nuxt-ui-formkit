@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { runtimeSourceDirective } from '../src/tailwind-source'
 import { describe, expect, it } from 'vitest'
 
 const currentDir = dirname(fileURLToPath(import.meta.url))
@@ -31,8 +32,16 @@ describe('runtime Tailwind sources', () => {
   it('the module registers the runtime dir as a Tailwind @source on Nuxt UI\'s ui.css', () => {
     expect(moduleSource).toContain('app:templates')
     expect(moduleSource).toContain('\'ui.css\'')
-    expect(moduleSource).toMatch(/@source "\$\{runtimeDir\}\/\*\*\/\*\.vue"/)
+    expect(moduleSource).toContain('runtimeSourceDirective(runtimeDir)')
     expect(moduleSource).toContain('resolver.resolve(\'./runtime\')')
+  })
+
+  it('the @source glob covers .ts/.js/.mjs files, not only .vue', () => {
+    expect(runtimeSourceDirective('/a/runtime')).toBe('@source "/a/runtime/**/*.{vue,js,mjs,ts}";')
+  })
+
+  it('normalises Windows backslashes to forward slashes', () => {
+    expect(runtimeSourceDirective('C:\\proj\\dist\\runtime')).toBe('@source "C:/proj/dist/runtime/**/*.{vue,js,mjs,ts}";')
   })
 
   it('can be turned off with the tailwindSource option', () => {

@@ -1,5 +1,7 @@
 import { defineNuxtModule, addPlugin, createResolver, addComponent, addImportsDir } from '@nuxt/kit'
 
+import { runtimeSourceDirective } from './tailwind-source'
+
 // Module options TypeScript interface definition
 export interface ModuleOptions {
   /**
@@ -42,7 +44,7 @@ export default defineNuxtModule<ModuleOptions>({
       if (!uiCss || !getContents) return
       uiCss.getContents = async (data) => {
         const contents = await getContents(data)
-        return `@source "${runtimeDir}/**/*.vue";\n${contents}`
+        return `${runtimeSourceDirective(runtimeDir)}\n${contents}`
       }
     })
 
