@@ -49,7 +49,7 @@ export default defineNuxtConfig({
 :::
 
 ::: info `@formkit/nuxt`
-Keep `@formkit/nuxt` in `modules`, in either order relative to this module. If you leave it out the module still loads it, but Nuxt then prints a harmless `NUXT_B2010` warning about the FormKit plugin at build time. The package itself must be installed in your project (it is a peer dependency).
+Keep `@formkit/nuxt` in `modules`, in either order relative to this module. If you leave it out the module still loads it. The package itself must be installed in your project (it is a peer dependency).
 :::
 
 ### Module options
