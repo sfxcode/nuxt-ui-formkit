@@ -223,6 +223,27 @@ export default defineNuxtModule<ModuleOptions>({
       }
     })
 
+    // `@formkit/nuxt` generates `defineNuxtPlugin((nuxtApp) => { ... })`, a bare function Nuxt cannot analyse
+    // statically, which logs NUXT_B2010 on every start. Rewrite it to the equivalent object form; if the
+    // upstream template changes shape the pattern no longer matches and it is left untouched. Nuxt analyses plugins
+    // before it has generated this one and then falls back to reading it from disk (ENOENT, same warning), so the
+    // rewritten file is also written up front.
+    _nuxt.hook('app:templates', async (app) => {
+      const plugin = app.templates.find(t => t.filename === 'formkitPlugin.mjs')
+      const getContents = plugin?.getContents
+      if (!plugin || !getContents) return
+      plugin.getContents = async (data) => {
+        const contents = await getContents(data)
+        return contents.replace(
+          /defineNuxtPlugin\(\((\w+)\) => \{([\s\S]*)\}\)(\s*)$/,
+          (_match, arg: string, body: string, tail: string) => `defineNuxtPlugin({ name: 'formkit', setup(${arg}) {${body}} })${tail}`,
+        )
+      }
+      const file = join((_nuxt as ModuleNuxt).options.buildDir, 'formkitPlugin.mjs')
+      mkdirSync(dirname(file), { recursive: true })
+      writeFileSync(file, await plugin.getContents({ nuxt: _nuxt, app, options: {} }))
+    })
+
     const NPM_PCK_FORMKIT_NUXT_UI = '@sfxcode/nuxt-ui-formkit'
 
     const componentNames = ['FUDataView', 'FUDataEdit', 'FUDataDebug', 'FUAutoForm']
