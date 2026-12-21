@@ -51,11 +51,12 @@ FormKit Nuxt UI bridges the gap between [FormKit](https://formkit.com/)'s powerf
 - `nuxtUIMultiStep` - Tab-strip wizard container built on `@formkit/addons`' `createMultiStepPlugin`
 - `nuxtUIStep` - A single step's content, with Nuxt UI-styled previous/next actions
 
-📊 **12 Output Components** - Display-only components for read-only data
+📊 **13 Output Components** - Display-only components for read-only data
 - `nuxtUIOutputAvatar` - Image with text or icon fallback
 - `nuxtUIOutputBadge` - Value shown as a colored badge
 - `nuxtUIOutputBoolean` - Boolean display with custom icons
 - `nuxtUIOutputDate` - Formatted date/time display
+- `nuxtUIOutputEditor` - Read-only editor content as markdown (Comark), sanitized HTML or JSON
 - `nuxtUIOutputLink` - URL display with navigation
 - `nuxtUIOutputList` - List display with separators and badge styles
 - `nuxtUIOutputNumber` - Formatted number display (currency, percentage)

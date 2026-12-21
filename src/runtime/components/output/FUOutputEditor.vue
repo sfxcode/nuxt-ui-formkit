@@ -1,10 +1,13 @@
 <script setup lang='ts'>
 import type { FormKitFrameworkContext } from '@formkit/core'
 import type { PropType } from 'vue'
-import { computed } from 'vue'
+import { computed, ref, watch, watchEffect } from 'vue'
 import { Markdown } from '@comark/vue'
 import security from '@comark/vue/plugins/security'
 import type { FormKitOutputUi } from '../../utils/useFormKitOutput'
+import { warn } from '../../utils/log'
+import { underlineToHtml } from '../../utils/markdownUnderline'
+import { ALLOWED_MARKDOWN_TAGS, markdownNodeTransform } from '../../utils/markdownSafety'
 import { sanitizeHtml } from '../../utils/sanitizeHtml'
 import { useFormKitOutput } from '../../utils/useFormKitOutput'
 
@@ -63,26 +66,32 @@ const markdownClass = [
   '[&_hr]:border-default [&_table]:w-full [&_th]:text-start [&_th]:font-semibold [&_td]:border-t [&_td]:border-default',
 ].join(' ')
 
-// The editor serializes underline as `++text++`, which Markdown (and Comark) has no syntax
-// for. Turn it into <u> outside code fences and inline code, so it matches what was edited.
-const markdownText = computed(() => textValue.value
-  .split(/(```[\s\S]*?```|`[^`\n]*`)/g)
-  .map((part, index) => index % 2 === 1 ? part : part.replace(/\+\+(?=\S)([^+\n]*?\S)\+\+/g, '<u>$1</u>'))
-  .join(''))
+const markdownText = computed(() => underlineToHtml(textValue.value))
 
 // Untrusted HTML is always sanitized first; the editor's schema filtering is a second layer.
 const safeHtml = computed(() => sanitizeHtml(textValue.value, props.context.sanitizeOptions))
 
-// Comark already strips event handlers and `javascript:` URLs, but keeps these elements: a
-// `<script>` runs when server-rendered or mounted, `<base>` rewrites every relative URL on the
-// page, `<meta http-equiv=refresh>` redirects it, and `<style>`/`<link>`/`<iframe>`/`<form>`
-// restyle it or load or post to other origins. None belong in rendered Markdown. This runs
-// next to Comark's own security plugin, so it can only tighten what that one allows.
-const BLOCKED_MARKDOWN_TAGS = ['script', 'style', 'iframe', 'frame', 'frameset', 'object', 'embed', 'applet', 'meta', 'base', 'link', 'form', 'svg', 'math', 'template']
+// Comark strips event handlers and `javascript:` URLs, but keeps `<script>`, `<iframe>`,
+// `<form>`, `<base>` and the like, and resolves `::u-button{...}` to real Nuxt UI components.
+// Only a prose whitelist gets through (see `markdownSafety`), next to Comark's own checks.
 const markdownPlugins = computed(() => [
-  security({ blockedTags: BLOCKED_MARKDOWN_TAGS }),
+  security({ allowedTags: ALLOWED_MARKDOWN_TAGS }),
   ...(props.context.markdownPlugins ?? []),
 ])
+
+// Comark builds its parser once, when `<Markdown>` is set up, so a change to its options,
+// plugins or components only takes effect on a fresh instance.
+const markdownKey = ref(0)
+watch(
+  () => [props.context.markdownOptions, props.context.markdownPlugins, props.context.markdownComponents],
+  () => markdownKey.value++,
+)
+
+watchEffect(() => {
+  const value = props.context._value
+  if (contentType.value !== 'json' && value !== undefined && value !== null && value !== '' && typeof value !== 'string')
+    warn(`nuxtUIOutputEditor expects a string for contentType "${contentType.value}", got ${typeof value}; nothing is shown.`)
+})
 
 const { containerClass } = useFormKitOutput(props.context)
 </script>
@@ -111,11 +120,13 @@ const { containerClass } = useFormKitOutput(props.context)
 
     <Markdown
       v-else
+      :key="markdownKey"
       :class="markdownClass"
       :value="markdownText"
       :options="context.markdownOptions"
       :plugins="markdownPlugins as undefined"
       :components="context.markdownComponents"
+      :transform-node="markdownNodeTransform"
     />
   </div>
 </template>

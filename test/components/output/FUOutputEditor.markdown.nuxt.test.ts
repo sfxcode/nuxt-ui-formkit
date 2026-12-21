@@ -36,6 +36,33 @@ describe('FUOutputEditor markdown', () => {
     expect((window as unknown as { __xss?: boolean }).__xss).toBeUndefined()
   })
 
+  it('strips style and class so Markdown cannot cover the page', async () => {
+    const wrapper = await render('<div style="position:fixed;inset:0" class="fixed inset-0 z-50">overlay</div>')
+    const div = wrapper.find('.comark-content').element.querySelector('div')
+    expect(div?.textContent).toBe('overlay')
+    expect(div?.hasAttribute('style')).toBe(false)
+    expect(div?.hasAttribute('class')).toBe(false)
+  })
+
+  it.each(['button', 'textarea', 'select'])('drops <%s>', async (tag) => {
+    const wrapper = await render(`before\n\n<${tag}>x</${tag}>\n\nafter`)
+    expect(wrapper.find('.comark-content').element.querySelector(tag)).toBeNull()
+  })
+
+  it('turns a hand-written input into inert text, but keeps task-list checkboxes', async () => {
+    const wrapper = await render('<input type="text" name="pw">\n\n- [x] done')
+    const inputs = wrapper.find('.comark-content').element.querySelectorAll('input')
+    expect(inputs).toHaveLength(1)
+    expect(inputs[0]!.type).toBe('checkbox')
+    expect(inputs[0]!.disabled).toBe(true)
+  })
+
+  it('does not resolve ::components to Nuxt UI components', async () => {
+    const wrapper = await render('::u-button{label="Click"}\n::\n\nafter')
+    expect(wrapper.find('.comark-content').element.querySelector('button, u-button')).toBeNull()
+    expect(wrapper.text()).toContain('after')
+  })
+
   it('removes event handlers and javascript: URLs', async () => {
     const wrapper = await render('<img src="javascript:window.__xss = true" onerror="window.__xss = true">\n\n<a href="javascript:window.__xss = true">x</a>')
     const html = wrapper.html()
