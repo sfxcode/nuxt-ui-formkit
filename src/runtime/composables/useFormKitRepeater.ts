@@ -3,7 +3,11 @@ import { clonePlain } from '../utils/clonePlain'
 
 export function useFormKitRepeater() {
   function addRepeaterHandler(node: FormKitNode): void {
-    const moveElement = <T>(array: T[], index1: number, index2: number): T[] => {
+    // Always works on a copy: FormKit's `input()` short-circuits (`commitRaw` only, no
+    // `commit`) when handed the very array the node already holds, so mutating the
+    // current value in place and re-inputting it would never reach v-model or the form.
+    const moveElement = <T>(source: T[], index1: number, index2: number): T[] => {
+      const array = [...source]
       const [element] = array.splice(index1, 1)
       if (element !== undefined) {
         array.splice(index2, 0, element)
@@ -43,7 +47,6 @@ export function useFormKitRepeater() {
         const instanceId = String(node.props.id ?? node.name)
 
         node.context.listName = node.name
-        node.context.renderButtons = !node.context.hideButtonGroup
         node.context.insertButtonSize = node.context.insertButtonSize ? node.context.insertButtonSize : 'md'
         node.context.buttonSize = node.context.buttonSize ? node.context.buttonSize : 'md'
         node.context.renderMoveButtons = !node.context.hideMoveButtons
@@ -51,12 +54,26 @@ export function useFormKitRepeater() {
         node.context.renderDragHandle = !!node.context.displayDragHandle
         node.context.dragHandleIconName = node.context.dragHandleIconName || 'i-lucide-grip-vertical'
         node.context.internalDragHandleClass = node.context.dragHandleClass ? `formkit-repeater-drag-handle ${node.context.dragHandleClass}` : 'formkit-repeater-drag-handle'
-        node.context.internalListClass = node.context.listClass ? `formkit-items ${node.context.listClass}` : 'formkit-items'
         node.context.internalListItemClass = node.context.listItemClass ? `formkit-item ${node.context.listItemClass}` : 'formkit-item'
         node.context.internalListId = `formkit-items-${instanceId}`
-        node.context.minItems = node.context.minItems !== undefined ? node.context.minItems : 0
-        node.context.maxItems = node.context.maxItems !== undefined ? node.context.maxItems : Number.POSITIVE_INFINITY
-        node.context.repeaterValidation = [['length', node.context.minItems, node.context.maxItems]]
+
+        // These derive from props that may change after creation (a reactive
+        // `:max-items`, `:hide-button-group`, ...). `node.props` is a plain FormKit
+        // Proxy, so they are recomputed on the matching `prop:*` events.
+        const syncDerivedOptions = (): void => {
+          const context = node.context
+          if (!context)
+            return
+          const { minItems, maxItems, hideButtonGroup, listClass } = node.props as Record<string, unknown>
+          context.renderButtons = !hideButtonGroup
+          context.internalListClass = listClass ? `formkit-items ${listClass}` : 'formkit-items'
+          context.minItems = minItems !== undefined && minItems !== null ? minItems : 0
+          context.maxItems = maxItems !== undefined && maxItems !== null ? maxItems : Number.POSITIVE_INFINITY
+          context.repeaterValidation = [['length', context.minItems, context.maxItems]]
+        }
+        syncDerivedOptions()
+        for (const prop of ['minItems', 'maxItems', 'hideButtonGroup', 'listClass'])
+          node.on(`prop:${prop}`, syncDerivedOptions)
 
         node.context.getListItemClass = (index: number): string => {
           if (dragOverIndex === index && dragStartIndex !== index)
@@ -88,7 +105,7 @@ export function useFormKitRepeater() {
         }
         node.context.addNode = (parentNode: FormKitNode, index: number) => (): void => {
           if (parentNode && Array.isArray(parentNode.value)) {
-            const array: object[] = parentNode.value
+            const array: object[] = [...parentNode.value]
             array.splice(index + 1, 0, makeNewItem())
             parentNode.input(array, false)
             syncOuterValue(array)
@@ -97,7 +114,7 @@ export function useFormKitRepeater() {
         node.context.cloneNode = (parentNode: FormKitNode, index: number) => (): void => {
           if (parentNode && Array.isArray(parentNode.value)) {
             const item: object = parentNode.value[index]
-            const array: object[] = parentNode.value
+            const array: object[] = [...parentNode.value]
             array.splice(index + 1, 0, clonePlain(item))
             parentNode.input(array, false)
             syncOuterValue(array)

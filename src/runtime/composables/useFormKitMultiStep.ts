@@ -169,11 +169,39 @@ export function useFormKitMultiStep() {
 
       syncThemeUi(node)
 
-      node.context.internalStepActionsClass = node.context.stepActionsClass
-        ? `formkit-step-actions ${node.context.stepActionsClass}`
-        : 'formkit-step-actions flex gap-2 pt-2'
+      const syncStepActionsClass = (): void => {
+        if (!node.context)
+          return
+        const stepActionsClass = node.props.stepActionsClass
+        node.context.internalStepActionsClass = stepActionsClass
+          ? `formkit-step-actions ${stepActionsClass}`
+          : 'formkit-step-actions flex gap-2 pt-2'
+      }
+      syncStepActionsClass()
+      node.on('prop:stepActionsClass', syncStepActionsClass)
+
+      // `node.parent.props` is not reactive, so a ref is bumped from the parent's
+      // `prop:allowIncomplete` event (re-attached whenever this step is reparented).
+      const allowIncompleteVersion = ref(0)
+      const bump = (): void => {
+        allowIncompleteVersion.value++
+      }
+      let watchedParent: FormKitNode | undefined
+      let offParent: (() => void) | undefined
+      const watchParent = (): void => {
+        if (watchedParent === node.parent)
+          return
+        offParent?.()
+        watchedParent = node.parent ?? undefined
+        const receipt = watchedParent?.on('prop:allowIncomplete', bump)
+        offParent = receipt ? () => watchedParent?.off(receipt) : undefined
+        bump()
+      }
+      watchParent()
+      node.on('parent', watchParent)
 
       watchEffect(() => {
+        void allowIncompleteVersion.value
         const allowIncomplete = node.parent?.props.allowIncomplete !== false
         if (node.context)
           node.context.nextDisabled = !allowIncomplete && node.context.isValid === false
