@@ -22,6 +22,9 @@ export interface XhrUploaderOptions {
  */
 export function createXhrUploader(url: string, options: XhrUploaderOptions = {}): FileUploader {
   return (file, { onProgress, signal }) => new Promise((resolve, reject) => {
+    // An abort that already happened never fires the listener below.
+    if (signal.aborted)
+      return reject(new DOMException('Upload aborted', 'AbortError'))
     const xhr = new XMLHttpRequest()
     xhr.open(options.method ?? 'POST', url)
     xhr.withCredentials = options.withCredentials ?? false

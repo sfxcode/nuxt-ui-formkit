@@ -942,6 +942,16 @@ const schema = [
 
 Validation rules (registered by `createNuxtUiFormkitConfig()`): `maxFileSize:5MB`, `minFileSize:10kb`, `maxFiles:3`. Sizes take bytes or a `b|kb|mb|gb` suffix.
 
+An invalid limit (`maxFileSize:5M`, `maxFileSize:1,5MB`, `maxFiles:abc`) does not disable the rule: it rejects every file and logs one warning naming the rule. Messages exist in English and German. To add your own rules or messages without losing these, pass them to the helper, which merges them per locale:
+
+```typescript
+createNuxtUiFormkitConfig({
+  messages: { en: { validation: { maxFileSize: 'Too big.' } } },
+})
+```
+
+`fileRules` and `fileRuleMessages` are also exported from `@sfxcode/nuxt-ui-formkit/utils` for a config that doesn't use the helper.
+
 ### nuxtUIEditor
 
 Tiptap-based rich text editor with a built-in formatting toolbar.

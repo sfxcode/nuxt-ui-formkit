@@ -28,6 +28,29 @@ export interface CreateNuxtUiFormkitConfigOptions {
    * replaces the whole array and silently drops the asterisk plugin.
    */
   plugins?: DefaultConfigOptions['plugins']
+  /**
+   * Your own FormKit rules, merged over the file rules (`maxFileSize`, `minFileSize`,
+   * `maxFiles`). Pass them here: a `rules` key added after the spread replaces them.
+   */
+  rules?: DefaultConfigOptions['rules']
+  /**
+   * Your own FormKit messages, merged per locale over the file rule messages (`en`, `de`).
+   * Pass them here: a `messages` key added after the spread replaces them.
+   */
+  messages?: DefaultConfigOptions['messages']
+}
+
+// Per locale, then per section (`validation`, `ui`), so adding one message keeps ours.
+function mergeMessages(base: NonNullable<DefaultConfigOptions['messages']>, extra: DefaultConfigOptions['messages'] = {}) {
+  const merged: Record<string, Record<string, Record<string, unknown>>> = {}
+  for (const source of [base, extra] as Record<string, Record<string, Record<string, unknown>>>[]) {
+    for (const [locale, sections] of Object.entries(source)) {
+      merged[locale] ??= {}
+      for (const [section, messages] of Object.entries(sections))
+        merged[locale][section] = { ...merged[locale][section], ...messages }
+    }
+  }
+  return merged as NonNullable<DefaultConfigOptions['messages']>
 }
 
 /**
@@ -39,10 +62,10 @@ export interface CreateNuxtUiFormkitConfigOptions {
  */
 export function createNuxtUiFormkitConfig(options: CreateNuxtUiFormkitConfigOptions = {}): Pick<DefaultConfigOptions, 'inputs' | 'plugins' | 'rules' | 'messages'> {
   return {
-    // File rules: `maxFileSize:5MB`, `minFileSize:10kb`, `maxFiles:3`. A `rules` or
-    // `messages` key you add after the spread replaces these, so spread them in.
-    rules: fileRules,
-    messages: fileRuleMessages,
+    // File rules: `maxFileSize:5MB`, `minFileSize:10kb`, `maxFiles:3`. Your own
+    // go through `options.rules` / `options.messages`, which merge instead of replace.
+    rules: { ...fileRules, ...options.rules },
+    messages: mergeMessages(fileRuleMessages as never, options.messages),
     inputs: { ...nuxtUIInputs, ...nuxtUIOutputs, ...(options.formPrefix === false ? {} : { ...formInputs, ...formOutputs }) },
     plugins: [
       addNuxtAsteriskPlugin,

@@ -42,7 +42,7 @@ export interface FormKitFileUploadProps {
 }
 
 type UploadState = 'uploading' | 'done' | 'error'
-interface UploadEntry { file: File, percent: number, state: UploadState, error?: string, controller: AbortController }
+interface UploadEntry { id: number, file: File, percent: number, state: UploadState, error?: string, controller: AbortController }
 
 const props = defineProps({
   context: {
@@ -57,6 +57,8 @@ const UPLOAD_KEY = 'validating'
 const UPLOAD_SOURCE = 'file-upload'
 
 // Keyed by File identity: re-picking the same file keeps its finished upload.
+// Per instance, not module level: a module counter would differ between server and client.
+let nextEntryId = 0
 const entries = reactive(new Map<File, UploadEntry>())
 const entryList = computed(() => [...entries.values()])
 
@@ -107,7 +109,7 @@ async function start(file: File): Promise<void> {
   const upload = props.context.upload
   if (!upload || entries.has(file))
     return
-  const entry = reactive<UploadEntry>({ file, percent: 0, state: 'uploading', controller: new AbortController() })
+  const entry = reactive<UploadEntry>({ id: nextEntryId++, file, percent: 0, state: 'uploading', controller: new AbortController() })
   entries.set(file, entry)
   syncBlocking()
   // The file was removed (or the input unmounted) while this upload ran, whether or
@@ -209,7 +211,7 @@ onBeforeUnmount(() => {
   >
     <li
       v-for="entry in entryList"
-      :key="entry.file.name + entry.file.size + entry.file.lastModified"
+      :key="entry.id"
     >
       <div class="flex justify-between text-xs">
         <span class="truncate">{{ entry.file.name }} ({{ formatFileSize(entry.file.size) }})</span>

@@ -1,4 +1,5 @@
 import type { FormKitNode } from '@formkit/core'
+import { warn } from './log'
 
 const UNITS: Record<string, number> = { b: 1, kb: 1024, mb: 1024 ** 2, gb: 1024 ** 3 }
 
@@ -27,18 +28,37 @@ function filesOf(value: unknown): File[] {
   return list.filter((v): v is File => typeof File !== 'undefined' && v instanceof File)
 }
 
-// FormKit's default `skipEmpty` treats a File (no own enumerable keys) as empty
-// and would skip every rule below, so each one opts out and handles "no file" itself.
-function sizeRule(test: (size: number, limit: number) => boolean) {
-  const rule = (node: FormKitNode, limit: string) => {
-    const bytes = parseFileSize(limit)
-    return Number.isNaN(bytes) || filesOf(node.value).every(f => test(f.size, bytes))
+// An unparsable limit (`5M`, `5MiB`, `1TB`, a missing or extra argument, a comma in the
+// number which FormKit splits into two arguments) must not silently disable the rule:
+// the rule fails closed, so the mistake shows up as a rejected file, and warns once.
+const warned = new Set<string>()
+function invalidLimit(rule: string, args: unknown[]): false {
+  const key = `${rule}:${args.join(',')}`
+  if (!warned.has(key)) {
+    warned.add(key)
+    warn(`Invalid limit for the "${rule}" rule: "${args.join(',')}". Use one value, e.g. ${rule === 'maxFiles' ? 'maxFiles:3' : `${rule}:5MB (b, kb, mb or gb)`}. The rule rejects every file until this is fixed.`)
+  }
+  return false
+}
+
+// `skipEmpty` is off so each rule decides itself what "no file selected" means: valid.
+function sizeRule(name: string, test: (size: number, limit: number) => boolean) {
+  const rule = (node: FormKitNode, ...args: string[]) => {
+    const bytes = args.length === 1 ? parseFileSize(args[0]!) : Number.NaN
+    if (Number.isNaN(bytes))
+      return invalidLimit(name, args)
+    return filesOf(node.value).every(f => test(f.size, bytes))
   }
   rule.skipEmpty = false
   return rule
 }
 
-const maxFiles = (node: FormKitNode, limit: string) => filesOf(node.value).length <= Number(limit)
+const maxFiles = (node: FormKitNode, ...args: string[]) => {
+  const limit = args.length === 1 && /^\d+$/.test(args[0]!.trim()) ? Number(args[0]) : Number.NaN
+  if (Number.isNaN(limit))
+    return invalidLimit('maxFiles', args)
+  return filesOf(node.value).length <= limit
+}
 maxFiles.skipEmpty = false
 
 /**
@@ -46,17 +66,31 @@ maxFiles.skipEmpty = false
  * Sizes accept bytes or a `b|kb|mb|gb` suffix.
  */
 export const fileRules = {
-  maxFileSize: sizeRule((size, limit) => size <= limit),
-  minFileSize: sizeRule((size, limit) => size >= limit),
+  maxFileSize: sizeRule('maxFileSize', (size, limit) => size <= limit),
+  minFileSize: sizeRule('minFileSize', (size, limit) => size >= limit),
   maxFiles,
 }
 
+type MessageContext = { args: string[] }
+const sizeOf = ({ args }: MessageContext) => {
+  const bytes = parseFileSize(args[0] ?? Number.NaN)
+  return Number.isNaN(bytes) ? String(args[0]) : formatFileSize(bytes)
+}
+
+/** Messages for `fileRules`, per locale. Merge into your own `messages` with `createNuxtUiFormkitConfig({ messages })`. */
 export const fileRuleMessages = {
   en: {
     validation: {
-      maxFileSize: ({ args }: { args: string[] }) => `Files must be smaller than ${formatFileSize(parseFileSize(args[0] ?? 0))}.`,
-      minFileSize: ({ args }: { args: string[] }) => `Files must be at least ${formatFileSize(parseFileSize(args[0] ?? 0))}.`,
-      maxFiles: ({ args }: { args: string[] }) => `Select at most ${args[0]} files.`,
+      maxFileSize: (c: MessageContext) => `Files must be smaller than ${sizeOf(c)}.`,
+      minFileSize: (c: MessageContext) => `Files must be at least ${sizeOf(c)}.`,
+      maxFiles: ({ args }: MessageContext) => `Select at most ${args[0]} files.`,
+    },
+  },
+  de: {
+    validation: {
+      maxFileSize: (c: MessageContext) => `Dateien dürfen höchstens ${sizeOf(c)} groß sein.`,
+      minFileSize: (c: MessageContext) => `Dateien müssen mindestens ${sizeOf(c)} groß sein.`,
+      maxFiles: ({ args }: MessageContext) => `Bitte höchstens ${args[0]} Dateien auswählen.`,
     },
   },
 }

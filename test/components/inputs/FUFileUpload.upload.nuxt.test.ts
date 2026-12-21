@@ -200,7 +200,10 @@ describe('FUFileUpload upload', () => {
   it('treats the upload as successful when the uploadDone callback throws', async () => {
     const gate = deferred()
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const { onSubmit } = await mountForm(() => gate.promise, { uploadDone: () => { throw new Error('consumer bug') } })
+    const uploadDone = () => {
+      throw new Error('consumer bug')
+    }
+    const { onSubmit } = await mountForm(() => gate.promise, { uploadDone })
 
     const input = getNode('upload-input')!
     input.input(file(), false)
