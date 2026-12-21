@@ -103,6 +103,7 @@ export default defineConfig({
           { text: 'Styling', link: '/getting-started/styling' },
           { text: 'Generating Forms with AI', link: '/getting-started/ai-forms' },
           { text: 'Known Limitations', link: '/getting-started/known-limitations' },
+          { text: 'Migrating to 2.0', link: '/getting-started/migration-2.0' },
         ],
       },
       {

@@ -119,12 +119,15 @@ Add the module to your `nuxt.config.ts`:
 export default defineNuxtConfig({
   modules: [
     '@nuxt/ui',
+    '@formkit/nuxt',
     '@sfxcode/nuxt-ui-formkit'
   ]
 })
 ```
 
-That's it! You can now use FormKit Nuxt UI components in your Nuxt app ✨
+That's it, no `formkit.config.ts` needed: the inputs are registered for you. You can now use FormKit Nuxt UI components in your Nuxt app ✨
+
+Upgrading from 1.x? See the [migration guide](https://sfxcode.github.io/nuxt-ui-formkit/getting-started/migration-2.0).
 
 ## Usage
 
