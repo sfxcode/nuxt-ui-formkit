@@ -1,7 +1,9 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script setup>
-const html = '<h2>Release notes</h2><p>Supports <strong>bold</strong>, <em>italic</em> and <a href="https://nuxt.com">links</a>.</p><script>window.__xss = true<' + '/script><img src="x" onerror="window.__xss = true">'
-const markdown = '# Release notes\n\n<img src=x onerror="window.__xss = true">\n\nSupports **bold**, *italic* and [links](https://nuxt.com).\n\n- one\n- two\n\n```ts\nconst a = 1\n```'
+const html = '<h2>Release notes</h2><p>Supports <strong>bold</strong>, <em>italic</em> and <a href="https://nuxt.com">links</a>.</p><script>window.__xss = true<' + '/script><img src="javascript:window.__xss = true" onerror="window.__xss = true">'
+// Hostile input (HTML and Markdown): the output drops the script and the handler (and the unsafe `src`, so no
+// request is made). The `src` is not a real URL on purpose: `src=x` would 404 on every load.
+const markdown = '# Release notes\n\n<script>window.__xss = true<' + '/script>\n\n<img src="javascript:window.__xss = true" onerror="window.__xss = true">\n\nSupports **bold**, *italic* and [links](https://nuxt.com).\n\n- one\n- two\n\n```ts\nconst a = 1\n```'
 const json = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello' }] }] }
 
 const liveData = ref({})
