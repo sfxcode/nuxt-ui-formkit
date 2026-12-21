@@ -14,9 +14,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The supported range (package.json `engines`): the lowest Node 22 that pnpm 11 (our dev tooling) runs on,
-        # the latest 22.x and the current LTS. `engines` itself says >=22.12.0, which pnpm 11 cannot install on.
-        node: ['22.13.0', 22, 24]
+        # The lowest Node our dev tooling runs on (the Nuxt test environment pulls in undici 8, which needs 22.19;
+        # pnpm 11 needs 22.13) and the current LTS. `engines` says >=22.12.0, the floor the module code itself
+        # needs; that exact version cannot run this test setup, so it is not tested.
+        node: ['22.19.0', 24]
 
     steps:
       - uses: actions/checkout@v7.0.1
