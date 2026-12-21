@@ -14,11 +14,11 @@ function addButtonGroup(buttonGroupClass: string, buttonGroupItemClass: string, 
   }
 
   return addElement('div', [
-    addActionButtonComponent('$moveNodeUp($node.parent, $index)', 'i-lucide-arrow-up', 'primary', '$renderMoveButtons', '$index === 0', 'Move up'),
-    addActionButtonComponent('$removeNode($node.parent, $index)', 'i-lucide-trash', 'error', '$displayDeleteButton', '$node.parent.value.length === $minItems', 'Remove item'),
-    addActionButtonComponent('$cloneNode($node.parent, $index)', 'i-lucide-copy', 'secondary', '$displayCloneButton', '$node.parent.value.length > $maxItems -1', 'Duplicate item'),
-    addActionButtonComponent('$addNode($node.parent, $index)', 'i-lucide-plus', 'secondary', '$displayAddButton', '$node.parent.value.length > $maxItems -1', 'Add item below'),
-    addActionButtonComponent('$moveNodeDown($node.parent, $index)', 'i-lucide-arrow-down', 'primary', '$renderMoveButtons', '$index === $node.parent.value.length -1', 'Move down'),
+    addActionButtonComponent('$moveNodeUp($node.parent, $index)', 'i-lucide-arrow-up', 'primary', '$renderMoveButtons', '$index === 0', '$moveUpLabel'),
+    addActionButtonComponent('$removeNode($node.parent, $index)', 'i-lucide-trash', 'error', '$displayDeleteButton', '$node.parent.value.length === $minItems', '$removeLabel'),
+    addActionButtonComponent('$cloneNode($node.parent, $index)', 'i-lucide-copy', 'secondary', '$displayCloneButton', '$node.parent.value.length > $maxItems -1', '$cloneLabel'),
+    addActionButtonComponent('$addNode($node.parent, $index)', 'i-lucide-plus', 'secondary', '$displayAddButton', '$node.parent.value.length > $maxItems -1', '$addBelowLabel'),
+    addActionButtonComponent('$moveNodeDown($node.parent, $index)', 'i-lucide-arrow-down', 'primary', '$renderMoveButtons', '$index === $node.parent.value.length -1', '$moveDownLabel'),
   ], { class: buttonGroupClass }, render)
 }
 
@@ -33,7 +33,7 @@ function addDragHandle(handleClass: string = '', iconName: string = '', render: 
     addComponent('UIcon', { name: iconName }),
   ], {
     'class': handleClass,
-    'aria-label': 'Drag to reorder',
+    'aria-label': '$dragHandleLabel',
     'role': 'button',
     'tabindex': 0,
     'onKeydown': '$handleDragHandleKeydown($node.parent, $index)',
@@ -76,7 +76,8 @@ export const nuxtUIRepeaterDefinition: FormKitTypeDefinition = createInput(
   {
     props: ['insertButtonLabel', 'insertButtonClass', 'insertButtonSize', 'alwaysDisplayInsertButton', 'newItem', 'listClass', 'listItemClass',
       'hideButtonGroup', 'hideMoveButtons', 'buttonGroupClass', 'buttonGroupItemClass', 'buttonSize', 'buttonVariant', 'displayCloneButton', 'displayAddButton', 'displayDeleteButton',
-      'minItems', 'maxItems', 'draggable', 'displayDragHandle', 'dragHandleClass', 'dragHandleIconName'],
+      'minItems', 'maxItems', 'draggable', 'displayDragHandle', 'dragHandleClass', 'dragHandleIconName',
+      'moveUpLabel', 'moveDownLabel', 'removeLabel', 'cloneLabel', 'addBelowLabel', 'dragHandleLabel'],
     features: [addRepeaterHandler],
   },
 )

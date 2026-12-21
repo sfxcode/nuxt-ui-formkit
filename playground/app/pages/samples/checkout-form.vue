@@ -424,7 +424,7 @@ const schema = reactive([
 
   // Marketing Consent
   addElement('div', [], {
-    class: 'bg-gray-50 dark:bg-gray-800/50 rounded-lg p-4 mb-6',
+    class: 'bg-elevated/50 border border-default rounded-lg p-4 mb-6',
   }, true, {
     children: [
       {
@@ -475,7 +475,7 @@ async function submitHandler(formData: Record<string, unknown>) {
 
         <!-- Order Summary Sidebar -->
         <div class="lg:col-span-1">
-          <div class="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-6 sticky top-4">
+          <div class="bg-elevated/50 border border-default rounded-xl p-6 sticky top-4">
             <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-4">
               Order Summary
             </h3>

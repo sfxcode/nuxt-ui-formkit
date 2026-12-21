@@ -110,7 +110,7 @@ const schema = reactive([
 
   // Additional Options
   addElement('div', [], {
-    class: 'bg-gray-50 dark:bg-gray-800/50 rounded-lg p-4 mb-6',
+    class: 'bg-elevated/50 border border-default rounded-lg p-4 mb-6',
   }, true, {
     children: [
       {

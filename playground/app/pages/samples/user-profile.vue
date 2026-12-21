@@ -227,7 +227,7 @@ const schema = reactive([
   ),
 
   addElement('div', [], {
-    class: 'bg-gray-50 dark:bg-gray-800/50 rounded-lg p-6 mb-4',
+    class: 'bg-elevated/50 border border-default rounded-lg p-6 mb-4',
   }, true, {
     children: [
       addElement('p', ['Choose how you want to receive notifications'], {

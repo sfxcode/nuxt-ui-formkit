@@ -179,6 +179,19 @@ Class props are applied only when unset; they replace the default rather than ad
 />
 ```
 
+### Accessible Labels
+
+The icon-only buttons and the drag handle get an `aria-label`. Override them to localize:
+
+| Prop | Default |
+|---|---|
+| `move-up-label` | `Move up` |
+| `move-down-label` | `Move down` |
+| `remove-label` | `Remove item` |
+| `clone-label` | `Duplicate item` |
+| `add-below-label` | `Add item below` |
+| `drag-handle-label` | `Drag to reorder` |
+
 ### List Styling
 
 ```vue
