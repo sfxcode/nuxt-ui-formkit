@@ -1,6 +1,6 @@
 <script setup lang='ts'>
 import type { FormKitFrameworkContext } from '@formkit/core'
-import { computed, type PropType } from 'vue'
+import { computed, ref, watch, type PropType } from 'vue'
 import { useFormKitInput } from '../../utils/useFormKitInput'
 import { useFormKitListboxTransfer } from '../../composables/useFormKitListboxTransfer'
 import { createContainerBlurHandler } from '../../utils/useFormKitContainerBlur'
@@ -117,6 +117,27 @@ const {
   onTargetDragStart, onTargetDragEnter, onTargetDragOver, onTargetDrop, onDragEnd,
   moveTargetItemUp, moveTargetItemDown, transferSelected, transferAll, removeSelected, removeAll,
 } = useFormKitListboxTransfer(props.context, modelValue, listItems, () => props.context.transferItemDraggable)
+
+// The search text is held here. Binding `context.searchTerm` straight through
+// made the search box a controlled input whose prop never followed the typing
+// (`undefined` unless the node sets one), so it was reset after every key and a
+// remote search only ever saw the last character. It starts from the node's
+// `searchTerm`, follows the user's typing, and follows the node if a consumer
+// changes `searchTerm` later; `onUpdate:searchTerm` on the node still arrives
+// through the attrs.
+// One ref per search box (single mode, transfer source, transfer target) so
+// typing in one pane does not leak into the other.
+function useSearchTerm() {
+  const term = ref<string>(props.context.searchTerm ?? '')
+  watch(() => props.context.searchTerm, (value) => {
+    if (value !== undefined)
+      term.value = value
+  })
+  return term
+}
+const searchTerm = useSearchTerm()
+const sourceSearchTerm = useSearchTerm()
+const targetSearchTerm = useSearchTerm()
 </script>
 
 <template>
@@ -124,6 +145,7 @@ const {
     v-if="!context.displayMode || context.displayMode === 'single'"
     :id="context.id"
     v-model="modelValue"
+    v-model:search-term="searchTerm"
     :name="context.node.name"
     :aria-label="context.label || undefined"
     v-bind="{ ...context?.attrs, ...commonProps }"
@@ -149,7 +171,6 @@ const {
     :highlight-on-hover="context.highlightOnHover"
     :autofocus="context.autofocus"
     :autofocus-delay="context.autofocusDelay"
-    :search-term="context.searchTerm"
     @focusout="handleContainerBlur"
   >
     <template
@@ -185,6 +206,7 @@ const {
       <UListbox
         :id="context.id + '-transfer-left'"
         v-model="sourceSelection"
+        v-model:search-term="sourceSearchTerm"
         :name="context.node.name + '-transfer-left'"
         :aria-label="context.transferLeftHeaderText || context.label || undefined"
         v-bind="{ ...context?.attrs }"
@@ -212,7 +234,6 @@ const {
         :highlight-on-hover="context.highlightOnHover"
         :autofocus="context.autofocus"
         :autofocus-delay="context.autofocusDelay"
-        :search-term="context.searchTerm"
         :ui="ui"
       >
         <template
@@ -290,6 +311,7 @@ const {
       <UListbox
         :id="context.id + '-transfer-right'"
         v-model="targetSelection"
+        v-model:search-term="targetSearchTerm"
         :name="context.node.name + '-transfer-right'"
         :aria-label="context.transferRightHeaderText || context.label || undefined"
         v-bind="{ ...context?.attrs }"
@@ -317,7 +339,6 @@ const {
         :highlight-on-hover="context.highlightOnHover"
         :autofocus="context.autofocus"
         :autofocus-delay="context.autofocusDelay"
-        :search-term="context.searchTerm"
         :ui="ui"
       >
         <template
