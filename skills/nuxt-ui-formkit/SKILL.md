@@ -53,7 +53,7 @@ Nuxt UI inputs size to their content and do not fill their wrapper. Set `outerCl
 - `node.at('items.0.field')` cannot reach into a repeater.
 - `useFormKitForm(id)` is keyed on the form's `id`, and the form must be mounted.
 - Server rendering works; the editor and a multi-step's tab strip only appear after hydration.
-- Only `UButton`, `UIcon`, `UTabs`, `UUser` and `UTooltip` are available as `$cmp` in a schema.
+- Only `UButton`, `UIcon`, `UTabs`, `UStepper`, `UUser` and `UTooltip` are available as `$cmp` in a schema.
 
 ## Check your work
 
