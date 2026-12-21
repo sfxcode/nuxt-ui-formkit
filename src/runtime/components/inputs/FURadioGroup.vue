@@ -47,6 +47,7 @@ const handleContainerBlur = createContainerBlurHandler(props.context)
   <URadioGroup
     :id="context.id"
     v-model="modelValue"
+    :aria-label="context.label || undefined"
     v-bind="{ ...context?.attrs, ...commonProps }"
     :class="styleClass"
     :indicator="context.indicator"

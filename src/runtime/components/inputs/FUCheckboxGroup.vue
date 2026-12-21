@@ -50,6 +50,7 @@ const handleContainerBlur = createContainerBlurHandler(props.context)
   <UCheckboxGroup
     :id="context.id"
     v-model="modelValue"
+    :aria-label="context.label || undefined"
     v-bind="{ ...context?.attrs, ...commonProps }"
     :class="styleClass"
     :variant="context.variant ?? 'list'"

@@ -2,6 +2,7 @@
 import type { FormKitFrameworkContext } from '@formkit/core'
 import type { PropType } from 'vue'
 import { onBeforeUnmount, onMounted } from 'vue'
+import { createContainerBlurHandler } from '../../utils/useFormKitContainerBlur'
 import { useFormKitInput } from '../../utils/useFormKitInput'
 
 export interface FormKitColorPickerProps {
@@ -20,13 +21,17 @@ const props = defineProps({
 
 const { styleClass, modelValue, ui } = useFormKitInput(props.context)
 
-// `UColorPicker` is pointer-only: its selector/track listen for `pointerdown`
-// on their container and `pointermove`/`pointerup` on `window`, and nothing
-// inside is focusable (no `tabindex`, no keyboard handling), so there is no
-// native blur - or focus - to wire. It also emits nothing but
-// `update:modelValue`, so `@change` below never fires. Instead, the end of a
-// pointer interaction that started on the picker counts as the field being
-// touched, which is what makes `validationVisibility: 'blur'` activate.
+// `UColorPicker` emits nothing but `update:modelValue`, so `@change` below
+// never fires, and its selector/track only listen for `pointerdown` on their
+// container and `pointermove`/`pointerup` on `window`. The end of a pointer
+// interaction that started on the picker counts as the field being touched,
+// which is what makes `validationVisibility: 'blur'` activate.
+//
+// Keyboard users (or anything focusable inside/slotted into the picker) never
+// produce a pointer interaction, so `focusout` is bound once on the root - the
+// common ancestor of everything inside - and blurs only when focus really
+// leaves it.
+const handleContainerBlur = createContainerBlurHandler(props.context)
 let pressedInside = false
 
 function handlePointerDown() {
@@ -57,5 +62,6 @@ onBeforeUnmount(() => window.removeEventListener('pointerup', handlePointerUp))
     :throttle="context.throttle"
     :ui="ui"
     @pointerdown="handlePointerDown"
+    @focusout="handleContainerBlur"
   />
 </template>

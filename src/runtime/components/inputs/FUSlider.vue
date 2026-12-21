@@ -40,6 +40,7 @@ const handleContainerBlur = createContainerBlurHandler(props.context)
   <USlider
     :id="context.id"
     v-model="modelValue"
+    :aria-label="context.label || undefined"
     v-bind="{ ...context?.attrs, ...commonProps }"
     :class="styleClass"
     :orientation="context.orientation ?? 'horizontal'"

@@ -44,6 +44,7 @@ const handleContainerBlur = createContainerBlurHandler(props.context)
   <UTree
     :id="context.id"
     v-model="modelValue"
+    :aria-label="context.label || undefined"
     v-bind="{ ...context?.attrs, ...commonProps }"
     :class="styleClass"
     :items="items"
