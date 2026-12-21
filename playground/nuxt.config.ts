@@ -37,4 +37,7 @@ export default defineNuxtConfig({
     },
   },
 
+  // Registers createMultiStepPlugin() for nuxtUIMultiStep/nuxtUIStep; the rest is registered by `autoRegister`.
+  nuxtUiFormkit: { multiStep: true },
+
 })

@@ -11,21 +11,16 @@ Unlike most other input components, both require the `createMultiStepPlugin()` p
 
 ## Setup
 
+Turn the plugin on in the module options:
+
 ```typescript
-// formkit.config.ts
-import type { DefaultConfigOptions } from '@formkit/vue'
-import { nuxtUIInputs } from '@sfxcode/nuxt-ui-formkit/definitions'
-import { createMultiStepPlugin } from '@sfxcode/nuxt-ui-formkit/plugins'
-
-const config: DefaultConfigOptions = {
-  inputs: { ...nuxtUIInputs },
-  plugins: [
-    createMultiStepPlugin(),
-  ],
-}
-
-export default config
+// nuxt.config.ts
+export default defineNuxtConfig({
+  nuxtUiFormkit: { multiStep: true },
+})
 ```
+
+That registers `createMultiStepPlugin()` next to the inputs the module already registers. With `autoRegister: false`, use `createNuxtUiFormkitConfig({ multiStep: true })` in your `formkit.config.ts`, or add `createMultiStepPlugin()` (from `@sfxcode/nuxt-ui-formkit/plugins`) to your own `plugins` array.
 
 ## Basic Usage
 

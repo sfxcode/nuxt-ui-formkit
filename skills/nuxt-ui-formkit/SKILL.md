@@ -11,12 +11,11 @@ Read the docs instead of guessing: https://sfxcode.github.io/nuxt-ui-formkit/llm
 
 ## Setup
 
-- `nuxt.config.ts` needs **both** `@formkit/nuxt` and `@sfxcode/nuxt-ui-formkit` in `modules`.
-- Inputs are **not** auto-registered. `formkit.config.ts` must register them:
-  `createNuxtUiFormkitConfig({ multiStep: true, plugins: [...] })` from `@sfxcode/nuxt-ui-formkit/formkit`, then use its `inputs` and `plugins`.
-- Pass your own plugins through the helper's `plugins` option. Setting `plugins` after spreading it drops the asterisk plugin.
-- `multiStep: true` is required for `nuxtUIMultiStep` / `nuxtUIStep`.
-- Every type is also registered under the library-neutral `form` prefix (`formSelect` for `nuxtUISelect`). Same definitions, both names work. `formPrefix: false` turns the `form` names off.
+- The module registers the inputs and outputs, the asterisk plugin and the file rules with FormKit itself (`autoRegister`, on by default). No `formkit.config.ts` is needed. Keep `@formkit/nuxt` in `modules` (either order); without it the module still loads it but Nuxt prints a harmless `NUXT_B2010` warning.
+- A `formkit.config.ts` is only for your own `locales`, `inputs`, `plugins`, `rules` and `messages`; it is merged over the module's, so own plugins never drop the asterisk plugin.
+- `nuxtUiFormkit: { multiStep: true }` in `nuxt.config.ts` is required for `nuxtUIMultiStep` / `nuxtUIStep`.
+- `nuxtUiFormkit: { autoRegister: false }` turns it off; then `formkit.config.ts` must use `createNuxtUiFormkitConfig({ multiStep: true, plugins: [...] })` from `@sfxcode/nuxt-ui-formkit/formkit` and its `inputs` and `plugins`. Setting `plugins` after spreading it drops the asterisk plugin.
+- Every type is also registered under the library-neutral `form` prefix (`formSelect` for `nuxtUISelect`). Same definitions, both names work. `nuxtUiFormkit: { formPrefix: false }` turns the `form` names off.
 
 ## Schemas
 

@@ -1,5 +1,9 @@
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import type { Nuxt } from '@nuxt/schema'
 import { defineNuxtModule, addPlugin, createResolver, addComponent, addImports } from '@nuxt/kit'
 
+import { formkitConfigSource } from './formkit-config-source'
 import { publicImports } from './public-api'
 import { runtimeSourceDirective } from './tailwind-source'
 
@@ -19,6 +23,41 @@ export interface ModuleOptions {
    * @default true
    */
   diagnostics?: boolean
+  /**
+   * Register the nuxtUI inputs and outputs, the asterisk plugin and the file rules with FormKit, merged
+   * under your own `formkit.config.ts` (if you have one): your inputs, plugins, rules and messages are added
+   * to ours and win on a name clash. Turn off to wire it up yourself with `createNuxtUiFormkitConfig()`.
+   * @default true
+   */
+  autoRegister?: boolean
+  /**
+   * Register `createMultiStepPlugin()` so `nuxtUIMultiStep`/`nuxtUIStep` work. Only with `autoRegister`.
+   * @default false
+   */
+  multiStep?: boolean
+  /**
+   * Also register every input and output under the `form` prefix (`formInput`, `formSelect`, ...).
+   * Only with `autoRegister`.
+   * @default true
+   */
+  formPrefix?: boolean
+}
+
+type ModuleNuxt = Nuxt & { options: Nuxt['options'] & { nuxtUiFormkit?: ModuleOptions, formkit?: { configFile?: string } } }
+
+// Where the consumer's own FormKit config lives, if it exists (the lookup `@formkit/nuxt` itself does).
+function findUserFormkitConfig(nuxt: ModuleNuxt): string | undefined {
+  const base = resolve(nuxt.options.rootDir, nuxt.options.formkit?.configFile || 'formkit.config')
+  const candidates = /\.(?:ts|mjs|js)$/.test(base) ? [base] : ['ts', 'mjs', 'js'].map(ext => `${base}.${ext}`)
+  return candidates.find(path => existsSync(path))
+}
+
+// The consumer's config path, read in `moduleDependencies` before our override replaces `formkit.configFile`.
+const userConfigPaths = new WeakMap<object, string | undefined>()
+
+// The config `@formkit/nuxt` is pointed at: ours, with the consumer's laid over it.
+function generatedConfigPath(nuxt: ModuleNuxt): string {
+  return join(nuxt.options.buildDir, 'nuxt-ui-formkit', 'formkit.config.mjs')
 }
 
 export default defineNuxtModule<ModuleOptions>({
@@ -33,9 +72,41 @@ export default defineNuxtModule<ModuleOptions>({
   defaults: {
     tailwindSource: true,
     diagnostics: true,
+    autoRegister: true,
+    multiStep: false,
+    formPrefix: true,
+  },
+  // `@formkit/nuxt` has no hook for extending its config, only a `configFile` option, so point it at a
+  // generated file that imports the consumer's config (if any) and merges ours underneath. Declared as a
+  // dependency override so it is in place whichever order the two modules are listed in.
+  moduleDependencies: (nuxt: Nuxt): Record<string, { overrides?: Record<string, unknown> }> => {
+    const nuxtWithOptions = nuxt as ModuleNuxt
+    if (nuxtWithOptions.options.nuxtUiFormkit?.autoRegister === false)
+      return {}
+    userConfigPaths.set(nuxt, findUserFormkitConfig(nuxtWithOptions))
+    return { '@formkit/nuxt': { overrides: { configFile: generatedConfigPath(nuxtWithOptions) } } }
   },
   setup(options, _nuxt) {
     const resolver = createResolver(import.meta.url)
+
+    // `@formkit/nuxt` reads this file while it analyses and generates its own plugin template, and Nuxt empties
+    // the build directory in between, so it is written again at each of those points.
+    if (options.autoRegister) {
+      const write = () => {
+        const file = generatedConfigPath(_nuxt as ModuleNuxt)
+        mkdirSync(dirname(file), { recursive: true })
+        writeFileSync(file, formkitConfigSource({
+          helperPath: resolver.resolve('./runtime/formkit/createNuxtUiFormkitConfig'),
+          mergePath: resolver.resolve('./runtime/formkit/mergeConfig'),
+          userConfig: userConfigPaths.get(_nuxt),
+          options: { multiStep: options.multiStep, formPrefix: options.formPrefix },
+        }))
+      }
+      write()
+      _nuxt.hook('modules:done', write)
+      _nuxt.hook('build:before', write)
+      _nuxt.hook('app:templates', write)
+    }
 
     // Read by the runtime plugin; the public config is the one place a module option reaches the client.
     _nuxt.options.runtimeConfig.public.nuxtUiFormkit = { ...(_nuxt.options.runtimeConfig.public.nuxtUiFormkit as Record<string, unknown> | undefined), diagnostics: options.diagnostics ?? true }

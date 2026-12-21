@@ -1,21 +1,15 @@
 // formkit.config.ts
 import type { DefaultConfigOptions } from '@formkit/vue'
 import { de, en } from '@formkit/i18n'
-import { createNuxtUiFormkitConfig } from '../src/runtime/formkit/createNuxtUiFormkitConfig'
 import { createAutoAnimatePlugin } from '../src/runtime/formkit/plugins'
 
-// Assembles nuxtUIInputs/nuxtUIOutputs and the asterisk plugin; multiStep
-// additionally registers createMultiStepPlugin() for nuxtUIMultiStep/nuxtUIStep.
-const nuxtUiFormkitConfig = createNuxtUiFormkitConfig({ multiStep: true })
-
+// Only the app's own settings live here. The nuxtUI inputs and outputs, the asterisk plugin, the
+// file rules and (with `nuxtUiFormkit.multiStep` in nuxt.config.ts) the multi-step plugin are
+// registered by the module itself (`autoRegister`) and merged under this config.
 const config: DefaultConfigOptions = {
   locales: { en, de },
   // Define the active locale
   locale: 'en',
-  inputs: nuxtUiFormkitConfig.inputs,
-  // File rules (maxFileSize, minFileSize, maxFiles) and their messages
-  rules: nuxtUiFormkitConfig.rules,
-  messages: nuxtUiFormkitConfig.messages,
   // ignore FormKit iconLoader since we use our own icons and don't want to load the default ones
   iconLoader: (_) => {
     return undefined
@@ -36,7 +30,6 @@ const config: DefaultConfigOptions = {
         nuxtUIRepeater: ['input'],
       },
     ),
-    ...nuxtUiFormkitConfig.plugins!,
   ],
 }
 

@@ -77,8 +77,8 @@ FormKit Nuxt UI bridges the gap between [FormKit](https://formkit.com/)'s powerf
 
 See [Public API](https://sfxcode.github.io/nuxt-ui-formkit/api/public-api) for what is covered by semver and what is internal.
 
-⚙️ **Config Helper** - One-line `formkit.config.ts` setup
-- `createNuxtUiFormkitConfig` - Assembles all `nuxtUIXxx` inputs/outputs and this module's plugins into `{ inputs, plugins }` you spread into your own config
+⚙️ **Zero-config setup** - Inputs, outputs, the asterisk plugin and the file rules are registered by the module; your own `formkit.config.ts` is merged over them
+- `createNuxtUiFormkitConfig` - Assembles all `nuxtUIXxx` inputs/outputs and this module's plugins into `{ inputs, plugins }` you spread into your own config when you turn `autoRegister` off
 
 🔧 **Composables & Utilities** - Reusable form logic
 - `useFormKitSchema` - Schema-based form generation with element builders
@@ -407,7 +407,7 @@ The playground includes comprehensive examples for all components:
 - Nuxt 4.x (`>=4.0.0`)
 - Vue 3.5+
 - @nuxt/ui 4.13.1+ (some features need newer releases: `PinInput` slot types 4.9+, `ProgressGroup` 4.11+)
-- @formkit/nuxt 2.x, added to your `modules` (this module does not install it for you - see [Installation](https://sfxcode.github.io/nuxt-ui-formkit/getting-started/installation))
+- @formkit/nuxt 2.x, added to your `modules` (the module loads it itself if you forget, with a harmless Nuxt warning - see [Installation](https://sfxcode.github.io/nuxt-ui-formkit/getting-started/installation))
 
 See [Known limitations](https://sfxcode.github.io/nuxt-ui-formkit/getting-started/known-limitations) for behaviors worth knowing before you build on it.
 

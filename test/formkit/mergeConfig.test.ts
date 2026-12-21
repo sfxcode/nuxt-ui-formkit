@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest'
+import { createNuxtUiFormkitConfig } from '../../src/runtime/formkit/createNuxtUiFormkitConfig'
+import { mergeFormkitConfig } from '../../src/runtime/formkit/mergeConfig'
+import { addNuxtAsteriskPlugin } from '../../src/runtime/formkit/plugins'
+import { diagnosticsPlugin } from '../../src/runtime/formkit/plugins/diagnostics'
+
+const ours = () => createNuxtUiFormkitConfig()
+const definition = { type: 'input' } as never
+const other = { type: 'input', schema: [] } as never
+
+describe('mergeFormkitConfig', () => {
+  it('keeps this module\'s inputs and adds the consumer\'s own', () => {
+    const merged = mergeFormkitConfig(ours(), { inputs: { myInput: definition } })
+    expect(merged.inputs).toHaveProperty('myInput', definition)
+    expect(merged.inputs).toHaveProperty('nuxtUIInput')
+    expect(merged.inputs).toHaveProperty('formInput')
+  })
+
+  it('lets the consumer\'s input replace one of ours by name', () => {
+    const merged = mergeFormkitConfig(ours(), { inputs: { nuxtUIInput: definition } })
+    expect(merged.inputs!.nuxtUIInput).toBe(definition)
+  })
+
+  it('appends the consumer\'s plugins after ours, never replacing them', () => {
+    const mine = () => {}
+    const merged = mergeFormkitConfig(ours(), { plugins: [mine] })
+    expect(merged.plugins).toContain(addNuxtAsteriskPlugin)
+    expect(merged.plugins!.at(-1)).toBe(mine)
+    expect(merged.plugins!.indexOf(addNuxtAsteriskPlugin)).toBeLessThan(merged.plugins!.indexOf(mine))
+  })
+
+  it('runs a plugin both sides list once (a config that still spreads the helper)', () => {
+    const merged = mergeFormkitConfig(ours(), { ...createNuxtUiFormkitConfig() })
+    expect(merged.plugins!.filter(plugin => plugin === addNuxtAsteriskPlugin)).toHaveLength(1)
+    expect(merged.plugins!.filter(plugin => plugin === diagnosticsPlugin).length).toBeLessThanOrEqual(1)
+  })
+
+  it('merges rules, with the consumer winning', () => {
+    const mine = () => true
+    const merged = mergeFormkitConfig(ours(), { rules: { maxFiles: mine, custom: mine } })
+    expect(merged.rules!.maxFiles).toBe(mine)
+    expect(merged.rules).toHaveProperty('custom')
+    expect(merged.rules).toHaveProperty('maxFileSize')
+  })
+
+  it('merges messages per locale and section', () => {
+    const merged = mergeFormkitConfig(ours(), { messages: { en: { validation: { required: 'Needed' } }, fr: { validation: { required: 'Requis' } } } })
+    const messages = merged.messages as Record<string, Record<string, Record<string, unknown>>>
+    expect(messages.en!.validation!.required).toBe('Needed')
+    expect(messages.en!.validation).toHaveProperty('maxFiles')
+    expect(messages.fr!.validation!.required).toBe('Requis')
+    expect(messages.de!.validation).toHaveProperty('maxFiles')
+  })
+
+  it('takes every other key from the consumer untouched', () => {
+    const iconLoader = () => undefined
+    const merged = mergeFormkitConfig(ours(), { locale: 'de', iconLoader, locales: {} })
+    expect(merged).toMatchObject({ locale: 'de', iconLoader, locales: {} })
+  })
+
+  it('works without a consumer config', () => {
+    const merged = mergeFormkitConfig(ours())
+    expect(merged.inputs).toHaveProperty('nuxtUIInput')
+    expect(merged.plugins).toContain(addNuxtAsteriskPlugin)
+  })
+})
+
+describe('createNuxtUiFormkitConfig({ inputs })', () => {
+  it('adds own inputs and lets one replace ours by name', () => {
+    const config = createNuxtUiFormkitConfig({ inputs: { myInput: definition, nuxtUISelect: other } })
+    expect(config.inputs).toHaveProperty('myInput', definition)
+    expect(config.inputs!.nuxtUISelect).toBe(other)
+    expect(config.inputs).toHaveProperty('nuxtUIInput')
+  })
+})

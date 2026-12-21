@@ -48,58 +48,66 @@ export default defineNuxtConfig({
 **Note:** Make sure to add `@nuxt/ui` before `@sfxcode/nuxt-ui-formkit` in the modules array.
 :::
 
-::: warning `@formkit/nuxt` is required in `modules`
-This module does not register `@formkit/nuxt` for you. It ships as a dependency, but it must be listed in `modules` so Nuxt picks up your `formkit.config.ts` (below). Without it the `nuxtUI*` input types are never registered.
+::: info `@formkit/nuxt`
+Keep `@formkit/nuxt` in `modules`, in either order relative to this module. If you leave it out the module still loads it, but Nuxt then prints a harmless `NUXT_B2010` warning about the FormKit plugin at build time. The package itself must be installed in your project (it is a peer dependency).
 :::
+
+### Module options
+
+All optional, under `nuxtUiFormkit` in `nuxt.config.ts`:
+
+```typescript [nuxt.config.ts]
+export default defineNuxtConfig({
+  nuxtUiFormkit: {
+    autoRegister: true, // register the nuxtUI inputs and outputs with FormKit (see below)
+    multiStep: false, // also register createMultiStepPlugin() for nuxtUIMultiStep / nuxtUIStep
+    formPrefix: true, // also register every type under the `form` prefix (formInput, formSelect, ...)
+    diagnostics: true, // development-only warnings, see Known Limitations
+    tailwindSource: true, // see Styling
+  },
+})
+```
 
 ## FormKit Configuration
 
-Create a `formkit.config.ts` file in your project root to configure FormKit. The recommended way is `createNuxtUiFormkitConfig()`, which registers every `nuxtUIXxx` input/output (and its `form` name) plus this module's own plugins for you - spread its result into your own config alongside whatever else you need (locales, `iconLoader`, other plugins):
+Nothing is required: the module registers every `nuxtUIXxx` input and output (and its `form` name), the asterisk plugin for required fields and the file rules with FormKit. Add a `formkit.config.ts` in your project root only for what is yours - locales, your own inputs, plugins, rules and messages. It is merged over the module's, so you add to it instead of replacing it:
 
 ```typescript [formkit.config.ts]
 import type { DefaultConfigOptions } from '@formkit/vue'
-import { en } from '@formkit/i18n'
-import { createAutoAnimatePlugin, createNuxtUiFormkitConfig } from '@sfxcode/nuxt-ui-formkit/formkit'
-
-// `multiStep: true` additionally registers `createMultiStepPlugin()` -
-// omit it if you're not using `nuxtUIMultiStep`/`nuxtUIStep`.
-// Pass your own plugins through the `plugins` option: they are appended after
-// this module's, so the asterisk plugin is kept.
-const nuxtUiFormkitConfig = createNuxtUiFormkitConfig({
-  multiStep: true,
-  plugins: [
-    createAutoAnimatePlugin(
-      {
-        duration: 250,
-        easing: 'ease-in-out',
-      },
-      {
-        global: ['outer', 'inner'],
-        form: ['form'],
-        nuxtUIRepeater: ['input'],
-      }
-    ),
-  ],
-})
+import { de, en } from '@formkit/i18n'
+import { createAutoAnimatePlugin } from '@sfxcode/nuxt-ui-formkit/plugins'
+import { myInputDefinition } from './my-input'
 
 const config: DefaultConfigOptions = {
-  locales: { en },
+  locales: { en, de },
   locale: 'en',
-  inputs: nuxtUiFormkitConfig.inputs,
-  plugins: nuxtUiFormkitConfig.plugins,
+  // Your own input types. A name that is also one of ours (e.g. `nuxtUIInput`) replaces ours.
+  inputs: { myInput: myInputDefinition },
+  // Your own plugins run after the module's; the asterisk plugin is kept.
+  plugins: [
+    createAutoAnimatePlugin(
+      { duration: 250, easing: 'ease-in-out' },
+      { global: ['outer', 'inner'], form: ['form'], nuxtUIRepeater: ['input'] },
+    ),
+  ],
+  // `rules` and `messages` merge too (messages per locale and section); everything else is yours.
 }
 
 export default config
 ```
 
+Your own inputs and plugins belong in this file, not in the module options: functions do not reach the runtime through `nuxt.config.ts`. Adding or removing `formkit.config.ts` while the dev server is running needs a restart.
+
 ### The `form` prefix
 
 Every input and output is also available under the library-neutral `form` prefix: `formInput` next to `nuxtUIInput`, `formSelect` next to `nuxtUISelect`, `formRepeater` next to `nuxtUIRepeater`, `formOutputText` next to `nuxtUIOutputText`, and so on. The `form` names are the same definitions, so both names behave identically. Use them when a schema should keep its type names across UI libraries that offer the same prefix, such as [FormKit PrimeVue](https://github.com/sfxcode/formkit-primevue).
 
-`createNuxtUiFormkitConfig()` registers the `form` names next to the `nuxtUI` names, which are unchanged. If an input of your own happens to be called `formSelect` and must not be replaced, register only the `nuxtUI` names with `formPrefix: false`:
+The module registers the `form` names next to the `nuxtUI` names, which are unchanged. If an input of your own happens to be called `formSelect` and must not be replaced, register only the `nuxtUI` names with `formPrefix: false`:
 
-```typescript [formkit.config.ts]
-const nuxtUiFormkitConfig = createNuxtUiFormkitConfig({ formPrefix: false })
+```typescript [nuxt.config.ts]
+export default defineNuxtConfig({
+  nuxtUiFormkit: { formPrefix: false },
+})
 ```
 
 ```typescript
@@ -111,24 +119,38 @@ const schema = [
 
 The asterisk plugin, `createMultiStepPlugin`, the TypeScript types and the animation targets of `createAutoAnimatePlugin` treat the `form` names like the `nuxtUI` names: a target keyed `nuxtUIRepeater` also applies to `formRepeater`, and the other way round.
 
-::: details Escape hatch: fully manual wiring
-If you need finer-grained control (e.g. registering only a subset of inputs), you can still wire everything up yourself instead of using the helper:
+::: details Escape hatch: wire it up yourself
+Set `autoRegister: false` to take over the registration, for example to register only a subset of the inputs. Then your `formkit.config.ts` is the only config, and `createNuxtUiFormkitConfig()` does what the module otherwise does for you:
+
+```typescript [nuxt.config.ts]
+export default defineNuxtConfig({
+  nuxtUiFormkit: { autoRegister: false },
+})
+```
 
 ```typescript [formkit.config.ts]
 import type { DefaultConfigOptions } from '@formkit/vue'
 import { en } from '@formkit/i18n'
-import { nuxtUIInputs, nuxtUIOutputs } from '@sfxcode/nuxt-ui-formkit/definitions'
-import { addNuxtAsteriskPlugin } from '@sfxcode/nuxt-ui-formkit/plugins'
+import { createNuxtUiFormkitConfig } from '@sfxcode/nuxt-ui-formkit/formkit'
+
+// `multiStep: true` registers createMultiStepPlugin(); `formPrefix: false` skips the `form` names.
+// Pass your own inputs and plugins through the `inputs` and `plugins` options: they are merged with
+// the module's. A `plugins` key added after the spread replaces the array and drops the asterisk plugin.
+const nuxtUiFormkitConfig = createNuxtUiFormkitConfig({ multiStep: true })
 
 const config: DefaultConfigOptions = {
   locales: { en },
   locale: 'en',
-  inputs: { ...nuxtUIInputs, ...nuxtUIOutputs },
-  plugins: [addNuxtAsteriskPlugin],
+  inputs: nuxtUiFormkitConfig.inputs,
+  rules: nuxtUiFormkitConfig.rules,
+  messages: nuxtUiFormkitConfig.messages,
+  plugins: nuxtUiFormkitConfig.plugins,
 }
 
 export default config
 ```
+
+Or register individual definitions from `@sfxcode/nuxt-ui-formkit/definitions` and plugins from `@sfxcode/nuxt-ui-formkit/plugins` yourself.
 :::
 
 ## Verify Installation

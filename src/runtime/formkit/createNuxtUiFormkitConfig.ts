@@ -2,6 +2,7 @@ import type { DefaultConfigOptions } from '@formkit/vue'
 import { createMultiStepPlugin } from '@formkit/addons'
 import { formInputs, formOutputs, nuxtUIInputs, nuxtUIOutputs } from './definitions'
 import { fileRuleMessages, fileRules } from '../utils/fileRules'
+import { mergeMessages } from './mergeConfig'
 import { addNuxtAsteriskPlugin } from './plugins'
 import { diagnosticsPlugin } from './plugins/diagnostics'
 
@@ -23,6 +24,11 @@ export interface CreateNuxtUiFormkitConfigOptions {
    */
   formPrefix?: boolean
   /**
+   * Your own FormKit input definitions, merged over this module's: a same-named key replaces ours.
+   * Pass them here rather than spreading `createNuxtUiFormkitConfig().inputs` yourself.
+   */
+  inputs?: DefaultConfigOptions['inputs']
+  /**
    * Your own FormKit plugins (e.g. `createAutoAnimatePlugin`), appended after
    * this module's. Pass them here rather than overriding `plugins` after the
    * spread: `defaultConfig({ ...createNuxtUiFormkitConfig(), plugins: [x] })`
@@ -41,19 +47,6 @@ export interface CreateNuxtUiFormkitConfigOptions {
   messages?: DefaultConfigOptions['messages']
 }
 
-// Per locale, then per section (`validation`, `ui`), so adding one message keeps ours.
-function mergeMessages(base: NonNullable<DefaultConfigOptions['messages']>, extra: DefaultConfigOptions['messages'] = {}) {
-  const merged: Record<string, Record<string, Record<string, unknown>>> = {}
-  for (const source of [base, extra] as Record<string, Record<string, Record<string, unknown>>>[]) {
-    for (const [locale, sections] of Object.entries(source)) {
-      merged[locale] ??= {}
-      for (const [section, messages] of Object.entries(sections))
-        merged[locale][section] = { ...merged[locale][section], ...messages }
-    }
-  }
-  return merged as NonNullable<DefaultConfigOptions['messages']>
-}
-
 /**
  * Assembles the `inputs`/`plugins` this module needs into a plain object a
  * consumer spreads into their own `defaultConfig({ ...createNuxtUiFormkitConfig(), ... })`
@@ -67,7 +60,7 @@ export function createNuxtUiFormkitConfig(options: CreateNuxtUiFormkitConfigOpti
     // go through `options.rules` / `options.messages`, which merge instead of replace.
     rules: { ...fileRules, ...options.rules },
     messages: mergeMessages(fileRuleMessages as never, options.messages),
-    inputs: { ...nuxtUIInputs, ...nuxtUIOutputs, ...(options.formPrefix === false ? {} : { ...formInputs, ...formOutputs }) },
+    inputs: { ...nuxtUIInputs, ...nuxtUIOutputs, ...(options.formPrefix === false ? {} : { ...formInputs, ...formOutputs }), ...options.inputs },
     plugins: [
       addNuxtAsteriskPlugin,
       ...(options.multiStep ? [createMultiStepPlugin()] : []),
