@@ -59,6 +59,13 @@ export function useFormKitRepeater() {
         node.context.internalDragHandleClass = node.context.dragHandleClass ? `formkit-repeater-drag-handle ${node.context.dragHandleClass}` : 'formkit-repeater-drag-handle'
         node.context.internalListItemClass = `formkit-item ${node.context.listItemClass ?? 'flex items-start gap-2'}`
         node.context.buttonGroupClass ??= 'flex items-center gap-1 shrink-0'
+        // Icon-only buttons need accessible names; English defaults, overridable per prop.
+        node.context.moveUpLabel ??= 'Move up'
+        node.context.moveDownLabel ??= 'Move down'
+        node.context.removeLabel ??= 'Remove item'
+        node.context.cloneLabel ??= 'Duplicate item'
+        node.context.addBelowLabel ??= 'Add item below'
+        node.context.dragHandleLabel ??= 'Drag to reorder'
         node.context.internalListId = `formkit-items-${instanceId}`
 
         // These derive from props that may change after creation (a reactive
@@ -124,7 +131,7 @@ export function useFormKitRepeater() {
             syncOuterValue(array)
           }
         }
-        node.context.moveNodeUp = (parentNode: FormKitNode, index: number) => (): void => {
+        const moveNodeUp = (parentNode: FormKitNode, index: number) => (): void => {
           if (parentNode && Array.isArray(parentNode._value)) {
             if (index > 0) {
               const newArray = moveElement(parentNode.value as object[], index - 1, index)
@@ -133,7 +140,7 @@ export function useFormKitRepeater() {
             }
           }
         }
-        node.context.moveNodeDown = (parentNode: FormKitNode, index: number) => (): void => {
+        const moveNodeDown = (parentNode: FormKitNode, index: number) => (): void => {
           if (parentNode && Array.isArray(parentNode.value)) {
             if (index < parentNode.value.length - 1) {
               const newArray = moveElement(parentNode.value as object[], index, index + 1)
@@ -142,6 +149,8 @@ export function useFormKitRepeater() {
             }
           }
         }
+        node.context.moveNodeUp = moveNodeUp
+        node.context.moveNodeDown = moveNodeDown
         // Keyboard reordering for the drag handle. Reuses the move-button handlers,
         // then refocuses the handle by item index: rows are patched in place, so the
         // handle that had focus now belongs to the row that took the moved item's place.
@@ -153,10 +162,8 @@ export function useFormKitRepeater() {
           const target = event.key === 'ArrowUp' ? index - 1 : index + 1
           if (target < 0 || target >= length)
             return
-          if (event.key === 'ArrowUp')
-            node.context?.moveNodeUp(parentNode, index)()
-          else
-            node.context?.moveNodeDown(parentNode, index)()
+          const move = (event.key === 'ArrowUp' ? moveNodeUp : moveNodeDown)
+          move(parentNode, index)()
           nextTick(() => {
             const row = document.getElementById(`formkit-item-${target}-${instanceId}`)
             row?.querySelector<HTMLElement>('.formkit-repeater-drag-handle')?.focus()

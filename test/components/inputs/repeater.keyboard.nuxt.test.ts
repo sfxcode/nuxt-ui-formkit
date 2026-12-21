@@ -13,7 +13,7 @@ function mountRepeater(props: Record<string, unknown> = {}, attachTo?: HTMLEleme
 }
 
 const titles = (wrapper: Awaited<ReturnType<typeof mountRepeater>>) =>
-  (wrapper.vm.node.value as Array<{ title: string }>).map(row => row.title).join('')
+  ((wrapper.vm as unknown as { node: { value: unknown } }).node.value as Array<{ title: string }>).map(row => row.title).join('')
 
 describe('nuxtUIRepeater drag handle keyboard reordering', () => {
   it('makes the handle focusable with button semantics', async () => {
