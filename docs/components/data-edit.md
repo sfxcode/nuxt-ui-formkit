@@ -62,8 +62,8 @@ const handleSave = (data) => {
 
 ### id
 - **Type:** `String`
-- **Default:** `'formkit_form'`
-- **Description:** Unique identifier for the FormKit form. Required for the reset functionality to work properly.
+- **Default:** a unique id generated per instance
+- **Description:** Identifier for the FormKit form (its key in FormKit's registry). Pass your own when other code needs to look the form up, e.g. `useFormKitForm(id)` or `submitForm(id)`. With `autosave` and no `id`, the form's name falls back to `'formkit_form'` so the draft key stays stable across mounts.
 
 ```vue
 <FUDataEdit id="user-profile-form" />

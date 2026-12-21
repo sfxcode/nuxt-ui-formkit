@@ -249,6 +249,23 @@ describe('useFormKitForm', () => {
 
       await expect(form.submit(() => {})).rejects.toThrow(/no form with id "test-form"/)
     })
+
+    it('rejects instead of hanging when the node exists but its <form> is not in the document', async () => {
+      // Not attached: the FormKit node is registered, but `submitForm` would
+      // find no element, warn and never emit `submit-raw`.
+      const wrapper = await mountSuspended(HostComponent, {
+        global: { plugins: [[plugin, defaultConfig({ inputs: { nuxtUIInput: nuxtUIInputDefinition } })]] },
+      })
+      activeWrapper = wrapper
+      await formReady()
+      expect(getNode('test-form')).toBeTruthy()
+      expect(document.getElementById('test-form')).toBeNull()
+      const form = useExposedForm(wrapper)
+      const handler = vi.fn()
+
+      await expect(form.submit(handler)).rejects.toThrow(/no <form> element with id "test-form"/)
+      expect(handler).not.toHaveBeenCalled()
+    })
   })
 
   it('setErrors/clearErrors add and remove visible error messages', async () => {

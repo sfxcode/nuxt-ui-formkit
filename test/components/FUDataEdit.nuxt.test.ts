@@ -2,6 +2,7 @@ import { getNode } from '@formkit/core'
 import { defaultConfig, plugin } from '@formkit/vue'
 import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h, reactive } from 'vue'
 import { z } from 'zod'
 import FUDataEdit from '../../src/runtime/components/FUDataEdit.vue'
 import { nuxtUIInputDefinition } from '../../src/runtime/formkit/definitions/input'
@@ -105,5 +106,60 @@ describe('FUDataEdit button colors', () => {
     activeWrapper = await mountDataEdit({ showReset: true, submitSeverity: 'success', resetSeverity: 'danger' })
     expect(activeWrapper.find('button[type="submit"]').classes().join(' ')).not.toBe(plainSave)
     expect(activeWrapper.find('button[type="reset"]').classes().join(' ')).not.toBe(plainReset)
+  })
+})
+
+describe('FUDataEdit data prop', () => {
+  it('reloads the form when the data object is mutated in place before any edit', async () => {
+    const data = reactive<Record<string, unknown>>({ email: 'first@example.com' })
+    activeWrapper = await mountDataEdit({ data })
+    await getNode('test-data-edit')!.settled
+    expect((activeWrapper.find('input').element as HTMLInputElement).value).toBe('first@example.com')
+
+    data.email = 'second@example.com'
+
+    await vi.waitFor(() => expect((activeWrapper!.find('input').element as HTMLInputElement).value).toBe('second@example.com'))
+  })
+})
+
+describe('FUDataEdit id', () => {
+  it('gives each instance without an id its own form id', async () => {
+    // Two forms in one app, as on a real page (`useId` is unique per app).
+    const Page = defineComponent({
+      render: () => h('div', [
+        h(FUDataEdit, { schema: emailFormSchema }),
+        h(FUDataEdit, { schema: emailFormSchema }),
+      ]),
+    })
+    activeWrapper = await mountSuspended(Page, {
+      attachTo: document.body,
+      global: { plugins: [[plugin, defaultConfig({ inputs: { nuxtUIInput: nuxtUIInputDefinition } })]] },
+    })
+    const [firstId, secondId] = activeWrapper.findAll('form').map((form: { attributes: (name: string) => string | undefined }) => form.attributes('id'))
+    expect(firstId).toBeTruthy()
+    expect(secondId).toBeTruthy()
+    expect(firstId).not.toBe(secondId)
+    expect(firstId).not.toBe('formkit_form')
+    expect(getNode(firstId!)).toBeTruthy()
+    expect(getNode(secondId!)).toBeTruthy()
+  })
+
+  it('uses an explicit id as the form id', async () => {
+    activeWrapper = await mountDataEdit({ id: 'explicit-form' })
+    expect(activeWrapper.find('form').attributes('id')).toBe('explicit-form')
+    expect(getNode('explicit-form')).toBeTruthy()
+  })
+})
+
+describe('FUDataEdit submit button', () => {
+  it('emits dataSaved once per submit', async () => {
+    activeWrapper = await mountDataEdit({ data: { email: 'anything' } })
+    await getNode('test-data-edit')!.settled
+
+    await activeWrapper.find('form').trigger('submit')
+    await vi.waitFor(() => expect(activeWrapper!.emitted('dataSaved')).toBeTruthy())
+    await settleAndWait()
+
+    expect(activeWrapper.emitted('dataSaved')).toHaveLength(1)
   })
 })

@@ -71,13 +71,17 @@ export function useFormKitForm(id: string, options?: UseFormKitFormOptions) {
   // in-flight validation and marked the form submitted, and only then decides
   // between `onSubmit` and `onSubmitInvalid` on the `blocking` ledger - so this
   // reads that same ledger at the same moment.
-  function waitForSubmitted(node: FormKitNode): Promise<boolean> {
-    return new Promise((resolve) => {
+  // `cancel` detaches the listener on an exit path where it will never fire.
+  function waitForSubmitted(node: FormKitNode): { promise: Promise<boolean>, cancel: () => void } {
+    let cancel = () => {}
+    const promise = new Promise<boolean>((resolve) => {
       const receipt = node.on('submit-raw', () => {
         node.off(receipt)
         resolve(!node.ledger.value('blocking'))
       })
+      cancel = () => node.off(receipt)
     })
+    return { promise, cancel }
   }
 
   let latestSubmit = 0
@@ -99,9 +103,22 @@ export function useFormKitForm(id: string, options?: UseFormKitFormOptions) {
     if (!node)
       throw new Error(`[nuxt-ui-formkit] useFormKitForm: no form with id "${id}" is mounted`)
 
+    // `submitForm` finds the <form> via `document.getElementById`; when it isn't
+    // there (not attached yet, teleported out, or the node isn't a form) FormKit
+    // only logs a warning and `submit-raw` never fires, which would leave the
+    // promise below pending forever.
+    if (import.meta.client && !(document.getElementById(id) instanceof HTMLFormElement))
+      throw new Error(`[nuxt-ui-formkit] useFormKitForm: no <form> element with id "${id}" found in the document, so it cannot be submitted`)
+
     const thisSubmit = ++latestSubmit
-    const passed = waitForSubmitted(node)
-    submitForm(id)
+    const { promise: passed, cancel } = waitForSubmitted(node)
+    try {
+      submitForm(id)
+    }
+    catch (submitError) {
+      cancel()
+      throw submitError
+    }
     // A newer submit() supersedes this one: FormKit runs one pipeline for both,
     // so only the latest call runs its handler.
     if (!await passed || thisSubmit !== latestSubmit)

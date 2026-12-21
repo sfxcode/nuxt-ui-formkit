@@ -6,7 +6,7 @@ import type { ButtonProps } from '@nuxt/ui'
 import type { AutosaveOptions } from '../formkit/plugins/autosave'
 import { resetForm } from '../utils/resetForm'
 import { FormKit, FormKitMessages, FormKitSchema, useFormKitContextById } from '@formkit/vue'
-import { computed, onScopeDispose, ref, toRaw, watch } from 'vue'
+import { computed, onScopeDispose, ref, toRaw, useId, watch } from 'vue'
 
 import { createAutosavePlugin } from '../formkit/plugins/autosave'
 import { attachStandardSchema } from '../composables/useFormKitStandardSchema'
@@ -16,9 +16,11 @@ import { withNodeKeys } from '../utils/withNodeKeys'
 import FUDataDebug from './FUDataDebug.vue'
 
 const props = defineProps({
+  // Without one, each instance gets its own (`useId`, so SSR-stable): the id
+  // keys FormKit's global registry, which two forms must not share.
   id: {
     type: String,
-    default: 'formkit_form',
+    default: undefined,
   },
   data: {
     type: Object as PropType<Record<string, unknown>>,
@@ -99,8 +101,11 @@ const props = defineProps({
 })
 const emit = defineEmits(['dataSaved', 'onReset'])
 
+const generatedId = `formkit-form-${useId()}`
+const formId = props.id || generatedId
+
 let detachStandardSchema: (() => void) | undefined
-useFormKitContextById(props.id, (context) => {
+useFormKitContextById(formId, (context) => {
   if (props.standardSchema)
     detachStandardSchema = attachStandardSchema(context.node, props.standardSchema)
 })
@@ -163,10 +168,18 @@ watch(formSchema, (schema) => {
   }
 })
 
+// The consumer may mutate `data` (or the model object) in place, so this is
+// deep, and the same-object case has to reload explicitly: `formData` is
+// shallow and never sees an in-place change. Our own emits come back through
+// here as `lastEmitted` (raw: the parent hands back a reactive proxy) and are
+// not loaded again.
 watch(() => props.data, (newData: Record<string, unknown>) => {
-  if (newData && newData !== formData.value) {
+  if (!newData || toRaw(newData) === lastEmitted)
+    return
+  if (newData !== formData.value)
     formData.value = newData
-  }
+  else
+    load(newData)
 }, { deep: true })
 
 if (props.data) {
@@ -200,7 +213,7 @@ function handleSave() {
 }
 
 function handleReset() {
-  resetForm(props.id)
+  resetForm(formId)
   emit('onReset')
 }
 </script>
@@ -208,10 +221,10 @@ function handleReset() {
 <template>
   <div class="formkit-data-edit">
     <FormKit
-      :id="id"
+      :id="formId"
       :model-value="formValue"
       :dirty-behavior="dirtyBehavior"
-      :name="autosave ? id : undefined"
+      :name="autosave ? (id || 'formkit_form') : undefined"
       :plugins="autosavePlugins"
       :form-class="formClass"
       :actions-class="actionsClass"
@@ -240,7 +253,6 @@ function handleReset() {
             :label="submitLabel"
             :class="submitClass"
             :color="buttonColor(submitSeverity)"
-            @submit="handleSave"
           />
           <UButton
             v-if="showReset"
