@@ -77,6 +77,19 @@ export function useFormKitMultiStep() {
     })
   }
 
+  // `context.ui` is FormKit's own UI message store (reserved by @formkit/vue),
+  // so the consumer's `ui` prop is mirrored into `context.themeUi` instead.
+  // `node.props` is not reactive, hence the `prop:ui` listener.
+  function syncThemeUi(node: FormKitNode): void {
+    if (!node.context)
+      return
+    node.context.themeUi = node.props.ui
+    node.on('prop:ui', ({ payload }) => {
+      if (node.context)
+        node.context.themeUi = payload
+    })
+  }
+
   function addMultiStepHandler(node: FormKitNode): void {
     // `node.props` is FormKit's own Proxy, not a Vue `reactive()` object, so
     // a `watchEffect` reading `node.props.steps` directly would never notice
@@ -97,6 +110,8 @@ export function useFormKitMultiStep() {
     node.on('created', () => {
       if (!node.context)
         return
+
+      syncThemeUi(node)
 
       // `createMultiStepPlugin` is what registers `fns.getSteps` (and `goTo`,
       // `next`, ...); without it this node renders but nothing drives the
@@ -151,6 +166,8 @@ export function useFormKitMultiStep() {
     node.on('created', () => {
       if (!node.context)
         return
+
+      syncThemeUi(node)
 
       node.context.internalStepActionsClass = node.context.stepActionsClass
         ? `formkit-step-actions ${node.context.stepActionsClass}`
